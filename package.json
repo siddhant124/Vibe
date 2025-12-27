@@ -1,5 +1,5 @@
 {
-  "name": "Vibe",
+  "name": "vibe",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -7,7 +7,13 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "android:uat": "react-native run-android --mode=uatdebug --appId=com.vibe.uat",
+    "android:uat:release-variant": "react-native run-android --mode=uatrelease --appId=com.vibe.uat",
+    "android:uat-release": "cd android && ./gradlew clean && ./gradlew assembleUatRelease",
+    "android:prod": "react-native run-android --mode=proddebug --appId=com.vibe",
+    "android:prod-release-variant": "react-native run-android --mode=prodrelease --appId=com.vibe",
+    "android:prod-release": "cd android && ./gradlew clean && ./gradlew assembleProdRelease"
   },
   "dependencies": {
     "@react-native/new-app-screen": "0.83.1",
