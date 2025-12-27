@@ -9,6 +9,8 @@
     "start": "react-native start",
     "test": "jest",
     "postinstall": "patch-package",
+    "ios:uat": "react-native run-ios --scheme=VibeUat",
+    "ios:prod": "react-native run-ios --scheme=VibeProd",
     "android:uat": "react-native run-android --mode=uatdebug --appId=com.vibe.uat",
     "android:uat:release-variant": "react-native run-android --mode=uatrelease --appId=com.vibe.uat",
     "android:uat-release": "cd android && ./gradlew clean && ./gradlew assembleUatRelease",
