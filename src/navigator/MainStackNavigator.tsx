@@ -5,11 +5,11 @@ import LoginScreen from '../screens/authScreens/LoginScreen';
 import { Platform } from 'react-native';
 import MainScreen from '../screens/dashboardScreens/MainScreen';
 import { ColorList } from '../constants/colors';
+import PhoneLoginScreen from '../screens/authScreens/PhoneLoginScreen';
 
 const Stack = createNativeStackNavigator();
 
 const MainStackNavigator = ({ user }: { user: any }) => {
-  console.log('first: ', user);
   return (
     <Stack.Navigator
       initialRouteName={user ? ScreenNames.MainScreen : ScreenNames.LoginScreen}
@@ -22,6 +22,10 @@ const MainStackNavigator = ({ user }: { user: any }) => {
     >
       <Stack.Screen name={ScreenNames.LoginScreen} component={LoginScreen} />
       <Stack.Screen name={ScreenNames.MainScreen} component={MainScreen} />
+      <Stack.Screen
+        name={ScreenNames.PhoneLoginScreen}
+        component={PhoneLoginScreen}
+      />
     </Stack.Navigator>
   );
 };

@@ -19,6 +19,7 @@ import {
 } from '../../type/authentication/authTypes';
 
 const LoginScreen = ({ navigation }: { navigation: any }) => {
+  const auth = getAuth();
   const [loadingData, setLoadingData] = useState<LoadingData>({
     isLoading: false,
     dataFor: LoadingDataFor.PHONE,
@@ -47,10 +48,7 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
       const googleCredential = GoogleAuthProvider.credential(idToken);
 
       // Sign in with Firebase
-      const googleCreds = await signInWithCredential(
-        getAuth(),
-        googleCredential,
-      );
+      const googleCreds = await signInWithCredential(auth, googleCredential);
       console.log('creds: ', googleCreds);
       navigation.replace(ScreenNames.MainScreen);
       // const { uid, email } = googleCreds.user;
@@ -181,18 +179,7 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
             Icon={DevicePhoneMobileIcon}
             label="Phone"
             onPress={() => {
-              setLoadingData({
-                isLoading: true,
-                dataFor: LoadingDataFor.PHONE,
-              });
-              setTimeout(() => {
-                console.log('Phone Signin success');
-                setLoadingData({
-                  isLoading: false,
-                  dataFor: LoadingDataFor.PHONE,
-                });
-              }, 2000);
-              //   navigation.navigate(ScreenNames.PhoneAuthentication);
+              navigation.navigate(ScreenNames.PhoneLoginScreen);
             }}
             disabled={loadingData.isLoading}
             showLoaderFor={loadingData.dataFor}

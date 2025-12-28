@@ -9,9 +9,19 @@ import { CommonActions } from '@react-navigation/native';
 import { ScreenNames } from '../../common/ScreenNames';
 
 const MainScreen = ({ navigation }: { navigation: any }) => {
+  const auth = getAuth();
+
   const handleUserSignOut = async () => {
-    GoogleSignin.revokeAccess();
-    await signOut(getAuth())
+    try {
+      // Only revoke Google access if user signed in with Google
+      if (auth.currentUser?.providerData[0]?.providerId === 'google.com') {
+        await GoogleSignin.revokeAccess();
+      }
+    } catch (error) {
+      console.log('Error revoking Google access:', error);
+    }
+
+    await signOut(auth)
       .then(() => {
         console.log('signout successful');
         navigation.dispatch(

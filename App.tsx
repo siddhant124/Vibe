@@ -6,16 +6,23 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { ColorList } from './src/constants/colors';
-import { onAuthStateChanged, getAuth } from '@react-native-firebase/auth';
+import {
+  onAuthStateChanged,
+  getAuth,
+  FirebaseAuthTypes,
+} from '@react-native-firebase/auth';
 
 const App = () => {
+  const auth = getAuth();
+
   // Set an initializing state whilst Firebase connects
   const [initializing, setInitializing] = useState(true);
-  const [user, setUser] = useState();
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
 
   // Handle user state changes
   function handleAuthStateChanged(userData: any) {
     setUser(userData);
+    SplashScreen.hide();
     if (initializing) setInitializing(false);
   }
 
@@ -24,9 +31,8 @@ const App = () => {
       webClientId:
         '941568735692-co0gjsn7h4u7qupjjc2nkdt2g1mtfiem.apps.googleusercontent.com',
     });
-    const subscriber = onAuthStateChanged(getAuth(), handleAuthStateChanged);
-    SplashScreen.hide();
-    return subscriber; // unsubscribe on unmount
+    const subscriber = onAuthStateChanged(auth, handleAuthStateChanged);
+    return subscriber;
   }, []);
 
   if (initializing) return null;
