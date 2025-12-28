@@ -1,0 +1,69 @@
+/* eslint-disable react-native/no-inline-styles */
+import { View, Text, Pressable } from 'react-native';
+import React from 'react';
+import { ColorList } from '../../constants/colors';
+import LayoutScreen from '../../common/LayoutScreen';
+import { getAuth, signOut } from '@react-native-firebase/auth';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { CommonActions } from '@react-navigation/native';
+import { ScreenNames } from '../../common/ScreenNames';
+
+const MainScreen = ({ navigation }: { navigation: any }) => {
+  const handleUserSignOut = async () => {
+    GoogleSignin.revokeAccess();
+    await signOut(getAuth())
+      .then(() => {
+        console.log('signout successful');
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: ScreenNames.LoginScreen }],
+          }),
+        );
+      })
+      .catch((error: any) => {
+        console.log('Error while logging out: ', error);
+      });
+  };
+
+  return (
+    <LayoutScreen>
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        <Text
+          style={{
+            color: ColorList.white,
+          }}
+        >
+          Logout here
+        </Text>
+        <Pressable
+          onPress={handleUserSignOut}
+          style={({ pressed }) => ({
+            alignItems: 'center',
+            backgroundColor: ColorList.white,
+            borderRadius: 10,
+            alignSelf: 'center',
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
+        >
+          <Text
+            style={{
+              color: ColorList.black,
+              fontWeight: 'bold',
+            }}
+          >
+            SignOut
+          </Text>
+        </Pressable>
+      </View>
+    </LayoutScreen>
+  );
+};
+
+export default MainScreen;
