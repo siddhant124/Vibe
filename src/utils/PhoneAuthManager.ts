@@ -3,6 +3,9 @@ import auth from '@react-native-firebase/auth';
 import { Dispatch, SetStateAction } from 'react';
 import { CommonActions } from '@react-navigation/native';
 import { ScreenNames } from '../common/ScreenNames';
+import { UserDataType } from '../zustand/useUserData';
+import firestore from '@react-native-firebase/firestore';
+import { generate6DigitFromUID } from './Utility';
 
 if (__DEV__) {
   auth().settings.appVerificationDisabledForTesting = true;
@@ -123,14 +126,14 @@ export const verifyOTPAndLogin = async ({
   setLoading,
   confirm,
   navigation,
-}: //   dispatch,
-{
+  setUser,
+}: {
   code: string;
   showErrorModal: (title: string, message: string) => void;
   setLoading: Dispatch<SetStateAction<boolean>>;
   confirm: any;
   navigation: any;
-  //   dispatch: Dispatch<UnknownAction>;
+  setUser: (data: UserDataType) => void;
 }) => {
   if (code.length !== 6) {
     showErrorModal(
@@ -143,80 +146,52 @@ export const verifyOTPAndLogin = async ({
   try {
     setLoading(true);
     const data = await confirm.confirm(code);
-    console.log('Phone user data: ', data);
-    // Save user data to Firestore
-    // const { uid } = data.user;
-    // const isNewUser = data.additionalUserInfo?.isNewUser ?? false;
-    // let username = '';
+    const user = data.user;
+    const provider = user.providerData?.[0];
 
-    // try {
-    //   const userRef = firestore().collection('Users').doc(uid);
-    //   const userDoc = await userRef.get();
+    const uid = user.uid;
+    const phoneNumber = provider?.phoneNumber ?? '';
+    const isNewUser = data.additionalUserInfo?.isNewUser ?? false;
 
-    //   if (isNewUser) {
-    //     // Generate a new 6-digit username for new users
-    //     username = generate6DigitFromUID(uid);
-    //     await firestore()
-    //       .collection('Users')
-    //       .doc(uid)
-    //       .set(
-    //         {
-    //           uid: uid,
-    //           isNewUser: data.additionalUserInfo.isNewUser ?? false,
-    //           username: username,
-    //           userEmail: '',
-    //           createdAt: firestore.FieldValue.serverTimestamp(),
-    //           providerId: data.additionalUserInfo.providerId ?? 'phone',
-    //           phoneNumber: data.user.providerData[0].phoneNumber,
-    //         },
-    //         { merge: true }, // prevent overwriting if the doc exists
-    //       );
-    //   } else {
-    //     // Existing user: fetch existing username
-    //     username = userDoc.data()?.username ?? '';
+    const userRef = firestore().collection('Users').doc(uid);
+    const userDoc = await userRef.get();
 
-    //     // Only update if we have a username, otherwise generate one
-    //     if (!username) {
-    //       username = generate6DigitFromUID(uid);
-    //       console.warn(
-    //         'No username found for existing user, generating new one:',
-    //         username,
-    //       );
-    //     }
+    const fallbackUsername = generate6DigitFromUID(uid);
+    const username = isNewUser
+      ? fallbackUsername
+      : userDoc.data()?.username ?? fallbackUsername;
 
-    //     await firestore()
-    //       .collection('Users')
-    //       .doc(uid)
-    //       .set(
-    //         {
-    //           uid: uid,
-    //           isNewUser: data.additionalUserInfo.isNewUser ?? false,
-    //           username: username,
-    //           userEmail: '',
-    //           createdAt: firestore.FieldValue.serverTimestamp(),
-    //           providerId: data.additionalUserInfo.providerId ?? 'phone',
-    //           phoneNumber: data.user.providerData[0].phoneNumber,
-    //         },
-    //         { merge: true },
-    //       );
-    //   }
-    // } catch (error) {
-    //   console.error('Error saving user data to Firestore:', error);
-    // }
+    await userRef.set(
+      {
+        userID: uid,
+        username,
+        isNewUser,
+        email: '',
+        createdAt: isNewUser
+          ? firestore.FieldValue.serverTimestamp()
+          : userDoc.data()?.createdAt ?? firestore.FieldValue.serverTimestamp(),
+        providerId: 'phone',
+        phoneNumber,
+        profilePic: '',
+        displayName: '',
+      },
+      { merge: true },
+    );
 
-    // login success --> store data to redux
-    // dispatch(
-    //   addLoggedInUserData({
-    //     isNewUser: data.additionalUserInfo.isNewUser,
-    //     uid: data.user.uid,
-    //     username: username,
-    //     providerId: data.additionalUserInfo.providerId,
-    //     email: '',
-    //     phoneNumber: data.user.providerData[0].phoneNumber,
-    //   }),
-    // );
+    setUser({
+      userID: uid,
+      username,
+      isNewUser,
+      email: '',
+      providerId: 'phone',
+      phoneNumber,
+      profilePic: '',
+      displayName: '',
+      createdAt: isNewUser
+        ? firestore.FieldValue.serverTimestamp()
+        : userDoc.data()?.createdAt ?? firestore.FieldValue.serverTimestamp(),
+    });
 
-    // Navigate to home screen and clear all previous stack
     navigation.dispatch(
       CommonActions.reset({
         index: 0,

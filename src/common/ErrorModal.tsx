@@ -1,4 +1,4 @@
-import { Modal, TouchableOpacity, View, Text } from 'react-native';
+import { Modal, View, Text, Pressable } from 'react-native';
 import {
   XMarkIcon,
   ExclamationTriangleIcon,
@@ -27,9 +27,15 @@ export const ErrorModal = ({
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           {/* Close Button */}
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <Pressable
+            onPress={onClose}
+            style={({ pressed }) => [
+              styles.closeButton,
+              { transform: [{ scale: pressed ? 0.95 : 1 }] },
+            ]}
+          >
             <XMarkIcon size={24} color={ColorList.gray2} />
-          </TouchableOpacity>
+          </Pressable>
 
           {/* Error Icon */}
           <View style={styles.errorIcon}>
@@ -43,9 +49,15 @@ export const ErrorModal = ({
           <Text style={styles.message}>{message}</Text>
 
           {/* Action Button */}
-          <TouchableOpacity onPress={onClose} style={styles.actionButton}>
+          <Pressable
+            onPress={onClose}
+            style={({ pressed }) => [
+              styles.actionButton,
+              { transform: [{ scale: pressed ? 0.95 : 1 }] },
+            ]}
+          >
             <Text style={styles.buttonText}>Try Again</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>

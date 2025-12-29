@@ -37,7 +37,7 @@ export const AuthenticateBtn = ({
           backgroundColor: disabled
             ? ColorList.disabledGrayBtn
             : ColorList.white,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
+          transform: [{ scale: pressed ? 0.95 : 1 }],
         },
       ]}
     >

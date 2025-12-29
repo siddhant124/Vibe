@@ -22,7 +22,9 @@ const App = () => {
   // Handle user state changes
   function handleAuthStateChanged(userData: any) {
     setUser(userData);
-    SplashScreen.hide();
+    setTimeout(() => {
+      SplashScreen.hide();
+    }, 500);
     if (initializing) setInitializing(false);
   }
 

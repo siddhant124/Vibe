@@ -7,9 +7,11 @@ import { getAuth, signOut } from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { CommonActions } from '@react-navigation/native';
 import { ScreenNames } from '../../common/ScreenNames';
+import { useUserStore } from '../../zustand/useUserData';
 
 const MainScreen = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
+  const { user } = useUserStore();
 
   const handleUserSignOut = async () => {
     try {
@@ -59,7 +61,7 @@ const MainScreen = ({ navigation }: { navigation: any }) => {
             alignSelf: 'center',
             paddingHorizontal: 16,
             paddingVertical: 12,
-            transform: [{ scale: pressed ? 0.97 : 1 }],
+            transform: [{ scale: pressed ? 0.95 : 1 }],
           })}
         >
           <Text
@@ -71,6 +73,14 @@ const MainScreen = ({ navigation }: { navigation: any }) => {
             SignOut
           </Text>
         </Pressable>
+
+        <Text
+          style={{
+            color: ColorList.white,
+          }}
+        >
+          {JSON.stringify(user)}
+        </Text>
       </View>
     </LayoutScreen>
   );
