@@ -84,7 +84,7 @@ export const useGoogleAuth = (navigation: any) => {
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
-          routes: [{ name: ScreenNames.MainScreen }],
+          routes: [{ name: ScreenNames.DashboardBottomTabNavigaror }],
         }),
       );
     } catch (error) {

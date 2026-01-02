@@ -6,6 +6,10 @@ export const ColorList = {
   gray2: '#888',
   gray3: '#666',
   gray4: '#ccc',
+  gray5: '#8E8E93',
+  gray6: '#bbb',
+  modalOverlayBG: '#0000008e',
   modalBg: '#1a1a1a',
-  errorRedAlert: '#fe6262df',
+  errorBlackAlert: '#2C2C2E',
+  selectedTabBlue: '#6200ee',
 };

@@ -1,45 +1,45 @@
+/* eslint-disable react-native/no-inline-styles */
 import { Modal, View, Text, Pressable } from 'react-native';
-import {
-  XMarkIcon,
-  ExclamationTriangleIcon,
-} from 'react-native-heroicons/outline';
 import { ColorList } from '../constants/colors';
 import { styles } from '../styles/ErrorModal.styles';
+import ExclamationMark from '../assets/vectorImages/ExclamationMark';
+import { ArrowRightStartOnRectangleIcon } from 'react-native-heroicons/outline';
 
 export const ErrorModal = ({
   visible,
   title,
+  positiveCTATitle,
   message,
-  onClose,
+  showNegativeCTA = false,
+  positiveCTA,
+  negativeCTA,
+  requiredFor = 'alert',
 }: {
   visible: boolean;
   title: string;
+  positiveCTATitle: string;
   message: string;
-  onClose: () => void;
+  showNegativeCTA?: boolean;
+  positiveCTA: () => void;
+  negativeCTA?: () => void;
+  requiredFor?: 'alert' | 'signout';
 }) => {
   return (
     <Modal
       transparent
       visible={visible}
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={negativeCTA}
     >
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          {/* Close Button */}
-          <Pressable
-            onPress={onClose}
-            style={({ pressed }) => [
-              styles.closeButton,
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
-          >
-            <XMarkIcon size={24} color={ColorList.gray2} />
-          </Pressable>
-
           {/* Error Icon */}
           <View style={styles.errorIcon}>
-            <ExclamationTriangleIcon size={40} color={ColorList.white} />
+            {requiredFor === 'alert' ? (
+              <ExclamationMark size={35} />
+            ) : (
+              <ArrowRightStartOnRectangleIcon color={'#FFF'} size={35} />
+            )}
           </View>
 
           {/* Title */}
@@ -48,16 +48,38 @@ export const ErrorModal = ({
           {/* Message */}
           <Text style={styles.message}>{message}</Text>
 
-          {/* Action Button */}
-          <Pressable
-            onPress={onClose}
-            style={({ pressed }) => [
-              styles.actionButton,
-              { transform: [{ scale: pressed ? 0.95 : 1 }] },
-            ]}
+          <View
+            style={{
+              flexDirection: 'row',
+              gap: 30,
+            }}
           >
-            <Text style={styles.buttonText}>Try Again</Text>
-          </Pressable>
+            {showNegativeCTA && (
+              <Pressable
+                onPress={negativeCTA}
+                style={({ pressed }) => [
+                  styles.negativeActionButton,
+                  {
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                ]}
+              >
+                <Text style={{ ...styles.buttonText, color: ColorList.white }}>
+                  Cancel
+                </Text>
+              </Pressable>
+            )}
+            {/* Action Button */}
+            <Pressable
+              onPress={positiveCTA}
+              style={({ pressed }) => [
+                styles.positiveActionButton,
+                { transform: [{ scale: pressed ? 0.95 : 1 }] },
+              ]}
+            >
+              <Text style={styles.buttonText}>{positiveCTATitle}</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>

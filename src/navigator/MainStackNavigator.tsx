@@ -3,16 +3,18 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ScreenNames } from '../common/ScreenNames';
 import LoginScreen from '../screens/authScreens/LoginScreen';
 import { Platform } from 'react-native';
-import MainScreen from '../screens/dashboardScreens/MainScreen';
 import { ColorList } from '../constants/colors';
 import PhoneLoginScreen from '../screens/authScreens/PhoneLoginScreen';
+import DashboardBottomTabNavigaror from './DashboardBottomTabNavigaror';
 
 const Stack = createNativeStackNavigator();
 
 const MainStackNavigator = ({ user }: { user: any }) => {
   return (
     <Stack.Navigator
-      initialRouteName={user ? ScreenNames.MainScreen : ScreenNames.LoginScreen}
+      initialRouteName={
+        user ? ScreenNames.DashboardBottomTabNavigaror : ScreenNames.LoginScreen
+      }
       screenOptions={{
         headerShown: false,
         statusBarStyle: Platform.OS === 'android' ? 'light' : undefined,
@@ -21,10 +23,13 @@ const MainStackNavigator = ({ user }: { user: any }) => {
       }}
     >
       <Stack.Screen name={ScreenNames.LoginScreen} component={LoginScreen} />
-      <Stack.Screen name={ScreenNames.MainScreen} component={MainScreen} />
       <Stack.Screen
         name={ScreenNames.PhoneLoginScreen}
         component={PhoneLoginScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.DashboardBottomTabNavigaror}
+        component={DashboardBottomTabNavigaror}
       />
     </Stack.Navigator>
   );

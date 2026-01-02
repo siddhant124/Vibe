@@ -195,7 +195,7 @@ export const verifyOTPAndLogin = async ({
     navigation.dispatch(
       CommonActions.reset({
         index: 0,
-        routes: [{ name: ScreenNames.MainScreen }],
+        routes: [{ name: ScreenNames.DashboardBottomTabNavigaror }],
       }),
     );
   } catch (error: any) {

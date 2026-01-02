@@ -23,6 +23,7 @@ export const OTPInputSection = ({
       keyboardType="number-pad"
       maxLength={6}
       placeholder="123456"
+      autoFocus={true}
       placeholderTextColor={ColorList.gray2}
     />
 

@@ -63,8 +63,9 @@ const PhoneLoginScreen = ({ navigation }: any) => {
         <ErrorModal
           visible={modal.visible}
           title={modal.title}
+          positiveCTATitle={'Try again'}
           message={modal.message}
-          onClose={() => setModal({ ...modal, visible: false })}
+          positiveCTA={() => setModal({ ...modal, visible: false })}
         />
       </View>
     </LayoutScreen>

@@ -18,6 +18,7 @@ export const PhoneInputSection = ({
         style={styles.phoneInput}
         keyboardType="phone-pad"
         maxLength={11}
+        autoFocus={true}
         placeholder="95XXX XXXXX"
         placeholderTextColor={ColorList.gray2}
       />
