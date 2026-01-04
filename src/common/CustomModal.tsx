@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import { Modal, View, Text, Pressable } from 'react-native';
 import { ColorList } from '../constants/colors';
-import { styles } from '../styles/ErrorModal.styles';
+import { styles } from '../styles/CustomModal.styles';
 import ExclamationMark from '../assets/vectorImages/ExclamationMark';
 import { ArrowRightStartOnRectangleIcon } from 'react-native-heroicons/outline';
 

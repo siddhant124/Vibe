@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import React, { useState } from 'react';
 import { ChevronLeftIcon } from 'react-native-heroicons/outline';
 import { styles } from '../../styles/PhoneLoginScreen.styles';
-import { ErrorModal } from '../../common/ErrorModal';
+import { ErrorModal } from '../../common/CustomModal';
 import LayoutScreen from '../../common/LayoutScreen';
 import { ColorList } from '../../constants/colors';
 import { usePhoneAuth } from '../../hooks/usePhoneAuth';

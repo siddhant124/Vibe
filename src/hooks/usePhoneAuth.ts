@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { handleRequestOTP, verifyOTPAndLogin } from '../utils/PhoneAuthManager';
-import { useUserStore } from '../zustand/useUserData';
+import { useUserStore } from '../zustand/userData';
 
 export type ShowErrorModal = (title: string, message: string) => void;
 

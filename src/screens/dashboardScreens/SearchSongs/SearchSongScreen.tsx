@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 import React from 'react';
-import LayoutScreen from '../../common/LayoutScreen';
-import { ColorList } from '../../constants/colors';
+import LayoutScreen from '../../../common/LayoutScreen';
+import { ColorList } from '../../../constants/colors';
 
 const SearchSongScreen = () => {
   return (

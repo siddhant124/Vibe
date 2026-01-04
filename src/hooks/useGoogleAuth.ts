@@ -3,7 +3,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import auth, { GoogleAuthProvider } from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
 import { CommonActions } from '@react-navigation/native';
-import { useUserStore } from '../zustand/useUserData';
+import { useUserStore } from '../zustand/userData';
 import { generate6DigitFromUID } from '../utils/Utility';
 import { ScreenNames } from '../common/ScreenNames';
 import { LoadingData, LoadingDataFor } from '../type/authentication/authTypes';

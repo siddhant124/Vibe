@@ -4,5 +4,6 @@ export const ScreenNames = {
   DashboardBottomTabNavigaror: 'DashboardBottomTabNavigaror',
   MainScreen: 'MainScreen',
   SearchSongScreen: 'SearchSongScreen',
+  LibraryScreen: 'LibraryScreen',
   ProfileScreen: 'ProfileScreen',
 };

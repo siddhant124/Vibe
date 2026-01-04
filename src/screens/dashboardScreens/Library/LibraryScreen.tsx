@@ -1,0 +1,140 @@
+/* eslint-disable react-native/no-inline-styles */
+import {
+  View,
+  Text,
+  useWindowDimensions,
+  Pressable,
+  ScrollView,
+  TextInput,
+} from 'react-native';
+import React, { ComponentType, useState } from 'react';
+import LayoutScreen from '../../../common/LayoutScreen';
+import { SceneMap, TabView } from 'react-native-tab-view';
+import AlbumsPage from './LibraryTabView/AlbumsPage';
+import ArtistsPage from './LibraryTabView/ArtistsPage';
+import DownloadsPage from './LibraryTabView/DownloadsPage';
+import HistoryPage from './LibraryTabView/HistoryPage';
+import LikedSongsPage from './LibraryTabView/LikedSongsPage';
+import { styles } from '../../../styles/LibraryScreen.styles';
+import {
+  ArrowDownIcon,
+  HeartIcon,
+  MicrophoneIcon,
+  ArrowRightIcon,
+  MusicalNoteIcon,
+} from 'react-native-heroicons/outline';
+import MicIcon from '../../../assets/vectorImages/MicIcon';
+
+const ICON_SIZE = 16;
+
+type IconMapType = {
+  title: string;
+  Icon: ComponentType<{ size: number; color: string }>;
+  color: string;
+};
+
+const IconMap: Record<number, IconMapType> = {
+  0: { title: 'for liked Songs', Icon: HeartIcon, color: '#FF4D6D' },
+  1: { title: 'for liked Albums', Icon: MusicalNoteIcon, color: '#4cc8e7cb' },
+  2: { title: 'for liked Artist', Icon: MicrophoneIcon, color: '#e0d774ff' },
+  3: { title: 'from Downloads', Icon: ArrowDownIcon, color: '#22C55E' },
+  4: { title: 'from songs History', Icon: MicIcon, color: '#F59E0B' },
+};
+
+const renderScene = SceneMap({
+  liked: LikedSongsPage,
+  albums: AlbumsPage,
+  artists: ArtistsPage,
+  downloads: DownloadsPage,
+  history: HistoryPage,
+});
+
+const routes = [
+  { key: 'liked', title: 'Liked Songs' },
+  { key: 'albums', title: 'Liked Albums' },
+  { key: 'artists', title: 'Liked Artists' },
+  { key: 'downloads', title: 'Downloads' },
+  { key: 'history', title: 'Song History' },
+];
+
+const LibraryScreen = () => {
+  const layout = useWindowDimensions();
+  const [index, setIndex] = useState(0);
+  const [searchText, setSearchText] = useState('');
+  const getIcon = () => {
+    const config = IconMap[index];
+    if (!config) return null;
+
+    const { Icon, color } = config;
+    return <Icon size={ICON_SIZE} color={color} />;
+  };
+
+  return (
+    <LayoutScreen>
+      <View style={styles.flexOne}>
+        <View
+          style={{
+            flexDirection: 'row',
+            paddingHorizontal: 16,
+            gap: 15,
+            alignItems: 'center',
+          }}
+        >
+          <View
+            style={{ ...styles.iconWrapper, borderColor: IconMap[index].color }}
+          >
+            {getIcon()}
+          </View>
+          <TextInput
+            value={searchText}
+            placeholder={'Search ' + IconMap[index].title}
+            onChangeText={setSearchText}
+            cursorColor="#FFFFFF"
+            placeholderTextColor="#9CA3AF"
+            style={styles.searchInput}
+          />
+
+          {searchText.length > 0 && <ArrowRightIcon size={20} color={'#FFF'} />}
+        </View>
+        <View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabContainer}
+          >
+            {routes.map((route, i) => (
+              <Pressable
+                key={route.key}
+                style={({ pressed }) => [
+                  styles.tab,
+                  index === i && styles.activeTab,
+                  { transform: [{ scale: pressed ? 0.9 : 1 }] },
+                ]}
+                onPress={() => setIndex(i)}
+              >
+                <Text
+                  style={[styles.tabText, index === i && styles.activeTabText]}
+                >
+                  {route.title}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
+        <TabView
+          navigationState={{ index, routes }}
+          renderScene={renderScene}
+          onIndexChange={setIndex}
+          initialLayout={{ width: layout.width }}
+          lazy
+          lazyPreloadDistance={0}
+          renderLazyPlaceholder={() => <View />}
+          renderTabBar={() => null}
+        />
+      </View>
+    </LayoutScreen>
+  );
+};
+
+export default LibraryScreen;

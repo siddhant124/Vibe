@@ -1,17 +1,12 @@
-import {
-  View,
-  Text,
-  useWindowDimensions,
-  ScrollView,
-  Pressable,
-} from 'react-native';
+/* eslint-disable react-native/no-inline-styles */
+import { Text, View } from 'react-native';
 import React, { useState } from 'react';
-import LayoutScreen from '../../common/LayoutScreen';
+import LayoutScreen from '../../../common/LayoutScreen';
 import { getAuth, signOut } from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { CommonActions } from '@react-navigation/native';
-import { ScreenNames } from '../../common/ScreenNames';
-import { useUserStore } from '../../zustand/useUserData';
+import { ScreenNames } from '../../../common/ScreenNames';
+import { useUserStore } from '../../../zustand/userData';
 import FastImage from '@d11/react-native-fast-image';
 import {
   PencilSquareIcon,
@@ -20,39 +15,14 @@ import {
   ArrowRightStartOnRectangleIcon,
   CameraIcon,
 } from 'react-native-heroicons/outline';
-import AlbumsPage from './profilePagerView/AlbumsPage';
-import ArtistsPage from './profilePagerView/ArtistsPage';
-import DownloadsPage from './profilePagerView/DownloadsPage';
-import HistoryPage from './profilePagerView/HistoryPage';
-import LikedSongsPage from './profilePagerView/LikedSongsPage';
-import { TabView, SceneMap } from 'react-native-tab-view';
-import { styles } from '../../styles/ProfileScreen.style';
-import { ErrorModal } from '../../common/ErrorModal';
-import { ColorList } from '../../constants/colors';
-import UserProfileInfo from '../../common/UserProfileInfo';
-
-const renderScene = SceneMap({
-  liked: LikedSongsPage,
-  albums: AlbumsPage,
-  artists: ArtistsPage,
-  downloads: DownloadsPage,
-  history: HistoryPage,
-});
-
-const routes = [
-  { key: 'liked', title: 'Liked Songs' },
-  { key: 'albums', title: 'Albums' },
-  { key: 'artists', title: 'Artists' },
-  { key: 'downloads', title: 'Downloads' },
-  { key: 'history', title: 'History' },
-];
+import { styles } from '../../../styles/ProfileScreen.style';
+import { ErrorModal } from '../../../common/CustomModal';
+import { ColorList } from '../../../constants/colors';
+import UserProfileInfo from '../../../common/UserProfileInfo';
 
 const ProfileScreen = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
-  const { user } = useUserStore();
-
-  const layout = useWindowDimensions();
-  const [index, setIndex] = useState(0);
+  const { user, clearUser } = useUserStore();
 
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
@@ -69,6 +39,7 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
     await signOut(auth)
       .then(() => {
         console.log('signout successful');
+        clearUser();
         navigation.dispatch(
           CommonActions.reset({
             index: 0,
@@ -92,7 +63,7 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
           <ArrowRightStartOnRectangleIcon
             onPress={() => setIsSignOutModalVisible(true)}
             color={ColorList.white}
-            size={28}
+            size={25}
           />
         </View>
 
@@ -105,28 +76,40 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
             />
           ) : (
             <FastImage
-              source={require('../../assets/images/user_profile_default.png')}
+              source={require('../../../assets/images/user_profile_default.png')}
               style={styles.profileIcon}
             />
           )}
 
           <View style={styles.cameraIcon}>
-            <CameraIcon color={ColorList.white} size={20} />
+            <CameraIcon color={ColorList.white} size={30} />
           </View>
-          <Text style={styles.bioTextStyle}>
-            Their is so much noise outside so plug in your earphone🎧
-          </Text>
         </View>
 
         {/* User Info */}
         <View style={styles.userInfo}>
+          <Text
+            style={{
+              fontSize: 16,
+              color: ColorList.white,
+              fontWeight: 'semibold',
+              textAlign: 'center',
+            }}
+          >
+            {user?.username}
+          </Text>
+
           <UserProfileInfo
-            label="Name"
+            label={'Name'}
             value={
               user?.displayName === ''
-                ? user?.username ?? 'NA'
-                : user?.displayName ?? 'NA'
+                ? 'Jhon Doe'
+                : user?.displayName ?? 'Jhon Doe'
             }
+          />
+          <UserProfileInfo
+            label={'Bio'}
+            value={'Their is so much noise outside so plug in your earphone🎧'}
           />
           <UserProfileInfo
             label={user?.providerId === 'google' ? 'Email' : 'Phone'}
@@ -141,43 +124,6 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
             }
           />
         </View>
-
-        <View>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabContainer}
-          >
-            {routes.map((route, i) => (
-              <Pressable
-                key={route.key}
-                style={({ pressed }) => [
-                  styles.tab,
-                  index === i && styles.activeTab,
-                  { transform: [{ scale: pressed ? 0.9 : 1 }] },
-                ]}
-                onPress={() => setIndex(i)}
-              >
-                <Text
-                  style={[styles.tabText, index === i && styles.activeTabText]}
-                >
-                  {route.title}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-
-        <TabView
-          navigationState={{ index, routes }}
-          renderScene={renderScene}
-          onIndexChange={setIndex}
-          initialLayout={{ width: layout.width }}
-          lazy
-          lazyPreloadDistance={0}
-          renderLazyPlaceholder={() => <View />}
-          renderTabBar={() => null}
-        />
       </View>
 
       <ErrorModal

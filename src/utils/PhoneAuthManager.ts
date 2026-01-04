@@ -3,9 +3,8 @@ import auth from '@react-native-firebase/auth';
 import { Dispatch, SetStateAction } from 'react';
 import { CommonActions } from '@react-navigation/native';
 import { ScreenNames } from '../common/ScreenNames';
-import { UserDataType } from '../zustand/useUserData';
-import firestore from '@react-native-firebase/firestore';
-import { generate6DigitFromUID } from './Utility';
+import { UserDataType } from '../zustand/userData';
+import { updateUserProfileToStore } from './updateUserProfileToStore';
 
 if (__DEV__) {
   auth().settings.appVerificationDisabledForTesting = true;
@@ -146,58 +145,16 @@ export const verifyOTPAndLogin = async ({
   try {
     setLoading(true);
     const data = await confirm.confirm(code);
-    const user = data.user;
-    const provider = user.providerData?.[0];
 
-    const uid = user.uid;
-    const phoneNumber = provider?.phoneNumber ?? '';
-    const isNewUser = data.additionalUserInfo?.isNewUser ?? false;
-
-    const userRef = firestore().collection('Users').doc(uid);
-    const userDoc = await userRef.get();
-
-    const fallbackUsername = generate6DigitFromUID(uid);
-    const username = isNewUser
-      ? fallbackUsername
-      : userDoc.data()?.username ?? fallbackUsername;
-
-    await userRef.set(
-      {
-        userID: uid,
-        username,
-        isNewUser,
-        email: '',
-        createdAt: isNewUser
-          ? firestore.FieldValue.serverTimestamp()
-          : userDoc.data()?.createdAt ?? firestore.FieldValue.serverTimestamp(),
-        providerId: 'phone',
-        phoneNumber,
-        profilePic: '',
-        displayName: '',
-      },
-      { merge: true },
-    );
-
-    setUser({
-      userID: uid,
-      username,
-      isNewUser,
-      email: '',
-      providerId: 'phone',
-      phoneNumber,
-      profilePic: '',
-      displayName: '',
-      createdAt: isNewUser
-        ? firestore.FieldValue.serverTimestamp()
-        : userDoc.data()?.createdAt ?? firestore.FieldValue.serverTimestamp(),
+    await updateUserProfileToStore(data, true).then(updatedData => {
+      setUser(updatedData);
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: ScreenNames.DashboardBottomTabNavigaror }],
+        }),
+      );
     });
-
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: ScreenNames.DashboardBottomTabNavigaror }],
-      }),
-    );
   } catch (error: any) {
     let errorTitle = 'Verification Failed';
     let errorMessage =
