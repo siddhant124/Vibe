@@ -1,5 +1,6 @@
 import { Pressable, Text, StyleSheet } from 'react-native';
 import { usePlayerStore } from '../../zustand/playerStore';
+import { ColorList } from '../../constants/colors';
 
 export const CollapsedMusicPlayer = () => {
   const expand = usePlayerStore(s => s.expand);
@@ -13,12 +14,12 @@ export const CollapsedMusicPlayer = () => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 70,
+    height: 60,
     backgroundColor: '#111',
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
   text: {
-    color: '#fff',
+    color: ColorList.white,
   },
 });

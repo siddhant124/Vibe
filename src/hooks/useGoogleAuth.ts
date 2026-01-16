@@ -37,6 +37,8 @@ export const useGoogleAuth = (navigation: any) => {
       const credential = GoogleAuthProvider.credential(idToken);
       const result = await auth().signInWithCredential(credential);
 
+      console.log('resssssppp: ', result);
+
       const user = result.user;
       const provider = user.providerData?.[0];
       const isNewUser = result.additionalUserInfo?.isNewUser ?? false;

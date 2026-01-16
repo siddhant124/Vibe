@@ -1,5 +1,6 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
+import { ColorList } from '../../constants/colors';
 
 type IconProps = {
   width?: number;
@@ -10,7 +11,7 @@ type IconProps = {
 const MusicLibraryIcon: React.FC<IconProps> = ({
   width = 24,
   height = 24,
-  color = '#FFFFFF',
+  color = ColorList.white,
 }) => {
   return (
     <Svg

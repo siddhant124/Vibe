@@ -11,11 +11,11 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
 
     // Dark modern background
-    backgroundColor: '#121212',
+    backgroundColor: ColorList.black3,
     // Soft elevation (Android)
     elevation: 4,
     // Soft shadow (iOS)
-    shadowColor: '#000',
+    shadowColor: ColorList.black,
     shadowOpacity: 0.4,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
@@ -23,15 +23,15 @@ export const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     letterSpacing: 0,
-    backgroundColor: '#121212',
-    color: '#FFFFFF',
+    backgroundColor: ColorList.black3,
+    color: ColorList.white,
 
     paddingHorizontal: 14,
     paddingVertical: 10,
 
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#424242ff',
+    borderColor: ColorList.gray7,
 
     fontSize: 15,
     fontWeight: '500',
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   },
   tab: {
     marginHorizontal: 5,
-    padding: 12,
+    padding: 10,
     borderRadius: 12,
     backgroundColor: ColorList.gray1,
     justifyContent: 'center',

@@ -38,7 +38,10 @@ export const ErrorModal = ({
             {requiredFor === 'alert' ? (
               <ExclamationMark size={35} />
             ) : (
-              <ArrowRightStartOnRectangleIcon color={'#FFF'} size={35} />
+              <ArrowRightStartOnRectangleIcon
+                color={ColorList.white}
+                size={35}
+              />
             )}
           </View>
 

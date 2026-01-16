@@ -9,7 +9,7 @@ export const CustomTabBar = (props: any) => {
 
   return (
     <View>
-      <View style={{ height: 65 }}>
+      <View style={{ height: 60 }}>
         {!isExpanded && <CollapsedMusicPlayer />}
       </View>
 

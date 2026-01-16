@@ -1,5 +1,7 @@
 export const ColorList = {
   black: '#000000',
+  black2: '#222',
+  black3: '#121212',
   white: '#FFFFFF',
   disabledGrayBtn: '#ffffffe2',
   gray1: '#333',
@@ -8,8 +10,16 @@ export const ColorList = {
   gray4: '#ccc',
   gray5: '#8E8E93',
   gray6: '#bbb',
+  gray8: '#aaa',
+  gray7: '#424242ff',
   modalOverlayBG: '#0000008e',
   modalBg: '#1a1a1a',
   errorBlackAlert: '#2C2C2E',
   selectedTabBlue: '#6200ee',
+
+  bg: '#0B0B0B',
+  surface: '#151515',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#9CA3AF',
+  borderSubtle: '#2A2A2A',
 };

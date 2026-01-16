@@ -24,6 +24,7 @@ import {
   MusicalNoteIcon,
 } from 'react-native-heroicons/outline';
 import MicIcon from '../../../assets/vectorImages/MicIcon';
+import { ColorList } from '../../../constants/colors';
 
 const ICON_SIZE = 16;
 
@@ -37,24 +38,24 @@ const IconMap: Record<number, IconMapType> = {
   0: { title: 'for liked Songs', Icon: HeartIcon, color: '#FF4D6D' },
   1: { title: 'for liked Albums', Icon: MusicalNoteIcon, color: '#4cc8e7cb' },
   2: { title: 'for liked Artist', Icon: MicrophoneIcon, color: '#e0d774ff' },
-  3: { title: 'from Downloads', Icon: ArrowDownIcon, color: '#22C55E' },
-  4: { title: 'from songs History', Icon: MicIcon, color: '#F59E0B' },
+  3: { title: 'from songs History', Icon: MicIcon, color: '#F59E0B' },
+  4: { title: 'from Downloads', Icon: ArrowDownIcon, color: '#22C55E' },
 };
 
 const renderScene = SceneMap({
   liked: LikedSongsPage,
   albums: AlbumsPage,
   artists: ArtistsPage,
-  downloads: DownloadsPage,
   history: HistoryPage,
+  downloads: DownloadsPage,
 });
 
 const routes = [
   { key: 'liked', title: 'Liked Songs' },
   { key: 'albums', title: 'Liked Albums' },
   { key: 'artists', title: 'Liked Artists' },
-  { key: 'downloads', title: 'Downloads' },
   { key: 'history', title: 'Song History' },
+  { key: 'downloads', title: 'Downloads' },
 ];
 
 const LibraryScreen = () => {
@@ -89,12 +90,14 @@ const LibraryScreen = () => {
             value={searchText}
             placeholder={'Search ' + IconMap[index].title}
             onChangeText={setSearchText}
-            cursorColor="#FFFFFF"
+            cursorColor={ColorList.white}
             placeholderTextColor="#9CA3AF"
             style={styles.searchInput}
           />
 
-          {searchText.length > 0 && <ArrowRightIcon size={20} color={'#FFF'} />}
+          {searchText.length > 0 && (
+            <ArrowRightIcon size={20} color={ColorList.white} />
+          )}
         </View>
         <View>
           <ScrollView

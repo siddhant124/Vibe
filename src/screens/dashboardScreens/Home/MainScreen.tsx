@@ -2,11 +2,9 @@ import { View, Text } from 'react-native';
 import React from 'react';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { ColorList } from '../../../constants/colors';
-import { usePlayerStore } from '../../../zustand/playerStore';
+import { globalSearch, searchSongs } from '../../../services/searchService';
 
 const MainScreen = () => {
-  const { expand } = usePlayerStore();
-
   return (
     <LayoutScreen>
       <View>
@@ -15,7 +13,18 @@ const MainScreen = () => {
             color: ColorList.white,
           }}
           onPress={() => {
-            expand();
+            searchSongs('cubicles tvf');
+            globalSearch('cubicles tvf');
+          }}
+        >
+          Home Screen
+        </Text>
+        <Text
+          style={{
+            color: ColorList.white,
+          }}
+          onPress={() => {
+            searchSongs('cubicles tvf');
           }}
         >
           Home Screen

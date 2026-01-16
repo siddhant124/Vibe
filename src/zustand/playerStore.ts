@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 
-interface PlayerState {
+type PlayerState = {
   isExpanded: boolean;
   expand: () => void;
   collapse: () => void;
-}
+};
 
 export const usePlayerStore = create<PlayerState>(set => ({
   isExpanded: false,

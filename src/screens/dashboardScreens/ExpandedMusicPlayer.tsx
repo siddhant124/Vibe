@@ -7,9 +7,11 @@ import {
   Animated,
   Dimensions,
   StyleSheet,
+  BackHandler,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayerStore } from '../../zustand/playerStore';
+import { ColorList } from '../../constants/colors';
 
 const { height } = Dimensions.get('window');
 
@@ -36,6 +38,20 @@ export const ExpandedMusicPlayer = () => {
       collapse();
     });
   };
+
+  const backAction = () => {
+    handleCollapse();
+    return true;
+  };
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction,
+    );
+
+    return () => backHandler.remove(); // Cleanup the listener
+  }, []);
 
   return (
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
@@ -64,14 +80,14 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0, // 👈 true fullscreen
-    backgroundColor: '#000',
+    backgroundColor: ColorList.black,
   },
   close: {
     alignItems: 'center',
     paddingVertical: 12,
   },
   closeText: {
-    color: '#fff',
+    color: ColorList.white,
     fontSize: 22,
   },
   content: {
@@ -80,7 +96,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
-    color: '#fff',
+    color: ColorList.white,
     fontSize: 18,
   },
 });

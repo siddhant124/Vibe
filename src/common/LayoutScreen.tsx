@@ -10,6 +10,7 @@ const LayoutScreen = ({ children }: { children: React.ReactNode }) => {
       style={{
         flex: 1,
         backgroundColor: ColorList.black,
+        marginTop: 16,
       }}
     >
       {children}
