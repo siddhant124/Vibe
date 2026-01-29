@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { HEIGHT } from '../constants/constantValues';
 import FastImage from '@d11/react-native-fast-image';
@@ -39,6 +39,7 @@ export const ListFooter = ({
       </View>
     );
   }
+
   return (
     <TouchableOpacity
       activeOpacity={0.65}
@@ -52,26 +53,31 @@ export const ListFooter = ({
 
 const ArtistLanguageBS = ({
   bsref,
-
   isArtist = false,
   artistImageUrl = '',
   searchFor,
   bottomSheettitle,
+  startPage = 1,
+  callAPI = true,
+  setMoreBtnClickedFromHome = () => false,
 }: {
   bsref: React.RefObject<RBSheetRef | null>;
   isArtist?: boolean;
   artistImageUrl?: string;
   searchFor: string;
   bottomSheettitle: string;
+  startPage?: number;
+  callAPI?: boolean;
+  setMoreBtnClickedFromHome?: Dispatch<SetStateAction<boolean>>;
 }) => {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(startPage);
   const { songResponse, isLoading, totalSongs, fetchSongs } =
     useFetchSongs(searchFor);
 
   // initial fetch + refetch when query changes
   useEffect(() => {
-    searchFor.length > 0 && fetchSongs();
-  }, [searchFor]);
+    if (callAPI) searchFor.length > 0 && fetchSongs(startPage);
+  }, [searchFor, callAPI]);
 
   const loadMore = () => {
     if (isLoading) return;
@@ -85,7 +91,10 @@ const ArtistLanguageBS = ({
       ref={bsref}
       useNativeDriver={false}
       height={HEIGHT * 0.9}
-      onClose={() => setPage(1)}
+      onClose={() => {
+        setPage(1);
+        setMoreBtnClickedFromHome(false);
+      }}
       openDuration={200}
       closeDuration={200}
       closeOnPressMask={true}
@@ -127,6 +136,7 @@ const ArtistLanguageBS = ({
               color={ColorList.white}
               onPress={() => {
                 bsref.current?.close();
+                setMoreBtnClickedFromHome(false);
               }}
             />
             <Text style={styles.languageTitle}>{bottomSheettitle}</Text>

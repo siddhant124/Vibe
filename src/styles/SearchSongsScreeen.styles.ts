@@ -65,7 +65,7 @@ export const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: ColorList.textPrimary,
+    color: ColorList.white,
     fontSize: 15,
     marginHorizontal: 12,
   },
@@ -76,7 +76,7 @@ export const styles = StyleSheet.create({
     marginRight: 10,
   },
   searchChipText: {
-    color: ColorList.textPrimary,
+    color: ColorList.white,
     fontSize: 13,
   },
 
@@ -93,14 +93,14 @@ export const styles = StyleSheet.create({
   },
   artistName: {
     fontSize: 12,
-    color: ColorList.textPrimary,
+    color: ColorList.white,
     textAlign: 'center',
   },
 
   sectionTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: ColorList.textPrimary,
+    color: ColorList.white,
     marginHorizontal: 16,
     marginBottom: 20,
   },

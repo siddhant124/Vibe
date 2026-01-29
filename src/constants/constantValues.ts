@@ -7,6 +7,33 @@ export const RETRY_DELAY = 1000; // Base delay in milliseconds
 
 export const WIDTH = Dimensions.get('screen').width;
 export const HEIGHT = Dimensions.get('screen').height;
+export const TOTAL_ITEMS = 10;
+export const topTenTrendingSongsPrompt =
+  'You are the best music suggestions company. Give me list of top 10 trending latest hindi songs in JSON format exactly like: ["Song Title", "Song Title 2"] and DO NOT ADD ANY OTHER TEXT IN RESPONSE JUST GIVE ARRAY OF SONGS';
+
+export const defaultTrendingSongs = [
+  'Mai bola hey',
+  'Dhun',
+  'Barbaad',
+  'Bijuria',
+  'Laal Pari',
+  'Sapphire',
+  'Man I Need',
+  'APT',
+  'Gehra Hua',
+  'Sitaare',
+];
+
+export const SONG_CATEGORIES = [
+  { key: 'bollywood2023', title: 'Bollywood 2023', query: 'Bollywood 2023' },
+  { key: 'bollywood1990', title: "Bollywood 90's", query: 'Bollywood 1990' },
+  { key: 'bollywood1980', title: "Bollywood 80's", query: 'Bollywood 1980' },
+  { key: 'party', title: 'Party Songs', query: 'Party Songs' },
+  { key: 'mashups', title: 'Mashups', query: 'Mashups' },
+  { key: 'english', title: 'English', query: 'English Songs' },
+  { key: 'bhakti', title: 'Bhakti Songs', query: 'Bhakti Songs' },
+  { key: 'honey', title: 'Yo Yo Honey Singh', query: 'Yo Yo Honey Singh' },
+];
 
 export const ArtistsData = [
   {

@@ -2,7 +2,7 @@ export const ScreenNames = {
   LoginScreen: 'LoginScreen',
   PhoneLoginScreen: 'PhoneLoginScreen',
   DashboardBottomTabNavigaror: 'DashboardBottomTabNavigaror',
-  MainScreen: 'MainScreen',
+  HomeScreen: 'HomeScreen',
   SearchSongScreen: 'SearchSongScreen',
   LibraryScreen: 'LibraryScreen',
   ProfileScreen: 'ProfileScreen',

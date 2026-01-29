@@ -22,7 +22,7 @@ import { CustomTabBar } from '../screens/dashboardScreens/CustomTabBar';
 import LibraryScreen from '../screens/dashboardScreens/Library/LibraryScreen';
 import MusicLibraryIcon from '../assets/vectorImages/MusicLibraryIcon';
 import { ExpandedMusicPlayer } from '../screens/dashboardScreens/ExpandedMusicPlayer';
-import MainScreen from '../screens/dashboardScreens/Home/MainScreen';
+import HomeScreen from '../screens/dashboardScreens/Home/HomeScreen';
 
 const Tab = createBottomTabNavigator();
 const TabBarButton = (props: any) => (
@@ -37,7 +37,7 @@ const TabBarButton = (props: any) => (
 );
 
 const ICONS = {
-  [ScreenNames.MainScreen]: {
+  [ScreenNames.HomeScreen]: {
     solid: HomeIconSolid,
     outline: HomeIcon,
   },
@@ -96,7 +96,7 @@ const DashboardBottomTabNavigaror = () => {
           tabBarButton: TabBarButton,
           tabBarLabel: (() => {
             switch (route.name) {
-              case ScreenNames.MainScreen:
+              case ScreenNames.HomeScreen:
                 return 'Home';
               case ScreenNames.SearchSongScreen:
                 return 'Search';
@@ -110,7 +110,7 @@ const DashboardBottomTabNavigaror = () => {
           })(),
         })}
       >
-        <Tab.Screen name={ScreenNames.MainScreen} component={MainScreen} />
+        <Tab.Screen name={ScreenNames.HomeScreen} component={HomeScreen} />
         <Tab.Screen
           name={ScreenNames.SearchSongScreen}
           component={SearchSongScreen}

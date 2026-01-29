@@ -19,7 +19,6 @@ export const ColorList = {
 
   bg: '#0B0B0B',
   surface: '#151515',
-  textPrimary: '#FFFFFF',
   textSecondary: '#9CA3AF',
   borderSubtle: '#2A2A2A',
 };

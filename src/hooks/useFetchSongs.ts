@@ -7,11 +7,9 @@ const useFetchSongs = (searchFor: string) => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [totalSongs, setTotalSongs] = useState(-1);
-  // const [page, setPage] = useState(pageNumber);
 
   useEffect(() => {
     setSongResponse([]);
-    // setPage(1);
   }, [searchFor]);
 
   const fetchSongs = (page: number = 1) => {

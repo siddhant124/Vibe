@@ -17,7 +17,9 @@ const MAX_RETRIES = 3;
  */
 api.interceptors.request.use(
   config => {
-    const fullUrl = `${config.baseURL}${config.url}`;
+    const fullUrl = config.url?.startsWith('https:')
+      ? config.url
+      : `${config.baseURL}${config.url}`;
 
     console.log(
       `📤 Request: ${config.method?.toUpperCase()} ${fullUrl} ⏱ Timeout: ${
@@ -39,11 +41,10 @@ api.interceptors.request.use(
  */
 api.interceptors.response.use(
   response => {
-    const fullUrl = `${response.config.baseURL}${response.config.url}`;
-
+    const fullUrl = response.config.url?.startsWith('https:')
+      ? response.config.url
+      : `${response.config.baseURL}${response.config.url}`;
     console.log(`📥 Response: ${response.status} ${fullUrl}`);
-    console.log('📦 Response Body:');
-    console.log(response.data);
 
     return response;
   },
