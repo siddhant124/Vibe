@@ -12,16 +12,21 @@ import AddToQueueIcon from '../assets/vectorImages/AddToQueueIcon';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import { getArtistsName } from '../utils/Utility';
 import { ColorList } from '../constants/colors';
+import { usePlayerStore } from '../zustand/playerStore';
 
 const SongOptionsBottomSheet = ({
+  refTrendingSongsBSheet,
   refRBSheet,
   item,
   setItem,
 }: {
+  refTrendingSongsBSheet?: React.RefObject<RBSheetRef | null>;
   refRBSheet: React.RefObject<RBSheetRef | null>;
   item: SongResponseType | undefined;
   setItem: Dispatch<SetStateAction<SongResponseType | undefined>>;
 }) => {
+  const { setSongRespData, expand } = usePlayerStore();
+
   return (
     <RBSheet
       ref={refRBSheet}
@@ -95,101 +100,119 @@ const SongOptionsBottomSheet = ({
         />
       </View>
 
+      <View
+        style={{
+          gap: 8,
+          marginTop: 75,
+          marginBottom: 22,
+          paddingHorizontal: 16,
+        }}
+      >
+        <Text
+          numberOfLines={1}
+          style={{
+            color: ColorList.white,
+            textAlign: 'center',
+            fontWeight: 'bold',
+            fontSize: 18,
+          }}
+        >
+          {item?.name?.replaceAll?.('&quot;', '"') ?? 'Unknown Song'}
+        </Text>
+
+        <Text
+          numberOfLines={2}
+          style={{
+            color: ColorList.white,
+            textAlign: 'center',
+            opacity: 0.6,
+            justifyContent: 'center',
+          }}
+        >
+          {`${item?.language} - ${item?.album.name} - ${
+            item && getArtistsName(item.artists).replaceAll('&quot;', '"')
+          }`}
+        </Text>
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={{
           flex: 1,
-          marginTop: 75,
+          paddingHorizontal: 16,
         }}
         contentContainerStyle={{
           paddingBottom: 20,
         }}
       >
+        {/* Options */}
         <View
           style={{
-            gap: 8,
-            paddingHorizontal: 16,
+            gap: 14,
           }}
         >
-          <Text
-            style={{
-              color: ColorList.white,
-              textAlign: 'center',
-              fontWeight: 'bold',
-              fontSize: 18,
-            }}
-          >
-            {item?.name ?? 'Unknown Song'}
-          </Text>
-
-          <Text
-            style={{
-              color: ColorList.white,
-              textAlign: 'center',
-              opacity: 0.6,
-              justifyContent: 'center',
-            }}
-          >
-            {`${item?.language} - ${item?.album} - ${
-              item && getArtistsName(item.artists).replaceAll('&quot;', '"')
-            }`}
-          </Text>
-
-          {/* Options */}
-          <View
-            style={{
-              gap: 14,
-              marginTop: 14,
-            }}
-          >
-            <SongOptionsView
-              icon={<PlayIcon color={ColorList.white} />}
-              title={'Play Now'}
-              handleOnItemPressed={() => console.log('calld play now')}
-            />
-
-            <SongOptionsView
-              icon={
-                false ? (
-                  <HeartIconSolid color={'red'} />
-                ) : (
-                  <HeartIcon color={ColorList.white} />
-                )
-              }
-              title={false ? 'Liked' : 'Like'}
-              handleOnItemPressed={() => {}}
-            />
-
-            <SongOptionsView
-              icon={<AddToPlayListIcon />}
-              title={'Add to Playlist'}
-              handleOnItemPressed={() => console.log('calld add to playlist')}
-            />
-
-            <SongOptionsView
-              icon={
-                <View
-                  style={{
-                    transform: [{ rotate: '-180deg' }, { scaleX: -1 }],
-                  }}
-                >
-                  <AddToQueueIcon />
-                </View>
-              }
-              title={'Play Next'}
-              handleOnItemPressed={() => console.log('calld Play Next')}
-            />
-
-            <SongOptionsView
-              icon={<AddToQueueIcon />}
-              title={'Add to Queue'}
-              handleOnItemPressed={() => {
-                console.log('calld Play to queue ', item);
+          <SongOptionsView
+            icon={<PlayIcon color={ColorList.white} />}
+            title={'Play Now'}
+            handleOnItemPressed={() => {
+              if (item) {
+                setSongRespData(item);
+                expand();
+                // Close current sheet first
                 refRBSheet.current?.close();
-                setItem(undefined);
-              }}
-            />
-          </View>
+
+                // Close the parent sheet after a small delay to avoid conflicts
+                setTimeout(() => {
+                  refTrendingSongsBSheet &&
+                    refTrendingSongsBSheet.current?.close();
+                }, 0);
+              } else {
+                console.log('song not found');
+              }
+            }}
+          />
+
+          <SongOptionsView
+            icon={
+              false ? (
+                <HeartIconSolid color={'red'} />
+              ) : (
+                <HeartIcon color={ColorList.white} />
+              )
+            }
+            title={false ? 'Liked' : 'Like'}
+            handleOnItemPressed={() => {}}
+          />
+
+          <SongOptionsView
+            icon={<AddToPlayListIcon />}
+            title={'Add to Playlist'}
+            handleOnItemPressed={() => console.log('calld add to playlist')}
+          />
+
+          <SongOptionsView
+            icon={
+              <View
+                style={{
+                  transform: [{ rotate: '-180deg' }, { scaleX: -1 }],
+                }}
+              >
+                <AddToQueueIcon />
+              </View>
+            }
+            title={'Play Next'}
+            handleOnItemPressed={() => console.log('calld Play Next')}
+          />
+
+          <SongOptionsView
+            icon={<AddToQueueIcon />}
+            title={'Add to Queue'}
+            handleOnItemPressed={() => {
+              console.log('calld Play to queue ', item);
+              refRBSheet.current?.close();
+              setItem(undefined);
+            }}
+          />
         </View>
       </ScrollView>
     </RBSheet>

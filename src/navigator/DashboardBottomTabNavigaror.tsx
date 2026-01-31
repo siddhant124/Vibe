@@ -83,8 +83,6 @@ const DashboardBottomTabNavigaror = () => {
           headerShown: false,
           tabBarHideOnKeyboard: true,
           tabBarStyle: {
-            borderColor: ColorList.gray1,
-            borderWidth: 1,
             backgroundColor: ColorList.black,
             elevation: 0,
             shadowOpacity: 0,

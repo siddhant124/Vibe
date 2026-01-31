@@ -50,7 +50,6 @@ export const styles = StyleSheet.create({
 
   meta: {
     alignItems: 'center',
-    paddingHorizontal: spacing.md,
     gap: spacing.xs,
   },
 
@@ -58,6 +57,7 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     fontSize: isSmallDevice ? 20 : 22,
     fontWeight: 'bold',
+    paddingHorizontal: spacing.md,
   },
 
   subtitle: {

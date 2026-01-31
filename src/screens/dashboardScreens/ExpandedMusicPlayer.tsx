@@ -28,11 +28,12 @@ import {
   PauseCircleIcon,
   ArrowPathRoundedSquareIcon,
 } from 'react-native-heroicons/solid';
-
+import TextTicker from 'react-native-text-ticker';
 import SkipNextTrack from '../../assets/vectorImages/SkipNextTrack';
 import SkipPreviousTrack from '../../assets/vectorImages/SkipPreviousTrack';
 import ShuffleIcon from '../../assets/vectorImages/ShuffleIcon';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
+import { getArtistsName } from '../../utils/Utility';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -51,7 +52,7 @@ export const spacing = {
 
 // Dynamic sizes
 export const sizes = {
-  artworkWidth: SCREEN_WIDTH * (isSmallDevice ? 0.75 : 0.8),
+  artworkWidth: SCREEN_WIDTH * (isSmallDevice ? 0.8 : 0.85),
   playButtonSize: isSmallDevice ? 60 : 65,
   iconSize: isSmallDevice ? 18 : 20,
   heartIconSize: isSmallDevice ? 20 : 22,
@@ -62,6 +63,7 @@ export const ExpandedMusicPlayer = () => {
   const collapse = usePlayerStore(s => s.collapse);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const insets = useSafeAreaInsets();
+  const { songRespData } = usePlayerStore();
 
   useEffect(() => {
     Animated.timing(translateY, {
@@ -72,6 +74,7 @@ export const ExpandedMusicPlayer = () => {
   }, []);
 
   const handleCollapse = () => {
+    console.log('first: close ');
     Animated.timing(translateY, {
       toValue: SCREEN_HEIGHT,
       duration: 300,
@@ -109,7 +112,7 @@ export const ExpandedMusicPlayer = () => {
           <View style={{ gap: spacing.xxl, marginTop: spacing.sm }}>
             <FastImage
               source={{
-                uri: 'https://c.saavncdn.com/972/Adipurush-Hindi-2023-20230607184755-500x500.jpg',
+                uri: songRespData?.image[2]?.url ?? songRespData?.image[0]?.url,
               }}
               style={styles.artwork}
             />
@@ -136,11 +139,19 @@ export const ExpandedMusicPlayer = () => {
           <View style={{ gap: spacing.xxl }}>
             {/* Song Info */}
             <View style={styles.meta}>
-              <Text numberOfLines={1} style={styles.title}>
-                Ram Sia Ram
-              </Text>
+              <TextTicker
+                duration={9000}
+                loop
+                bounce={false}
+                repeatSpacer={50}
+                marqueeDelay={1000}
+                style={styles.title}
+              >
+                {songRespData?.name?.replaceAll?.('&quot;', '"') ?? ''}
+              </TextTicker>
+
               <Text numberOfLines={1} style={styles.subtitle}>
-                Ram Acharya, Vishnu, Sita
+                {songRespData && getArtistsName(songRespData?.artists)}
               </Text>
             </View>
 

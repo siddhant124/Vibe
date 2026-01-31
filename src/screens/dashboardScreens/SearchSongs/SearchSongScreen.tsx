@@ -111,32 +111,34 @@ const SearchSongScreen = () => {
 
         {showSearchedSongScreen && (
           <View style={styles.flexOne}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.tabContainer}
-            >
-              {routes.map((route, i) => (
-                <Pressable
-                  key={route.key}
-                  style={({ pressed }) => [
-                    styles.tab,
-                    index === i && styles.activeTab,
-                    { transform: [{ scale: pressed ? 0.9 : 1 }] },
-                  ]}
-                  onPress={() => setIndex(i)}
-                >
-                  <Text
-                    style={[
-                      styles.tabText,
-                      index === i && styles.activeTabText,
+            <View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.tabContainer}
+              >
+                {routes.map((route, i) => (
+                  <Pressable
+                    key={route.key}
+                    style={({ pressed }) => [
+                      styles.tab,
+                      index === i && styles.activeTab,
+                      { transform: [{ scale: pressed ? 0.9 : 1 }] },
                     ]}
+                    onPress={() => setIndex(i)}
                   >
-                    {route.title}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
+                    <Text
+                      style={[
+                        styles.tabText,
+                        index === i && styles.activeTabText,
+                      ]}
+                    >
+                      {route.title}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
 
             <TabView
               navigationState={{ index, routes }}

@@ -238,6 +238,7 @@ const ArtistLanguageBS = ({
         />
       </View>
       <SongOptionsBottomSheet
+        refTrendingSongsBSheet={bsref}
         setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
