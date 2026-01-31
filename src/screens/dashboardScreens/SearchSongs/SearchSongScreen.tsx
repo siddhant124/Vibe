@@ -43,7 +43,6 @@ const routes = [
 
 const SearchSongScreen = () => {
   const [searchedSong, setSearchedSong] = useState('');
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const [showSearchedSongScreen, setShowSearchedSongScreen] = useState(false);
 
   const [searchFor, setSearchFor] = useState('');
@@ -101,8 +100,6 @@ const SearchSongScreen = () => {
         <SearchHeader
           searchedSong={searchedSong}
           setSearchedSong={setSearchedSong}
-          searchHistory={searchHistory}
-          setSearchHistory={setSearchHistory}
           showSearchedSongScreen={showSearchedSongScreen}
           setShowSearchedSongScreen={setShowSearchedSongScreen}
           handleSearch={clickedFromHistory => handleSearch(clickedFromHistory)}

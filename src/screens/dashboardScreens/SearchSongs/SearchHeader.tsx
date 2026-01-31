@@ -15,12 +15,11 @@ import {
 } from 'react-native-heroicons/solid';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import { ColorList } from '../../../constants/colors';
+import { usePlayerStore } from '../../../zustand/playerStore';
 
 const SearchHeader = ({
   searchedSong,
   setSearchedSong,
-  setSearchHistory,
-  searchHistory,
   showSearchedSongScreen,
   setShowSearchedSongScreen,
   handleSearch,
@@ -28,13 +27,13 @@ const SearchHeader = ({
 }: {
   searchedSong: string;
   setSearchedSong: Dispatch<SetStateAction<string>>;
-  setSearchHistory: Dispatch<SetStateAction<string[]>>;
-  searchHistory: string[];
   showSearchedSongScreen: boolean;
   setShowSearchedSongScreen: Dispatch<SetStateAction<boolean>>;
   handleSearch: (item?: string) => void;
   setIndex: Dispatch<SetStateAction<number>>;
 }) => {
+  const { setSearchedHistory, searchedHistory } = usePlayerStore();
+
   const backAction = () => {
     console.log('first: showSearchedSongScreen: ', showSearchedSongScreen);
     if (showSearchedSongScreen) {
@@ -57,13 +56,15 @@ const SearchHeader = ({
     console.log('searched song: ', searchedSongName);
     setShowSearchedSongScreen(true);
     if (!searchedSongName.trim()) return;
-    setSearchHistory((prev: string[]) => [
+
+    const updatedHistory = [
       searchedSongName,
-      ...prev.filter(
+      ...searchedHistory.filter(
         item => item.toLowerCase() !== searchedSongName.toLowerCase(),
       ),
-    ]);
+    ];
 
+    setSearchedHistory(updatedHistory);
     setSearchedSong(searchedSongName);
     handleSearch(searchedSongName);
   };
@@ -113,10 +114,10 @@ const SearchHeader = ({
       </View>
 
       {/* Recent Searches */}
-      {searchHistory.length > 0 && !showSearchedSongScreen && (
+      {searchedHistory.length > 0 && !showSearchedSongScreen && (
         <View style={styles.recentSearchesContainer}>
           <FlatList
-            data={searchHistory}
+            data={searchedHistory}
             keyExtractor={(item, index) => `${item}_${index.toString()}`}
             renderItem={({ item }) => (
               <Pressable

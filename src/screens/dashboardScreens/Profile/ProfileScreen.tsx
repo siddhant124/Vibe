@@ -19,10 +19,12 @@ import { styles } from '../../../styles/ProfileScreen.style';
 import { ErrorModal } from '../../../common/CustomModal';
 import { ColorList } from '../../../constants/colors';
 import UserProfileInfo from '../../../common/UserProfileInfo';
+import { usePlayerStore } from '../../../zustand/playerStore';
 
 const ProfileScreen = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
   const { user, clearUser } = useUserStore();
+  const { setSearchedHistory } = usePlayerStore();
 
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
@@ -39,6 +41,7 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
     await signOut(auth)
       .then(() => {
         console.log('signout successful');
+        setSearchedHistory([]);
         clearUser();
         navigation.dispatch(
           CommonActions.reset({

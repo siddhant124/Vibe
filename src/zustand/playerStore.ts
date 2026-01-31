@@ -7,6 +7,8 @@ type PlayerState = {
   isExpanded: boolean;
   songRespData: SongResponseType | null;
   setSongRespData: (data: SongResponseType) => void;
+  searchedHistory: string[];
+  setSearchedHistory: (data: string[]) => void;
   expand: () => void;
   collapse: () => void;
 };
@@ -16,6 +18,8 @@ export const usePlayerStore = create<PlayerState>()(
     set => ({
       isExpanded: false,
       songRespData: null,
+      searchedHistory: [],
+      setSearchedHistory: data => set({ searchedHistory: [...data] }),
       setSongRespData: data => set({ songRespData: data }),
       expand: () => set({ isExpanded: true }),
       collapse: () => set({ isExpanded: false }),
@@ -25,6 +29,7 @@ export const usePlayerStore = create<PlayerState>()(
       storage: createJSONStorage(() => AsyncStorage),
       partialize: state => ({
         songRespData: state.songRespData,
+        searchedHistory: state.searchedHistory,
       }),
     },
   ),
