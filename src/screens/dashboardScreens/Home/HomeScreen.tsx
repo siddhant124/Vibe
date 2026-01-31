@@ -1,7 +1,13 @@
 /* eslint-disable react-native/no-inline-styles */
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { View, Text, ImageBackground, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  ImageBackground,
+  ScrollView,
+  Pressable,
+} from 'react-native';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { useUserStore } from '../../../zustand/userData';
 import {
@@ -26,8 +32,12 @@ import { useMultipleSongCategories } from '../../../hooks/useMultipleSongCategor
 import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
+import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
 
 const HomeScreen = () => {
+  const refRBSheet = useRef<RBSheetRef>(null);
+  const [selectedSong, setSelectedSong] = useState<SongResponseType>();
+
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
 
@@ -114,11 +124,24 @@ const HomeScreen = () => {
     }
 
     return (
-      <View style={styles.card}>
+      <Pressable
+        onPress={() => {
+          setSelectedSong(item);
+          setTimeout(() => {
+            refRBSheet.current?.open();
+          }, 0);
+        }}
+        style={({ pressed }) => [
+          styles.card,
+          {
+            transform: [{ scale: pressed ? 0.95 : 1 }],
+          },
+        ]}
+      >
         <ImageBackground
           source={{ uri: item.image?.[2]?.url }}
           style={styles.image}
-          resizeMode="repeat"
+          resizeMode="stretch"
         >
           {/* Bottom Info */}
           <View style={styles.bottomContent}>
@@ -160,7 +183,7 @@ const HomeScreen = () => {
             </View>
           </View>
         </ImageBackground>
-      </View>
+      </Pressable>
     );
   }, []);
 
@@ -199,7 +222,11 @@ const HomeScreen = () => {
           }}
         >
           {/* Carousel */}
-          <BasicCarousel data={bannerSongs} renderItem={renderItem} />
+          <BasicCarousel
+            autoScroll={selectedSong ? false : true}
+            data={bannerSongs}
+            renderItem={renderItem}
+          />
 
           <View
             style={{
@@ -215,10 +242,21 @@ const HomeScreen = () => {
                 bollywoodHits={songSections[cat.key]?.songs}
                 isLoading={!songSections[cat.key]}
                 refTrendingSongsBSheet={refTrendingSongsBSheet}
+                onSongPress={(item: SongResponseType) => {
+                  setSelectedSong(item);
+                  setTimeout(() => {
+                    refRBSheet.current?.open();
+                  }, 0);
+                }}
               />
             ))}
           </View>
         </ScrollView>
+        <SongOptionsBottomSheet
+          setItem={setSelectedSong}
+          refRBSheet={refRBSheet}
+          item={selectedSong}
+        />
       </View>
     </LayoutScreen>
   );

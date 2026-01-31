@@ -129,7 +129,7 @@ export const styles = StyleSheet.create({
     gap: GAP,
     paddingBottom: 20,
   },
-
+  languageContainerStyle: {},
   //   Search header
   headerContainer: {
     flexDirection: 'row',
@@ -199,6 +199,7 @@ export const styles = StyleSheet.create({
   },
   artistFlatList: {
     paddingHorizontal: 10,
+    gap: 20,
   },
   browseTitle: {
     marginTop: 24,

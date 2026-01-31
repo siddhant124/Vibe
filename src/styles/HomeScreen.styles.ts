@@ -42,8 +42,10 @@ export const styles = StyleSheet.create({
     marginHorizontal: WIDTH * 0.03,
     height: 220,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: ColorList.gray4,
     overflow: 'hidden',
-    backgroundColor: '#000',
+    backgroundColor: ColorList.black,
   },
 
   image: {
@@ -57,7 +59,7 @@ export const styles = StyleSheet.create({
     paddingRight: 20,
     paddingVertical: 12,
     borderWidth: 0.5,
-    borderColor: ColorList.gray2,
+    borderColor: ColorList.gray6,
     borderRadius: 15,
   },
 
@@ -105,7 +107,7 @@ export const styles = StyleSheet.create({
   },
 
   explicitText: {
-    color: '#000',
+    color: ColorList.black,
     fontSize: 10,
     fontWeight: '700',
   },

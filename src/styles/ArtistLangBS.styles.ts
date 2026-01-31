@@ -81,7 +81,6 @@ export const styles = StyleSheet.create({
   artistImageContainer: {
     flexDirection: 'row',
     paddingBottom: 15,
-    marginLeft: 16,
     alignItems: 'center',
   },
   artistImage: {

@@ -21,4 +21,5 @@ export const ColorList = {
   surface: '#151515',
   textSecondary: '#9CA3AF',
   borderSubtle: '#2A2A2A',
+  surfaceGlass: 'rgba(255,255,255,0.08)',
 };

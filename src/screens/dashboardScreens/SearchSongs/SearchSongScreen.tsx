@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import {
   View,
   Text,
@@ -26,13 +27,12 @@ import {
 } from '../../../type/GlobalSearchRespType';
 import { RBSheetRef } from '../../../type/commonType';
 
-const ITEM_SIZE = 110;
 export const GAP = 12;
-const HORIZONTAL_PADDING = 16 * 2;
+const HORIZONTAL_PADDING = 32;
 
-const NUM_COLUMNS = Math.floor(
-  (WIDTH - HORIZONTAL_PADDING + GAP) / (ITEM_SIZE + GAP),
-);
+const NUM_COLUMNS = 3;
+const ITEM_SIZE =
+  (WIDTH - HORIZONTAL_PADDING - GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 const routes = [
   { key: 'Songs', title: 'Songs' },
@@ -111,34 +111,32 @@ const SearchSongScreen = () => {
 
         {showSearchedSongScreen && (
           <View style={styles.flexOne}>
-            <View>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.tabContainer}
-              >
-                {routes.map((route, i) => (
-                  <Pressable
-                    key={route.key}
-                    style={({ pressed }) => [
-                      styles.tab,
-                      index === i && styles.activeTab,
-                      { transform: [{ scale: pressed ? 0.9 : 1 }] },
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tabContainer}
+            >
+              {routes.map((route, i) => (
+                <Pressable
+                  key={route.key}
+                  style={({ pressed }) => [
+                    styles.tab,
+                    index === i && styles.activeTab,
+                    { transform: [{ scale: pressed ? 0.9 : 1 }] },
+                  ]}
+                  onPress={() => setIndex(i)}
+                >
+                  <Text
+                    style={[
+                      styles.tabText,
+                      index === i && styles.activeTabText,
                     ]}
-                    onPress={() => setIndex(i)}
                   >
-                    <Text
-                      style={[
-                        styles.tabText,
-                        index === i && styles.activeTabText,
-                      ]}
-                    >
-                      {route.title}
-                    </Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </View>
+                    {route.title}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
 
             <TabView
               navigationState={{ index, routes }}
@@ -157,10 +155,12 @@ const SearchSongScreen = () => {
         {!showSearchedSongScreen && (
           <FlatList
             data={LanguagesData}
-            key={NUM_COLUMNS}
-            keyExtractor={(item, itemIndex) => `${item.name}_${itemIndex}`}
+            key={`language-${NUM_COLUMNS}`} // Key to force re-render if columns change
+            keyExtractor={(item, itemIndex) =>
+              `language_${item.name}_${itemIndex}`
+            }
             numColumns={NUM_COLUMNS}
-            columnWrapperStyle={styles.languageClmWrapperStyle}
+            columnWrapperStyle={{ gap: GAP, paddingHorizontal: 16 }}
             contentContainerStyle={styles.flcontainerStyle}
             showsVerticalScrollIndicator={false}
             ListHeaderComponent={

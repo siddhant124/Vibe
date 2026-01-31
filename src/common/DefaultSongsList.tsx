@@ -59,16 +59,15 @@ const DefaultSongsList = ({
   isLoading,
   containerStyle,
   refTrendingSongsBSheet,
-}: //   onSongPress,
-{
+  onSongPress,
+}: {
   title: string;
   bollywoodHits: SongResponseType[];
   query: string;
   isLoading: boolean;
   containerStyle?: any;
   refTrendingSongsBSheet: React.RefObject<RBSheetRef | null>;
-
-  //   onSongPress: (item: SongList) => void;
+  onSongPress: (item: SongResponseType) => void;
 }) => {
   const [moreBtnClicked, setMoreBtnClicked] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -122,6 +121,7 @@ const DefaultSongsList = ({
             <Pressable
               onPress={() => {
                 console.log('song pressed', item.name);
+                onSongPress(item);
               }}
               style={({ pressed }) => [
                 {
@@ -140,7 +140,7 @@ const DefaultSongsList = ({
                   width: 110,
                   height: 110,
                   borderRadius: 12,
-                  borderColor: ColorList.white,
+                  borderColor: ColorList.gray4,
                   borderWidth: 1,
                 }}
               />

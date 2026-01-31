@@ -72,12 +72,12 @@ const SearchHeader = ({
     <View>
       <View style={styles.headerContainer}>
         <View style={styles.searchContainer}>
-          <MagnifyingGlassIcon size={18} color="#9CA3AF" />
+          <MagnifyingGlassIcon size={18} color={ColorList.textSecondary} />
           <TextInput
             value={searchedSong}
             onChangeText={setSearchedSong}
             placeholder="Search Music, Artist, Albums"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={ColorList.textSecondary}
             style={styles.textInput}
             returnKeyType="search"
             autoCorrect={false}
@@ -96,7 +96,7 @@ const SearchHeader = ({
                 setIndex(0);
               }}
             >
-              <XMarkIcon size={18} color="#9CA3AF" />
+              <XMarkIcon size={18} color={ColorList.textSecondary} />
             </Pressable>
           )}
         </View>

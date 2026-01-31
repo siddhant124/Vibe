@@ -3,20 +3,24 @@ import {
   Text,
   FlatList,
   Pressable,
-  TouchableOpacity,
   View,
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
-import { EllipsisVerticalIcon } from 'react-native-heroicons/solid';
 import { ListFooter } from '../../../../common/ArtistLanguageBS';
 import useFetchSongs from '../../../../hooks/useFetchSongs';
 import NoSongFoundView from '../../../../common/NoSongFoundView';
 import { ColorList } from '../../../../constants/colors';
+import { RBSheetRef } from '../../../../type/commonType';
+import SongOptionsBottomSheet from '../../../../common/SongOptionsBottomSheet';
+import { SongResponseType } from '../../../../type/SearchSongByQueryType';
 
 const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
+  const refRBSheet = useRef<RBSheetRef>(null);
+  const [selectedSong, setSelectedSong] = useState<SongResponseType>();
+
   const [page, setPage] = useState(1);
   const { songResponse, isLoading, totalSongs, fetchSongs } =
     useFetchSongs(searchQuery);
@@ -49,6 +53,12 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
       </View>
     );
   }
+
+  const handleOpenBottomSheet = (item: SongResponseType) => {
+    refRBSheet.current?.open();
+    setSelectedSong(item);
+  };
+
   return (
     <View style={styles.flexOne}>
       <FlatList
@@ -64,6 +74,9 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
               styles.card,
               pressed && styles.cardPressed,
             ]}
+            onPress={() => {
+              handleOpenBottomSheet(item);
+            }}
             // onPress={() => handleSongPress(item)}
           >
             <FastImage
@@ -88,9 +101,6 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
                 </View>
               )}
             </View>
-            <TouchableOpacity>
-              <EllipsisVerticalIcon size={30} color={ColorList.white} />
-            </TouchableOpacity>
           </Pressable>
         )}
         ListFooterComponent={() =>
@@ -102,11 +112,11 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
           })
         }
       />
-      {/* <SongOptionsBottomSheet
+      <SongOptionsBottomSheet
+        setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
-        handleCloseBottomSheet={handleCloseBottomSheet}
-      /> */}
+      />
     </View>
   );
 };

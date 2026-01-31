@@ -91,7 +91,7 @@ const LibraryScreen = () => {
             placeholder={'Search ' + IconMap[index].title}
             onChangeText={setSearchText}
             cursorColor={ColorList.white}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={ColorList.textSecondary}
             style={styles.searchInput}
           />
 

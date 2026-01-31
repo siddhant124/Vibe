@@ -1,0 +1,199 @@
+/* eslint-disable react-native/no-inline-styles */
+import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
+import React, { Dispatch, SetStateAction } from 'react';
+import { HeartIcon, PlayIcon, XMarkIcon } from 'react-native-heroicons/outline';
+import { HeartIcon as HeartIconSolid } from 'react-native-heroicons/solid';
+import RBSheet from 'react-native-raw-bottom-sheet';
+import { RBSheetRef } from '../type/commonType';
+import FastImage from '@d11/react-native-fast-image';
+import SongOptionsView from './SongOptionsView';
+import AddToPlayListIcon from '../assets/vectorImages/AddToPlayListIcon';
+import AddToQueueIcon from '../assets/vectorImages/AddToQueueIcon';
+import { SongResponseType } from '../type/SearchSongByQueryType';
+import { getArtistsName } from '../utils/Utility';
+import { ColorList } from '../constants/colors';
+
+const SongOptionsBottomSheet = ({
+  refRBSheet,
+  item,
+  setItem,
+}: {
+  refRBSheet: React.RefObject<RBSheetRef | null>;
+  item: SongResponseType | undefined;
+  setItem: Dispatch<SetStateAction<SongResponseType | undefined>>;
+}) => {
+  return (
+    <RBSheet
+      ref={refRBSheet}
+      useNativeDriver={false}
+      height={390}
+      openDuration={250}
+      closeDuration={200}
+      closeOnPressMask={true}
+      customStyles={{
+        wrapper: {
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        },
+        container: {
+          backgroundColor: '#1a1a1a',
+          borderTopLeftRadius: 20,
+          borderTopRightRadius: 20,
+          overflow: 'visible',
+        },
+        draggableIcon: {
+          backgroundColor: '#666',
+          width: 40,
+          height: 4,
+        },
+      }}
+      customModalProps={{
+        animationType: 'fade',
+        statusBarTranslucent: true,
+      }}
+      customAvoidingViewProps={{
+        enabled: false,
+      }}
+    >
+      <View
+        style={{
+          position: 'absolute',
+          top: -110,
+          alignSelf: 'center',
+          gap: 10,
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => {
+            refRBSheet.current?.close();
+            setItem(undefined);
+          }}
+          style={{
+            padding: 8,
+            alignSelf: 'center',
+            borderRadius: 999,
+            backgroundColor: ColorList.gray7,
+          }}
+        >
+          <XMarkIcon size={18} color={ColorList.white} />
+        </TouchableOpacity>
+
+        {/* Floating Image */}
+        <FastImage
+          source={{ uri: item?.image[2]?.url ?? item?.image[0]?.url }}
+          resizeMode="cover"
+          style={{
+            borderColor: '#bbb',
+            borderWidth: 1,
+            width: 120,
+            height: 120,
+            borderRadius: 14,
+            shadowColor: ColorList.black,
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.4,
+            shadowRadius: 16,
+          }}
+        />
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={{
+          flex: 1,
+          marginTop: 75,
+        }}
+        contentContainerStyle={{
+          paddingBottom: 20,
+        }}
+      >
+        <View
+          style={{
+            gap: 8,
+            paddingHorizontal: 16,
+          }}
+        >
+          <Text
+            style={{
+              color: ColorList.white,
+              textAlign: 'center',
+              fontWeight: 'bold',
+              fontSize: 18,
+            }}
+          >
+            {item?.name ?? 'Unknown Song'}
+          </Text>
+
+          <Text
+            style={{
+              color: ColorList.white,
+              textAlign: 'center',
+              opacity: 0.6,
+              justifyContent: 'center',
+            }}
+          >
+            {`${item?.language} - ${item?.album} - ${
+              item && getArtistsName(item.artists).replaceAll('&quot;', '"')
+            }`}
+          </Text>
+
+          {/* Options */}
+          <View
+            style={{
+              gap: 14,
+              marginTop: 14,
+            }}
+          >
+            <SongOptionsView
+              icon={<PlayIcon color={ColorList.white} />}
+              title={'Play Now'}
+              handleOnItemPressed={() => console.log('calld play now')}
+            />
+
+            <SongOptionsView
+              icon={
+                false ? (
+                  <HeartIconSolid color={'red'} />
+                ) : (
+                  <HeartIcon color={ColorList.white} />
+                )
+              }
+              title={false ? 'Liked' : 'Like'}
+              handleOnItemPressed={() => {}}
+            />
+
+            <SongOptionsView
+              icon={<AddToPlayListIcon />}
+              title={'Add to Playlist'}
+              handleOnItemPressed={() => console.log('calld add to playlist')}
+            />
+
+            <SongOptionsView
+              icon={
+                <View
+                  style={{
+                    transform: [{ rotate: '-180deg' }, { scaleX: -1 }],
+                  }}
+                >
+                  <AddToQueueIcon />
+                </View>
+              }
+              title={'Play Next'}
+              handleOnItemPressed={() => console.log('calld Play Next')}
+            />
+
+            <SongOptionsView
+              icon={<AddToQueueIcon />}
+              title={'Add to Queue'}
+              handleOnItemPressed={() => {
+                console.log('calld Play to queue ', item);
+                refRBSheet.current?.close();
+                setItem(undefined);
+              }}
+            />
+          </View>
+        </View>
+      </ScrollView>
+    </RBSheet>
+  );
+};
+
+export default SongOptionsBottomSheet;

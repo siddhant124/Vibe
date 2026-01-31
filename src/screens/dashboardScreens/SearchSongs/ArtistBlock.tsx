@@ -1,10 +1,20 @@
 /* eslint-disable react-native/no-inline-styles */
-import { View, Text, FlatList, Pressable } from 'react-native';
+import { View, Text, FlatList, Pressable, Dimensions } from 'react-native';
 import React, { Dispatch, SetStateAction } from 'react';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import FastImage from '@d11/react-native-fast-image';
 import { ArtistsData } from '../../../constants/constantValues';
 import { RBSheetRef } from '../../../type/commonType';
+import { ColorList } from '../../../constants/colors';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+// Calculate responsive item size for 4 columns
+const HORIZONTAL_PADDING = 32; // Total horizontal padding (16 * 2)
+const GAP = 16; // Gap between items
+const NUM_COLUMNS = 4;
+const ITEM_SIZE =
+  (SCREEN_WIDTH - HORIZONTAL_PADDING - GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 const ArtistBlock = ({
   refTrendingSongsBSheet,
@@ -29,18 +39,15 @@ const ArtistBlock = ({
 
       <FlatList
         data={ArtistsData}
-        numColumns={4}
+        numColumns={NUM_COLUMNS}
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item, index) => `${item.name}_${index}`}
-        columnWrapperStyle={{ gap: 20 }}
-        style={{
-          ...styles.artistFlatList,
-          gap: 24,
-        }}
+        columnWrapperStyle={{ gap: GAP }}
+        contentContainerStyle={{}}
+        style={styles.artistFlatList}
         renderItem={({ item }) => (
           <Pressable
             style={({ pressed }) => ({
-              ...styles.artistItem,
               transform: [{ scale: pressed ? 0.95 : 1 }],
             })}
             onPress={() => {
@@ -53,7 +60,16 @@ const ArtistBlock = ({
               refTrendingSongsBSheet.current?.open();
             }}
           >
-            <FastImage source={{ uri: item.link }} style={styles.artistImage} />
+            <FastImage
+              source={{ uri: item.link }}
+              style={{
+                width: ITEM_SIZE,
+                height: ITEM_SIZE,
+                borderRadius: ITEM_SIZE / 2,
+                borderWidth: 1,
+                borderColor: ColorList.gray6,
+              }}
+            />
           </Pressable>
         )}
       />

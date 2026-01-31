@@ -8,7 +8,13 @@ import {
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
-import React, { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { HEIGHT } from '../constants/constantValues';
 import FastImage from '@d11/react-native-fast-image';
@@ -17,6 +23,8 @@ import { RBSheetRef } from '../type/commonType';
 import useFetchSongs from '../hooks/useFetchSongs';
 import { ArrowLeftIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../constants/colors';
+import { SongResponseType } from '../type/SearchSongByQueryType';
+import SongOptionsBottomSheet from './SongOptionsBottomSheet';
 
 export const ListFooter = ({
   loadMoreSongs,
@@ -70,6 +78,9 @@ const ArtistLanguageBS = ({
   callAPI?: boolean;
   setMoreBtnClickedFromHome?: Dispatch<SetStateAction<boolean>>;
 }) => {
+  const refRBSheet = useRef<RBSheetRef>(null);
+  const [selectedSong, setSelectedSong] = useState<SongResponseType>();
+
   const [page, setPage] = useState(startPage);
   const { songResponse, isLoading, totalSongs, fetchSongs } =
     useFetchSongs(searchFor);
@@ -85,6 +96,11 @@ const ArtistLanguageBS = ({
     setPage(prev => prev + 1);
     fetchSongs(page + 1);
   };
+
+  function handleSongSelection(item: SongResponseType) {
+    refRBSheet.current?.open();
+    setSelectedSong(item);
+  }
 
   return (
     <RBSheet
@@ -155,15 +171,7 @@ const ArtistLanguageBS = ({
                 {songResponse?.slice(0, 3).map(song => (
                   <Pressable
                     onPress={() => {
-                      // handlePlaySong({
-                      //   id: song.id,
-                      //   url: song.downloadUrl[4].url,
-                      //   title: song.name,
-                      //   artist: song.artists.primary
-                      //     .map(singer => singer.name)
-                      //     .join(', '),
-                      //   artwork: song.image[1]?.url ?? song.image[0]?.url,
-                      // });
+                      handleSongSelection(song);
                     }}
                     key={song.id}
                     style={({ pressed }) => [
@@ -191,7 +199,17 @@ const ArtistLanguageBS = ({
             </View>
           }
           renderItem={({ item }) => (
-            <View style={styles.songItemContainer}>
+            <Pressable
+              onPress={() => {
+                handleSongSelection(item);
+              }}
+              style={({ pressed }) => [
+                styles.songItemContainer,
+                {
+                  transform: [{ scale: pressed ? 0.95 : 1 }],
+                },
+              ]}
+            >
               <FastImage
                 source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
                 style={styles.songImage}
@@ -204,7 +222,7 @@ const ArtistLanguageBS = ({
                   {item.artists.primary.map(singer => singer.name).join(', ')}
                 </Text>
               </View>
-            </View>
+            </Pressable>
           )}
           ListFooterComponent={() =>
             ListFooter({
@@ -219,6 +237,11 @@ const ArtistLanguageBS = ({
           }}
         />
       </View>
+      <SongOptionsBottomSheet
+        setItem={setSelectedSong}
+        refRBSheet={refRBSheet}
+        item={selectedSong}
+      />
     </RBSheet>
   );
 };

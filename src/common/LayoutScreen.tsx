@@ -2,6 +2,7 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ColorList } from '../constants/colors';
+import { StatusBar } from 'react-native';
 
 const LayoutScreen = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -13,6 +14,8 @@ const LayoutScreen = ({ children }: { children: React.ReactNode }) => {
         marginTop: 16,
       }}
     >
+      <StatusBar backgroundColor={ColorList.black} />
+
       {children}
     </SafeAreaView>
   );
