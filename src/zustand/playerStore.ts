@@ -6,7 +6,7 @@ import { SongResponseType } from '../type/SearchSongByQueryType';
 type PlayerState = {
   isExpanded: boolean;
   songRespData: SongResponseType | null;
-  setSongRespData: (data: SongResponseType) => void;
+  setSongRespData: (data: SongResponseType | null) => void;
   searchedHistory: string[];
   setSearchedHistory: (data: string[]) => void;
   expand: () => void;

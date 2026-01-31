@@ -24,7 +24,7 @@ import { usePlayerStore } from '../../../zustand/playerStore';
 const ProfileScreen = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
   const { user, clearUser } = useUserStore();
-  const { setSearchedHistory } = usePlayerStore();
+  const { setSearchedHistory, setSongRespData } = usePlayerStore();
 
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
@@ -42,6 +42,7 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
       .then(() => {
         console.log('signout successful');
         setSearchedHistory([]);
+        setSongRespData(null);
         clearUser();
         navigation.dispatch(
           CommonActions.reset({

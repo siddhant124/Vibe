@@ -5,13 +5,15 @@ import { usePlayerStore } from '../../zustand/playerStore';
 import { CollapsedMusicPlayer } from './CollapsedMusicPlayer';
 
 export const CustomTabBar = (props: any) => {
-  const isExpanded = usePlayerStore(s => s.isExpanded);
+  const { isExpanded, songRespData } = usePlayerStore();
 
   return (
     <View>
-      <View style={{ height: 60 }}>
-        {!isExpanded && <CollapsedMusicPlayer />}
-      </View>
+      {songRespData && (
+        <View style={{ height: 60 }}>
+          {!isExpanded && <CollapsedMusicPlayer />}
+        </View>
+      )}
 
       <BottomTabBar {...props} />
     </View>
