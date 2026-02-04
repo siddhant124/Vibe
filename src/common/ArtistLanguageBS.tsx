@@ -122,6 +122,9 @@ const ArtistLanguageBS = ({
           backgroundColor: '#1c1c1c',
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
+          borderWidth: 0.3,
+          borderTopColor: ColorList.gray2,
+          borderLeftColor: ColorList.gray2,
         },
         draggableIcon: { backgroundColor: '#666', width: 40, height: 4 },
       }}
@@ -133,6 +136,7 @@ const ArtistLanguageBS = ({
         {isArtist ? (
           <View style={styles.artistImageContainer}>
             <ArrowLeftIcon
+              size={20}
               color={ColorList.white}
               onPress={() => {
                 bsref.current?.close();
@@ -149,6 +153,7 @@ const ArtistLanguageBS = ({
         ) : (
           <View style={[styles.artistImageContainer, { paddingBottom: 0 }]}>
             <ArrowLeftIcon
+              size={20}
               color={ColorList.white}
               onPress={() => {
                 bsref.current?.close();
@@ -239,7 +244,7 @@ const ArtistLanguageBS = ({
       </View>
       <SongOptionsBottomSheet
         refTrendingSongsBSheet={bsref}
-        setItem={setSelectedSong}
+        // setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
       />

@@ -33,10 +33,17 @@ import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
+import TrackPlayer from 'react-native-track-player';
+import { usePlayerStore } from '../../../zustand/playerStore';
 
 const HomeScreen = () => {
   const refRBSheet = useRef<RBSheetRef>(null);
   const [selectedSong, setSelectedSong] = useState<SongResponseType>();
+
+  const hasLoadedInitialTrack = useRef(false);
+  const [playerReady, setPlayerReady] = useState(false);
+
+  const { songRespData, songsQueue } = usePlayerStore();
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -52,8 +59,49 @@ const HomeScreen = () => {
    * Step 1: Fetch song names from AI
    */
   useEffect(() => {
+    setupPlayerOnce();
     fetchTrending();
   }, []);
+
+  const setupPlayerOnce = async () => {
+    try {
+      await TrackPlayer.setupPlayer();
+      setPlayerReady(true);
+      console.log('TrackPlayer ready');
+    } catch (e) {
+      console.error('TrackPlayer setup failed', e);
+    }
+  };
+
+  useEffect(() => {
+    if (!playerReady) return;
+    if (!songRespData) return;
+    if (hasLoadedInitialTrack.current) return;
+
+    hasLoadedInitialTrack.current = true;
+    loadInitialTrack(songRespData);
+  }, [playerReady, songRespData]);
+
+  const loadInitialTrack = async (song: SongResponseType) => {
+    try {
+      const index = await TrackPlayer.getActiveTrackIndex();
+
+      // undefined === nothing loaded yet
+      if (index === undefined) {
+        await TrackPlayer.add({
+          id: song.id,
+          url: song.downloadUrl[4].url,
+          title: song.name,
+          artist: getArtistsName(song.artists),
+          artwork: song.image[2].url,
+          duration: song.duration,
+          album: song.album.name,
+        });
+      }
+    } catch (error) {
+      console.error('Track loading failed', error);
+    }
+  };
 
   const fetchTrending = async () => {
     try {
@@ -251,9 +299,16 @@ const HomeScreen = () => {
               />
             ))}
           </View>
+          <Text
+            style={{
+              color: '#FFF',
+            }}
+          >
+            {songsQueue.length}
+          </Text>
         </ScrollView>
         <SongOptionsBottomSheet
-          setItem={setSelectedSong}
+          // setItem={setSelectedSong}
           refRBSheet={refRBSheet}
           item={selectedSong}
         />

@@ -10,12 +10,12 @@ import { ColorList } from '../../constants/colors';
 import FastImage from '@d11/react-native-fast-image';
 import { getArtistsName } from '../../utils/Utility';
 import { PauseIcon, PlayIcon } from 'react-native-heroicons/solid';
-import { useState } from 'react';
 import TextTicker from 'react-native-text-ticker';
+import useTrackPlayer from '../../hooks/useTrackPlayer';
 
 export const CollapsedMusicPlayer = () => {
   const { expand, songRespData } = usePlayerStore();
-  const [isPlay, setIsPlay] = useState(false);
+  const { isPlaying, togglePlayPause } = useTrackPlayer();
 
   return (
     <Pressable
@@ -47,11 +47,8 @@ export const CollapsedMusicPlayer = () => {
             {songRespData && getArtistsName(songRespData.artists)}
           </Text>
         </View>
-        <TouchableOpacity
-          activeOpacity={0.65}
-          onPress={() => setIsPlay(!isPlay)}
-        >
-          {isPlay ? (
+        <TouchableOpacity activeOpacity={0.65} onPress={togglePlayPause}>
+          {isPlaying ? (
             <PauseIcon color={ColorList.white} />
           ) : (
             <PlayIcon color={ColorList.white} />
@@ -68,10 +65,12 @@ const styles = StyleSheet.create({
     backgroundColor: ColorList.black,
     justifyContent: 'center',
     paddingHorizontal: 16,
+    borderWidth: 1,
+    borderTopColor: ColorList.surface,
   },
   songContainer: {
     flexDirection: 'row',
-    gap: 16,
+    gap: 12,
     alignItems: 'center',
   },
   albumArt: {

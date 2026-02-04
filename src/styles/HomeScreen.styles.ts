@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
   card: {
     width: WIDTH * 0.95,
     marginHorizontal: WIDTH * 0.03,
-    height: 220,
+    height: 200,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: ColorList.gray4,

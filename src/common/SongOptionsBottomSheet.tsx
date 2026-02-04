@@ -18,14 +18,15 @@ const SongOptionsBottomSheet = ({
   refTrendingSongsBSheet,
   refRBSheet,
   item,
-  setItem,
-}: {
+}: // setItem,
+{
   refTrendingSongsBSheet?: React.RefObject<RBSheetRef | null>;
   refRBSheet: React.RefObject<RBSheetRef | null>;
   item: SongResponseType | undefined;
-  setItem: Dispatch<SetStateAction<SongResponseType | undefined>>;
+  // setItem: Dispatch<SetStateAction<SongResponseType | undefined>>;
 }) => {
-  const { setSongRespData, expand } = usePlayerStore();
+  const { setSongRespData, expand, setShouldAutoPlay, setSongsQueue } =
+    usePlayerStore();
 
   return (
     <RBSheet
@@ -35,6 +36,7 @@ const SongOptionsBottomSheet = ({
       openDuration={250}
       closeDuration={200}
       closeOnPressMask={true}
+      closeOnPressBack={true}
       customStyles={{
         wrapper: {
           backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -70,7 +72,7 @@ const SongOptionsBottomSheet = ({
         <TouchableOpacity
           onPress={() => {
             refRBSheet.current?.close();
-            setItem(undefined);
+            // setItem(undefined);
           }}
           style={{
             padding: 8,
@@ -157,6 +159,7 @@ const SongOptionsBottomSheet = ({
             handleOnItemPressed={() => {
               if (item) {
                 setSongRespData(item);
+                setShouldAutoPlay(true);
                 expand();
                 // Close current sheet first
                 refRBSheet.current?.close();
@@ -208,9 +211,9 @@ const SongOptionsBottomSheet = ({
             icon={<AddToQueueIcon />}
             title={'Add to Queue'}
             handleOnItemPressed={() => {
-              console.log('calld Play to queue ', item);
+              item && setSongsQueue(item);
               refRBSheet.current?.close();
-              setItem(undefined);
+              // setItem(undefined);
             }}
           />
         </View>

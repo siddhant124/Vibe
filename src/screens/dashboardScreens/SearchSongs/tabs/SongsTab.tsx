@@ -113,7 +113,7 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
         }
       />
       <SongOptionsBottomSheet
-        setItem={setSelectedSong}
+        // setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
       />

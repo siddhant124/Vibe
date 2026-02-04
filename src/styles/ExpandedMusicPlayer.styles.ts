@@ -2,9 +2,9 @@ import { StyleSheet } from 'react-native';
 import { ColorList } from '../constants/colors';
 import {
   isSmallDevice,
-  sizes,
   spacing,
 } from '../screens/dashboardScreens/ExpandedMusicPlayer';
+import { WIDTH } from '../constants/constantValues';
 
 export const styles = StyleSheet.create({
   container: {
@@ -24,12 +24,12 @@ export const styles = StyleSheet.create({
   },
 
   artwork: {
-    width: sizes.artworkWidth,
+    width: WIDTH * 0.85,
     aspectRatio: 1,
     alignSelf: 'center',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: ColorList.gray4,
+    borderColor: ColorList.gray2,
   },
 
   actionsWrapper: {
@@ -51,6 +51,7 @@ export const styles = StyleSheet.create({
   meta: {
     alignItems: 'center',
     gap: spacing.xs,
+    marginBottom: 16,
   },
 
   title: {
@@ -64,6 +65,7 @@ export const styles = StyleSheet.create({
     color: ColorList.textSecondary,
     fontSize: isSmallDevice ? 13 : 14,
     fontWeight: '300',
+    paddingHorizontal: 16,
   },
 
   sliderSection: {
@@ -76,6 +78,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.sm,
+    marginBottom: 16,
     gap: isSmallDevice ? 10 : 13,
   },
 
@@ -84,7 +87,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 20,
+    marginTop: 10,
   },
 
   upNext: {

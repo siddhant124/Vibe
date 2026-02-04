@@ -81,12 +81,13 @@ export const styles = StyleSheet.create({
   artistImageContainer: {
     flexDirection: 'row',
     paddingBottom: 15,
+    paddingHorizontal: 16,
     alignItems: 'center',
   },
   artistImage: {
     borderRadius: 999,
-    width: 50,
-    height: 50,
+    width: 35,
+    height: 35,
     borderColor: ColorList.white,
     borderWidth: 1,
     alignSelf: 'center',
@@ -97,10 +98,10 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     marginLeft: 10,
     textAlign: 'center',
-    fontSize: 16,
+    fontSize: 20,
   },
   languageTitle: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: '700',
     paddingHorizontal: 8,
     color: ColorList.white,

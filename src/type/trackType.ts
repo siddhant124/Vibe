@@ -1,4 +1,4 @@
-export type TrackType = {
+export type TrackPlayerType = {
   url: string;
   title: string;
   artist: string;

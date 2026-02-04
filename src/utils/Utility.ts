@@ -38,3 +38,37 @@ export const formatDurationWithUnits = (totalSeconds: number) => {
 // getting artist names from api response in comma sepetared
 export const getArtistsName = (artists: SongResponseType['artists']) =>
   artists?.primary?.map(a => a.name).join(', ') || 'Unknown Artist';
+
+export const getArtistsImageUrl = (
+  artists: SongResponseType['artists'],
+):
+  | { type: 'images'; urls: string[]; name: string[] }
+  | { type: 'text'; text: string } => {
+  const primary = artists?.primary;
+
+  if (!primary || primary.length === 0) {
+    return { type: 'text', text: 'Unknown Artist' };
+  }
+
+  const allHaveUrl = primary.every(a => !!a.image?.[2]?.url);
+
+  if (allHaveUrl) {
+    return {
+      type: 'images',
+      urls: primary.map(a => a.image![2]!.url),
+      name: primary.map(a => a.name),
+    };
+  }
+
+  return {
+    type: 'text',
+    text: primary.map(a => a.name).join(', '),
+  };
+};
+
+export const formatSeconds = (secs: number) => {
+  if (!secs || isNaN(secs)) return '0:00';
+  const minutes = Math.floor(secs / 60);
+  const seconds = Math.floor(secs % 60);
+  return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+};

@@ -8,6 +8,10 @@ type PlayerState = {
   songRespData: SongResponseType | null;
   setSongRespData: (data: SongResponseType | null) => void;
   searchedHistory: string[];
+  shouldAutoPlay: boolean;
+  songsQueue: SongResponseType[];
+  setSongsQueue: (data: SongResponseType) => void;
+  setShouldAutoPlay: (data: boolean) => void;
   setSearchedHistory: (data: string[]) => void;
   expand: () => void;
   collapse: () => void;
@@ -19,6 +23,13 @@ export const usePlayerStore = create<PlayerState>()(
       isExpanded: false,
       songRespData: null,
       searchedHistory: [],
+      shouldAutoPlay: false,
+      songsQueue: [],
+      setSongsQueue: song =>
+        set(state => ({
+          songsQueue: [...state.songsQueue, song],
+        })),
+      setShouldAutoPlay: (data: boolean) => set({ shouldAutoPlay: data }),
       setSearchedHistory: data => set({ searchedHistory: [...data] }),
       setSongRespData: data => set({ songRespData: data }),
       expand: () => set({ isExpanded: true }),
@@ -30,6 +41,7 @@ export const usePlayerStore = create<PlayerState>()(
       partialize: state => ({
         songRespData: state.songRespData,
         searchedHistory: state.searchedHistory,
+        songsQueue: state.songsQueue,
       }),
     },
   ),

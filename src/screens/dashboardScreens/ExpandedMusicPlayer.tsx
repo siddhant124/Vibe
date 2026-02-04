@@ -1,5 +1,6 @@
+/* eslint-disable react-native/no-inline-styles */
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -33,7 +34,11 @@ import SkipNextTrack from '../../assets/vectorImages/SkipNextTrack';
 import SkipPreviousTrack from '../../assets/vectorImages/SkipPreviousTrack';
 import ShuffleIcon from '../../assets/vectorImages/ShuffleIcon';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
-import { getArtistsName } from '../../utils/Utility';
+import { formatSeconds, getArtistsImageUrl } from '../../utils/Utility';
+import TrackPlayer from 'react-native-track-player';
+import useTrackPlayer from '../../hooks/useTrackPlayer';
+import ArtistLanguageBS from '../../common/ArtistLanguageBS';
+import { RBSheetRef } from '../../type/commonType';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -43,7 +48,7 @@ export const isSmallDevice = SCREEN_WIDTH < 375;
 // Dynamic spacing based on screen size
 export const spacing = {
   xs: isSmallDevice ? 4 : 6,
-  sm: isSmallDevice ? 8 : 12,
+  sm: isSmallDevice ? 6 : 8,
   md: isSmallDevice ? 12 : 16,
   lg: isSmallDevice ? 16 : 20,
   xl: isSmallDevice ? 20 : 24,
@@ -52,7 +57,7 @@ export const spacing = {
 
 // Dynamic sizes
 export const sizes = {
-  artworkWidth: SCREEN_WIDTH * (isSmallDevice ? 0.8 : 0.85),
+  artworkWidth: SCREEN_WIDTH * (isSmallDevice ? 0.65 : 0.7),
   playButtonSize: isSmallDevice ? 60 : 65,
   iconSize: isSmallDevice ? 18 : 20,
   heartIconSize: isSmallDevice ? 20 : 22,
@@ -64,6 +69,12 @@ export const ExpandedMusicPlayer = () => {
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const insets = useSafeAreaInsets();
   const { songRespData } = usePlayerStore();
+  const artistBSref = useRef<RBSheetRef>(null);
+  const [selectedArtistUrl, setSelectedArtistUrl] = useState('');
+  const [selectedArtistName, setSelectedArtistName] = useState('');
+
+  const { currentDuration, maxDuration, isPlaying, togglePlayPause } =
+    useTrackPlayer();
 
   useEffect(() => {
     Animated.timing(translateY, {
@@ -94,6 +105,14 @@ export const ExpandedMusicPlayer = () => {
     return () => backHandler.remove();
   }, []);
 
+  const handleSeek = (value: number): void => {
+    TrackPlayer.seekTo(value);
+  };
+
+  const artistData = songRespData
+    ? getArtistsImageUrl(songRespData.artists)
+    : null;
+
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View
@@ -109,7 +128,12 @@ export const ExpandedMusicPlayer = () => {
         {/* Main content */}
         <View style={styles.content}>
           {/* Top Section: Artwork + Actions */}
-          <View style={{ gap: spacing.xxl, marginTop: spacing.sm }}>
+          <View
+            style={{
+              gap: spacing.xxl,
+              marginTop: spacing.sm,
+            }}
+          >
             <FastImage
               source={{
                 uri: songRespData?.image[2]?.url ?? songRespData?.image[0]?.url,
@@ -136,11 +160,11 @@ export const ExpandedMusicPlayer = () => {
           </View>
 
           {/* Bottom Section: Metadata + Controls + Queue */}
-          <View style={{ gap: spacing.xxl }}>
+          <View style={{ marginTop: 10 }}>
             {/* Song Info */}
             <View style={styles.meta}>
               <TextTicker
-                duration={9000}
+                duration={15000}
                 loop
                 bounce={false}
                 repeatSpacer={50}
@@ -150,22 +174,82 @@ export const ExpandedMusicPlayer = () => {
                 {songRespData?.name?.replaceAll?.('&quot;', '"') ?? ''}
               </TextTicker>
 
-              <Text numberOfLines={1} style={styles.subtitle}>
-                {songRespData && getArtistsName(songRespData?.artists)}
-              </Text>
+              {artistData?.type === 'images' ? (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    gap: 6,
+                    alignSelf: 'center',
+                    paddingHorizontal: 16,
+                  }}
+                >
+                  {artistData.urls.map((uri, index) => {
+                    const artistName = artistData.name[index];
+                    return (
+                      <Pressable
+                        key={uri}
+                        style={({ pressed }) => [
+                          {
+                            transform: [{ scale: pressed ? 0.95 : 1 }],
+                          },
+                        ]}
+                        onPress={() => {
+                          setSelectedArtistUrl(uri);
+                          setSelectedArtistName(artistName);
+                          setTimeout(() => {
+                            artistBSref.current?.open();
+                          }, 0);
+                        }}
+                      >
+                        <FastImage
+                          key={index}
+                          source={{ uri }}
+                          style={{
+                            width: 33,
+                            height: 33,
+                            borderRadius: 999,
+                            borderWidth: 1,
+                            borderColor: ColorList.gray2,
+                          }}
+                        />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : (
+                <Text numberOfLines={1} style={styles.subtitle}>
+                  {artistData?.text}
+                </Text>
+              )}
             </View>
 
             {/* Playback Controls */}
             <View style={styles.sliderSection}>
               <Slider
+                value={currentDuration}
                 minimumValue={0}
-                maximumValue={5}
+                maximumValue={maxDuration || 1}
                 step={1}
                 minimumTrackTintColor="white"
                 maximumTrackTintColor="rgba(255,255,255,0.29)"
                 thumbTintColor="white"
+                onSlidingComplete={handleSeek}
               />
 
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: 8,
+                }}
+              >
+                <Text style={{ color: '#FFF', opacity: 0.5 }}>
+                  {formatSeconds(currentDuration)}
+                </Text>
+                <Text style={{ color: '#FFF', opacity: 0.5 }}>
+                  {formatSeconds(maxDuration)}
+                </Text>
+              </View>
               <View style={styles.controls}>
                 <TouchableOpacity disabled>
                   <ShuffleIcon opacity={0.5} />
@@ -175,17 +259,19 @@ export const ExpandedMusicPlayer = () => {
                   <SkipPreviousTrack opacity={0.5} />
                 </TouchableOpacity>
 
-                {true ? (
-                  <PauseCircleIcon
-                    size={sizes.playButtonSize}
-                    color={ColorList.white}
-                  />
-                ) : (
-                  <PlayCircleIcon
-                    size={sizes.playButtonSize}
-                    color={ColorList.white}
-                  />
-                )}
+                <TouchableOpacity onPress={togglePlayPause}>
+                  {isPlaying ? (
+                    <PauseCircleIcon
+                      size={sizes.playButtonSize}
+                      color={ColorList.white}
+                    />
+                  ) : (
+                    <PlayCircleIcon
+                      size={sizes.playButtonSize}
+                      color={ColorList.white}
+                    />
+                  )}
+                </TouchableOpacity>
 
                 <TouchableOpacity>
                   <SkipNextTrack opacity={0.5} />
@@ -217,6 +303,14 @@ export const ExpandedMusicPlayer = () => {
             </View>
           </View>
         </View>
+
+        <ArtistLanguageBS
+          bsref={artistBSref}
+          searchFor={`top ${selectedArtistName} Songs`}
+          bottomSheettitle={selectedArtistName}
+          isArtist={true}
+          artistImageUrl={selectedArtistUrl}
+        />
       </Animated.View>
     </View>
   );
