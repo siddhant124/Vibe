@@ -63,7 +63,7 @@ export const ErrorModal = ({
                 style={({ pressed }) => [
                   styles.negativeActionButton,
                   {
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                    transform: [{ scale: pressed ? 0.97 : 1 }],
                   },
                 ]}
               >
@@ -77,7 +77,7 @@ export const ErrorModal = ({
               onPress={positiveCTA}
               style={({ pressed }) => [
                 styles.positiveActionButton,
-                { transform: [{ scale: pressed ? 0.95 : 1 }] },
+                { transform: [{ scale: pressed ? 0.97 : 1 }] },
               ]}
             >
               <Text style={styles.buttonText}>{positiveCTATitle}</Text>

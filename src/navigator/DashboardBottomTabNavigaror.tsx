@@ -31,7 +31,7 @@ const TabBarButton = (props: any) => (
     activeOpacity={1}
     style={({ pressed }) => [
       props.style,
-      { transform: [{ scale: pressed ? 0.9 : 1 }] },
+      { transform: [{ scale: pressed ? 0.97 : 1 }] },
     ]}
   />
 );

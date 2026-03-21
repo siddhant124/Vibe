@@ -29,7 +29,7 @@ const PhoneLoginScreen = ({ navigation }: any) => {
           style={({ pressed }) => [
             styles.backBtn,
             {
-              transform: [{ scale: pressed ? 0.95 : 1 }],
+              transform: [{ scale: pressed ? 0.97 : 1 }],
             },
           ]}
         >

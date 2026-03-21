@@ -34,7 +34,7 @@ const MoreSongsCard = ({ onMorePressed }: { onMorePressed: () => void }) => {
           borderWidth: 1,
           padding: 5,
           elevation: 5,
-          transform: [{ scale: pressed ? 0.95 : 1 }],
+          transform: [{ scale: pressed ? 0.97 : 1 }],
         })}
       >
         <ChevronRightIcon color={ColorList.disabledGrayBtn} />

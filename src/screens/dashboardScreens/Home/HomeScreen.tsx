@@ -33,7 +33,7 @@ import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
-import TrackPlayer from 'react-native-track-player';
+import TrackPlayer, { Capability } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
 
 const HomeScreen = () => {
@@ -43,7 +43,7 @@ const HomeScreen = () => {
   const hasLoadedInitialTrack = useRef(false);
   const [playerReady, setPlayerReady] = useState(false);
 
-  const { songRespData, songsQueue } = usePlayerStore();
+  const { songRespData } = usePlayerStore();
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -66,6 +66,21 @@ const HomeScreen = () => {
   const setupPlayerOnce = async () => {
     try {
       await TrackPlayer.setupPlayer();
+      await TrackPlayer.updateOptions({
+        capabilities: [
+          Capability.Play,
+          Capability.Pause,
+          Capability.SkipToNext,
+          Capability.SkipToPrevious,
+          Capability.Stop,
+        ],
+        notificationCapabilities: [
+          Capability.Play,
+          Capability.Pause,
+          Capability.SkipToNext,
+          Capability.SkipToPrevious,
+        ],
+      });
       setPlayerReady(true);
       console.log('TrackPlayer ready');
     } catch (e) {
@@ -299,13 +314,6 @@ const HomeScreen = () => {
               />
             ))}
           </View>
-          <Text
-            style={{
-              color: '#FFF',
-            }}
-          >
-            {songsQueue.length}
-          </Text>
         </ScrollView>
         <SongOptionsBottomSheet
           // setItem={setSelectedSong}

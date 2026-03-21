@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 14,
     marginTop: 10,
   },
 
@@ -95,22 +95,18 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    paddingVertical: 10,
     paddingHorizontal: spacing.md,
     borderRadius: 20,
     borderWidth: 1,
+    gap: 10,
     borderColor: ColorList.gray2,
     backgroundColor: ColorList.surfaceGlass,
   },
 
-  upNextText: {
-    fontSize: isSmallDevice ? 14 : 16,
-    color: ColorList.textSecondary,
-  },
-
   nextLabel: {
     fontSize: isSmallDevice ? 14 : 16,
-    fontWeight: 'bold',
+    fontWeight: 'semibold',
     color: ColorList.white,
   },
 

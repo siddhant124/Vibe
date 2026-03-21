@@ -126,7 +126,7 @@ const SearchHeader = ({
                 }}
                 style={({ pressed }) => [
                   styles.recentSearchItem,
-                  { transform: [{ scale: pressed ? 0.95 : 1 }] },
+                  { transform: [{ scale: pressed ? 0.97 : 1 }] },
                 ]}
               >
                 <Text style={styles.recentSearchText}>{item}</Text>

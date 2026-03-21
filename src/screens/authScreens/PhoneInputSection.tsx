@@ -30,7 +30,7 @@ export const PhoneInputSection = ({
       style={({ pressed }) => [
         styles.getCodeBtn,
         {
-          transform: [{ scale: pressed ? 0.95 : 1 }],
+          transform: [{ scale: pressed ? 0.97 : 1 }],
           backgroundColor: disabled ? ColorList.gray3 : ColorList.white,
         },
       ]}

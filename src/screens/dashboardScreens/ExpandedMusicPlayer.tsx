@@ -39,6 +39,7 @@ import TrackPlayer from 'react-native-track-player';
 import useTrackPlayer from '../../hooks/useTrackPlayer';
 import ArtistLanguageBS from '../../common/ArtistLanguageBS';
 import { RBSheetRef } from '../../type/commonType';
+import SongsQueueBottomSheet from '../../common/SongsQueueBottomSheet';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -68,8 +69,10 @@ export const ExpandedMusicPlayer = () => {
   const collapse = usePlayerStore(s => s.collapse);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
   const insets = useSafeAreaInsets();
-  const { songRespData } = usePlayerStore();
+  const { songRespData, songsQueue } = usePlayerStore();
   const artistBSref = useRef<RBSheetRef>(null);
+  const songsBSRef = useRef<RBSheetRef>(null);
+
   const [selectedArtistUrl, setSelectedArtistUrl] = useState('');
   const [selectedArtistName, setSelectedArtistName] = useState('');
 
@@ -112,6 +115,10 @@ export const ExpandedMusicPlayer = () => {
   const artistData = songRespData
     ? getArtistsImageUrl(songRespData.artists)
     : null;
+
+  const handleShowSongsQueue = () => {
+    songsBSRef.current?.open();
+  };
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -190,7 +197,7 @@ export const ExpandedMusicPlayer = () => {
                         key={uri}
                         style={({ pressed }) => [
                           {
-                            transform: [{ scale: pressed ? 0.95 : 1 }],
+                            transform: [{ scale: pressed ? 0.97 : 1 }],
                           },
                         ]}
                         onPress={() => {
@@ -286,24 +293,32 @@ export const ExpandedMusicPlayer = () => {
             </View>
 
             {/* Up Next Queue */}
-            <View style={[styles.upNextContainer]}>
-              <View style={styles.upNext}>
-                <Text numberOfLines={1} style={styles.upNextText}>
-                  <Text style={styles.nextLabel}>Next: </Text>
-                  Shri Parasnath Chalisa
-                </Text>
-              </View>
-
-              <View style={styles.queueButton}>
-                <Bars3CenterLeftIcon
-                  size={sizes.iconSize}
-                  color={ColorList.white}
-                />
-              </View>
-            </View>
+            {songsQueue.length > 0 && (
+              <Pressable
+                onPress={handleShowSongsQueue}
+                style={({ pressed }) => [
+                  styles.upNextContainer,
+                  { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                ]}
+              >
+                <View style={styles.upNext}>
+                  <Bars3CenterLeftIcon
+                    size={sizes.iconSize}
+                    color={ColorList.white}
+                  />
+                  <Text numberOfLines={1} style={styles.nextLabel}>
+                    {songsQueue[0].name}
+                  </Text>
+                </View>
+              </Pressable>
+            )}
           </View>
         </View>
 
+        <SongsQueueBottomSheet
+          songsList={songsQueue}
+          songsQueueBSRef={songsBSRef}
+        />
         <ArtistLanguageBS
           bsref={artistBSref}
           searchFor={`top ${selectedArtistName} Songs`}

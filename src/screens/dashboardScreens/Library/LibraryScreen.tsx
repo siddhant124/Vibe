@@ -111,7 +111,7 @@ const LibraryScreen = () => {
                 style={({ pressed }) => [
                   styles.tab,
                   index === i && styles.activeTab,
-                  { transform: [{ scale: pressed ? 0.9 : 1 }] },
+                  { transform: [{ scale: pressed ? 0.97 : 1 }] },
                 ]}
                 onPress={() => setIndex(i)}
               >

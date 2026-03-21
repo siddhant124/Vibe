@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import { View, TouchableOpacity, Text, ScrollView } from 'react-native';
-import React, { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { HeartIcon, PlayIcon, XMarkIcon } from 'react-native-heroicons/outline';
 import { HeartIcon as HeartIconSolid } from 'react-native-heroicons/solid';
 import RBSheet from 'react-native-raw-bottom-sheet';

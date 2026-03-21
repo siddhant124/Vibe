@@ -20,11 +20,12 @@ import { ErrorModal } from '../../../common/CustomModal';
 import { ColorList } from '../../../constants/colors';
 import UserProfileInfo from '../../../common/UserProfileInfo';
 import { usePlayerStore } from '../../../zustand/playerStore';
+import TrackPlayer from 'react-native-track-player';
 
 const ProfileScreen = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
   const { user, clearUser } = useUserStore();
-  const { setSearchedHistory, setSongRespData } = usePlayerStore();
+  const { clearAllData } = usePlayerStore();
 
   const [isSignOutModalVisible, setIsSignOutModalVisible] = useState(false);
 
@@ -39,10 +40,10 @@ const ProfileScreen = ({ navigation }: { navigation: any }) => {
     }
 
     await signOut(auth)
-      .then(() => {
+      .then(async () => {
         console.log('signout successful');
-        setSearchedHistory([]);
-        setSongRespData(null);
+        clearAllData();
+        await TrackPlayer.reset();
         clearUser();
         navigation.dispatch(
           CommonActions.reset({

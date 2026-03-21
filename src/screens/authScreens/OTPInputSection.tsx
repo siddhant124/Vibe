@@ -33,7 +33,7 @@ export const OTPInputSection = ({
       style={({ pressed }) => [
         styles.verifyBtn,
         {
-          transform: [{ scale: pressed ? 0.95 : 1 }],
+          transform: [{ scale: pressed ? 0.97 : 1 }],
           backgroundColor: disabled ? ColorList.gray3 : ColorList.white,
         },
       ]}
@@ -48,7 +48,7 @@ export const OTPInputSection = ({
       style={({ pressed }) => [
         styles.changePhoneBtn,
         {
-          transform: [{ scale: pressed ? 0.95 : 1 }],
+          transform: [{ scale: pressed ? 0.97 : 1 }],
         },
       ]}
     >

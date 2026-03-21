@@ -26,13 +26,13 @@ export const defaultTrendingSongs = [
 
 export const SONG_CATEGORIES = [
   { key: 'bollywood2023', title: 'Bollywood 2023', query: 'Bollywood 2023' },
-  // { key: 'bollywood1990', title: "Bollywood 90's", query: 'Bollywood 1990' },
-  // { key: 'bollywood1980', title: "Bollywood 80's", query: 'Bollywood 1980' },
-  // { key: 'party', title: 'Party Songs', query: 'Party Songs' },
-  // { key: 'mashups', title: 'Mashups', query: 'Mashups' },
-  // { key: 'english', title: 'English', query: 'English Songs' },
-  // { key: 'bhakti', title: 'Bhakti Songs', query: 'Bhakti Songs' },
-  // { key: 'honey', title: 'Yo Yo Honey Singh', query: 'Yo Yo Honey Singh' },
+  { key: 'bollywood1990', title: "Bollywood 90's", query: 'Bollywood 1990' },
+  { key: 'bollywood1980', title: "Bollywood 80's", query: 'Bollywood 1980' },
+  { key: 'party', title: 'Party Songs', query: 'Party Songs' },
+  { key: 'mashups', title: 'Mashups', query: 'Mashups' },
+  { key: 'english', title: 'English', query: 'English Songs' },
+  { key: 'bhakti', title: 'Bhakti Songs', query: 'Bhakti Songs' },
+  { key: 'honey', title: 'Yo Yo Honey Singh', query: 'Yo Yo Honey Singh' },
 ];
 
 export const ArtistsData = [

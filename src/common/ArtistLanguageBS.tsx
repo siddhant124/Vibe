@@ -211,7 +211,7 @@ const ArtistLanguageBS = ({
               style={({ pressed }) => [
                 styles.songItemContainer,
                 {
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
+                  transform: [{ scale: pressed ? 0.97 : 1 }],
                 },
               ]}
             >

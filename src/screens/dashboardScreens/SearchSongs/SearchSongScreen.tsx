@@ -120,7 +120,7 @@ const SearchSongScreen = () => {
                     style={({ pressed }) => [
                       styles.tab,
                       index === i && styles.activeTab,
-                      { transform: [{ scale: pressed ? 0.9 : 1 }] },
+                      { transform: [{ scale: pressed ? 0.97 : 1 }] },
                     ]}
                     onPress={() => setIndex(i)}
                   >
@@ -178,7 +178,7 @@ const SearchSongScreen = () => {
                     backgroundColor: item.color,
                     width: ITEM_SIZE,
                     height: ITEM_SIZE,
-                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                    transform: [{ scale: pressed ? 0.97 : 1 }],
                   },
                 ]}
                 onPress={() => {

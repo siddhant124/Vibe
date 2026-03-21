@@ -48,7 +48,7 @@ const ArtistBlock = ({
         renderItem={({ item }) => (
           <Pressable
             style={({ pressed }) => ({
-              transform: [{ scale: pressed ? 0.95 : 1 }],
+              transform: [{ scale: pressed ? 0.97 : 1 }],
             })}
             onPress={() => {
               setSelectedLang(`Top Hits of ${item.name}`);

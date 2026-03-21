@@ -1,97 +1,157 @@
 // service.js
-import TrackPlayer, { Event } from 'react-native-track-player';
-import { DeviceEventEmitter } from 'react-native';
+import TrackPlayer, {
+  Event,
+  State,
+  usePlaybackState,
+} from 'react-native-track-player';
 
 module.exports = async function () {
-  // Basic playback controls
-  TrackPlayer.addEventListener(Event.RemotePlay, () => TrackPlayer.play());
-  TrackPlayer.addEventListener(Event.RemotePause, () => TrackPlayer.pause());
+  /*
+  |--------------------------------------------------------------------------
+   | PLAYER CORE EVENTS
+   |--------------------------------------------------------------------------
+   */
 
-  // Handle next/previous with queue management
-  TrackPlayer.addEventListener(Event.RemoteNext, async () => {
-    const currentIndex = await TrackPlayer.getActiveTrackIndex();
-    const queue = await TrackPlayer.getQueue();
+  // Generic player error
+  TrackPlayer.addEventListener(Event.PlayerError, event => {
+    console.error('PlayerError:', event);
+  });
 
-    if (
-      currentIndex &&
-      currentIndex !== null &&
-      currentIndex < queue.length - 1
-    ) {
-      console.log('called here 1');
-      await TrackPlayer.skipToNext();
+  // Playback state changed (idle, playing, paused, buffering, etc.)
+  TrackPlayer.addEventListener(Event.PlaybackState, event => {
+    console.log('PlaybackState:', event.state);
+  });
+
+  // Playback error
+  TrackPlayer.addEventListener(Event.PlaybackError, event => {
+    console.error('PlaybackError:', event);
+  });
+
+  // Queue finished playing
+  TrackPlayer.addEventListener(Event.PlaybackQueueEnded, event => {
+    console.log('PlaybackQueueEnded:', event);
+  });
+
+  // Active track changed
+  TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, event => {
+    console.log('ActiveTrackChanged:', event);
+  });
+
+  // playWhenReady changed
+  TrackPlayer.addEventListener(Event.PlaybackPlayWhenReadyChanged, event => {
+    console.log('PlayWhenReadyChanged:', event.playWhenReady);
+  });
+
+  // Progress updated (requires progressUpdateEventInterval)
+  TrackPlayer.addEventListener(Event.PlaybackProgressUpdated, event => {
+    console.log('Progress:', event.position);
+  });
+
+  // Android playback resumption (Media3)
+  TrackPlayer.addEventListener(Event.PlaybackResume, async () => {
+    console.log('PlaybackResume (Android)');
+    await TrackPlayer.play();
+  });
+
+  /*
+   |--------------------------------------------------------------------------
+   | REMOTE MEDIA CONTROLS
+   |--------------------------------------------------------------------------
+   */
+
+  TrackPlayer.addEventListener(Event.RemotePlay, async () => {
+    await TrackPlayer.play();
+  });
+
+  TrackPlayer.addEventListener(Event.RemotePause, async () => {
+    await TrackPlayer.pause();
+  });
+
+  TrackPlayer.addEventListener(Event.RemotePlayPause, async () => {
+    const playbackState = usePlaybackState();
+    const isPlaying = playbackState.state === State.Playing;
+    if (isPlaying) {
+      await TrackPlayer.pause();
     } else {
-      // If at end of queue, you can either:
-      // 1. Loop back to first track
-      // Add feature later
-      console.log(
-        'If no song in the queue then dont play in loop for the same song',
-      );
-      // await TrackPlayer.skip(0);
-      // 2. Or handle custom logic here
+      await TrackPlayer.play();
     }
+  });
+
+  TrackPlayer.addEventListener(Event.RemoteStop, async () => {
+    await TrackPlayer.stop();
+  });
+
+  TrackPlayer.addEventListener(Event.RemoteNext, async () => {
+    await TrackPlayer.skipToNext();
   });
 
   TrackPlayer.addEventListener(Event.RemotePrevious, async () => {
-    const currentIndex = await TrackPlayer.getActiveTrackIndex();
-    const queue = await TrackPlayer.getQueue();
-
-    if (currentIndex && currentIndex !== null && currentIndex > 0) {
-      console.log('called here 3');
-      await TrackPlayer.skipToPrevious();
-    } else {
-      console.log('called here 4');
-      // If at beginning, go to last track
-      await TrackPlayer.skip(queue.length - 1);
-    }
+    await TrackPlayer.skipToPrevious();
   });
 
-  // Handle playback queue ended - auto play next
-  TrackPlayer.addEventListener(Event.PlaybackQueueEnded, async () => {
-    // This fires when current track ends
-    const currentIndex = await TrackPlayer.getActiveTrackIndex();
-    const queue = await TrackPlayer.getQueue();
+  TrackPlayer.addEventListener(Event.RemoteSeek, async event => {
+    await TrackPlayer.seekTo(event.position);
+  });
 
-    if (
-      currentIndex !== null &&
-      currentIndex !== undefined &&
-      currentIndex < queue.length - 1
-    ) {
-      // Auto play next track
-      await TrackPlayer.skipToNext();
-      await TrackPlayer.play();
+  TrackPlayer.addEventListener(Event.RemoteSetRating, async event => {
+    console.log('RemoteSetRating:', event.rating);
+  });
+
+  TrackPlayer.addEventListener(Event.RemoteDuck, async event => {
+    console.log('RemoteDuck:', event);
+
+    if (event.paused) {
+      await TrackPlayer.pause();
     } else {
-      // Handle end of queue - could loop or stop
-      // For looping:
-      await TrackPlayer.skip(0);
       await TrackPlayer.play();
     }
   });
 
-  // Handle track change events
-  TrackPlayer.addEventListener(
-    Event.PlaybackActiveTrackChanged,
-    async event => {
-      if (event.track) {
-        const activeTrack = event.track;
-        console.log('Track changed to:', activeTrack);
+  /*
+   |--------------------------------------------------------------------------
+   | ANDROID REMOTE EVENTS
+   |--------------------------------------------------------------------------
+   */
 
-        // Broadcast the track change to the main app
-        DeviceEventEmitter.emit('trackChanged', {
-          id: activeTrack.id ?? '',
-          url: activeTrack.url ?? '',
-          artist: activeTrack.artist ?? '',
-          title: activeTrack.title ?? '',
-          artwork: activeTrack.artwork ?? '',
-        });
-      } else {
-        console.log('No active track (stopped)');
-        DeviceEventEmitter.emit('trackChanged', null);
-      }
-    },
-  );
+  TrackPlayer.addEventListener(Event.RemotePlaySearch, async event => {
+    console.log('RemotePlaySearch:', event.query);
+    // implement search → skip/play logic
+  });
 
-  // Handle playback state changes
-  TrackPlayer.addEventListener(Event.PlaybackState, async event => {
-    console.log('Playback state:', event);
+  TrackPlayer.addEventListener(Event.RemoteSkip, async event => {
+    console.log('RemoteSkip:', event.index);
+    await TrackPlayer.skip(event.index);
+  });
+
+  /*
+   |--------------------------------------------------------------------------
+   | METADATA EVENTS
+   |--------------------------------------------------------------------------
+   */
+
+  TrackPlayer.addEventListener(Event.MetadataChapterReceived, event => {
+    console.log('ChapterMetadata:', event);
+  });
+
+  TrackPlayer.addEventListener(Event.MetadataTimedReceived, event => {
+    console.log('TimedMetadata:', event);
+  });
+
+  TrackPlayer.addEventListener(Event.MetadataCommonReceived, event => {
+    console.log('CommonMetadata:', event);
+  });
+
+  /*
+   |--------------------------------------------------------------------------
+   | ANDROID CONNECTOR EVENTS
+   |--------------------------------------------------------------------------
+   */
+
+  TrackPlayer.addEventListener(Event.AndroidConnectorConnected, event => {
+    console.log('AndroidConnectorConnected:', event);
+  });
+
+  TrackPlayer.addEventListener(Event.AndroidConnectorDisconnected, event => {
+    console.log('AndroidConnectorDisconnected:', event);
   });
 };
