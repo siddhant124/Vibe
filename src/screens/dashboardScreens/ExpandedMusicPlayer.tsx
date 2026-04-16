@@ -10,36 +10,28 @@ import {
   StyleSheet,
   BackHandler,
   TouchableOpacity,
+  Easing,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
-import Slider from '@react-native-community/slider';
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
 import {
   ArrowDownTrayIcon,
-  Bars3CenterLeftIcon,
   ChevronLeftIcon,
   HeartIcon,
   ShareIcon,
 } from 'react-native-heroicons/outline';
-
 import {
-  PlayCircleIcon,
-  PauseCircleIcon,
-  ArrowPathRoundedSquareIcon,
+  ChevronDoubleUpIcon,
 } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
-import SkipNextTrack from '../../assets/vectorImages/SkipNextTrack';
-import SkipPreviousTrack from '../../assets/vectorImages/SkipPreviousTrack';
-import ShuffleIcon from '../../assets/vectorImages/ShuffleIcon';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
-import { formatSeconds, getArtistsImageUrl } from '../../utils/Utility';
-import TrackPlayer from 'react-native-track-player';
-import useTrackPlayer from '../../hooks/useTrackPlayer';
+import { getArtistsImageUrl } from '../../utils/Utility';
 import ArtistLanguageBS from '../../common/ArtistLanguageBS';
 import { RBSheetRef } from '../../type/commonType';
 import SongsQueueBottomSheet from '../../common/SongsQueueBottomSheet';
+import PlaybackControls from '../../common/PlaybackControls';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -68,16 +60,37 @@ export const sizes = {
 export const ExpandedMusicPlayer = () => {
   const collapse = usePlayerStore(s => s.collapse);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+  const translateYUpNextArrow = useRef(new Animated.Value(0)).current;
+
   const insets = useSafeAreaInsets();
-  const { songRespData, songsQueue } = usePlayerStore();
+  const { songsQueue, activeTrack } = usePlayerStore();
+
+  console.log('active track is: ', JSON.stringify(activeTrack));
+  console.log('rendering...');
   const artistBSref = useRef<RBSheetRef>(null);
   const songsBSRef = useRef<RBSheetRef>(null);
 
   const [selectedArtistUrl, setSelectedArtistUrl] = useState('');
   const [selectedArtistName, setSelectedArtistName] = useState('');
 
-  const { currentDuration, maxDuration, isPlaying, togglePlayPause } =
-    useTrackPlayer();
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(translateYUpNextArrow, {
+          toValue: -5, // move up
+          duration: 600,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(translateYUpNextArrow, {
+          toValue: 0, // move down
+          duration: 600,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]),
+    ).start();
+  }, [translateYUpNextArrow]);
 
   useEffect(() => {
     Animated.timing(translateY, {
@@ -108,12 +121,8 @@ export const ExpandedMusicPlayer = () => {
     return () => backHandler.remove();
   }, []);
 
-  const handleSeek = (value: number): void => {
-    TrackPlayer.seekTo(value);
-  };
-
-  const artistData = songRespData
-    ? getArtistsImageUrl(songRespData.artists)
+  const artistData = activeTrack
+    ? getArtistsImageUrl(activeTrack.artistFromAPI)
     : null;
 
   const handleShowSongsQueue = () => {
@@ -143,7 +152,7 @@ export const ExpandedMusicPlayer = () => {
           >
             <FastImage
               source={{
-                uri: songRespData?.image[2]?.url ?? songRespData?.image[0]?.url,
+                uri: activeTrack?.artwork ?? '',
               }}
               style={styles.artwork}
             />
@@ -178,7 +187,7 @@ export const ExpandedMusicPlayer = () => {
                 marqueeDelay={1000}
                 style={styles.title}
               >
-                {songRespData?.name?.replaceAll?.('&quot;', '"') ?? ''}
+                {activeTrack?.title?.replaceAll?.('&quot;', '"') ?? ''}
               </TextTicker>
 
               {artistData?.type === 'images' ? (
@@ -225,91 +234,42 @@ export const ExpandedMusicPlayer = () => {
                 </View>
               ) : (
                 <Text numberOfLines={1} style={styles.subtitle}>
-                  {artistData?.text}
+                  {activeTrack?.artist}
                 </Text>
               )}
             </View>
 
             {/* Playback Controls */}
-            <View style={styles.sliderSection}>
-              <Slider
-                value={currentDuration}
-                minimumValue={0}
-                maximumValue={maxDuration || 1}
-                step={1}
-                minimumTrackTintColor="white"
-                maximumTrackTintColor="rgba(255,255,255,0.29)"
-                thumbTintColor="white"
-                onSlidingComplete={handleSeek}
-              />
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: 8,
-                }}
-              >
-                <Text style={{ color: '#FFF', opacity: 0.5 }}>
-                  {formatSeconds(currentDuration)}
-                </Text>
-                <Text style={{ color: '#FFF', opacity: 0.5 }}>
-                  {formatSeconds(maxDuration)}
-                </Text>
-              </View>
-              <View style={styles.controls}>
-                <TouchableOpacity disabled>
-                  <ShuffleIcon opacity={0.5} />
-                </TouchableOpacity>
-
-                <TouchableOpacity>
-                  <SkipPreviousTrack opacity={0.5} />
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={togglePlayPause}>
-                  {isPlaying ? (
-                    <PauseCircleIcon
-                      size={sizes.playButtonSize}
-                      color={ColorList.white}
-                    />
-                  ) : (
-                    <PlayCircleIcon
-                      size={sizes.playButtonSize}
-                      color={ColorList.white}
-                    />
-                  )}
-                </TouchableOpacity>
-
-                <TouchableOpacity>
-                  <SkipNextTrack opacity={0.5} />
-                </TouchableOpacity>
-
-                <ArrowPathRoundedSquareIcon
-                  size={sizes.controlIconSize}
-                  color={ColorList.white}
-                  opacity={0.5}
-                />
-              </View>
-            </View>
+            <PlaybackControls />
 
             {/* Up Next Queue */}
             {songsQueue.length > 0 && (
               <Pressable
                 onPress={handleShowSongsQueue}
                 style={({ pressed }) => [
-                  styles.upNextContainer,
-                  { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                  {
+                    transform: [{ scale: pressed ? 0.97 : 1 }],
+                    alignSelf: 'center',
+                    marginTop: 14,
+                    alignItems: 'center',
+                    marginBottom: 8,
+                  },
                 ]}
               >
-                <View style={styles.upNext}>
-                  <Bars3CenterLeftIcon
-                    size={sizes.iconSize}
-                    color={ColorList.white}
-                  />
-                  <Text numberOfLines={1} style={styles.nextLabel}>
-                    {songsQueue[0].name}
-                  </Text>
-                </View>
+                <Animated.View
+                  style={{ transform: [{ translateY: translateYUpNextArrow }] }}
+                >
+                  <ChevronDoubleUpIcon size={18} color={'#FFF'} />
+                </Animated.View>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    fontWeight: '600',
+                    color: '#FFF',
+                  }}
+                >
+                  Up Next
+                </Text>
               </Pressable>
             )}
           </View>

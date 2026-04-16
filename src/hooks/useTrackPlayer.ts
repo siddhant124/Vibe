@@ -1,26 +1,33 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useCallback } from 'react';
 import TrackPlayer, {
   State,
+  Track,
   usePlaybackState,
-  useProgress,
 } from 'react-native-track-player';
 import { usePlayerStore } from '../zustand/playerStore';
-import { getArtistsName } from '../utils/Utility';
-import { SongResponseType } from '../type/SearchSongByQueryType';
+import {
+  skipToNextTrack,
+  skipToPreviousTrack,
+} from '../utils/playerService.utils';
 
 const useTrackPlayer = () => {
-  const { songRespData, shouldAutoPlay } = usePlayerStore();
-  const { position: currentDuration, duration: maxDuration } = useProgress();
+  const {
+    activeTrack,
+    shouldAutoPlay,
+    loadedTrackId,
+    setLoadedTrackId,
+  } = usePlayerStore();
   const playbackState = usePlaybackState();
-  const loadedTrackIdRef = useRef<string | null>(null);
-  const isLoadingRef = useRef(false); // Prevent concurrent loads
+
+  // Ref to track which song ID is currently loaded in TrackPlayer
+  // Ref to prevent concurrent load calls
+  const isLoadingRef = useRef(false);
 
   const isPlaying = playbackState.state === State.Playing;
   const isLoading = playbackState.state === State.Buffering;
 
   const loadTrackIfNeeded = useCallback(
-    async (song: SongResponseType) => {
+    async (song: Track) => {
       // Prevent concurrent loading
       if (isLoadingRef.current) {
         console.log('Already loading, skipping...');
@@ -29,32 +36,30 @@ const useTrackPlayer = () => {
 
       try {
         isLoadingRef.current = true;
-        const desiredUrl = song.downloadUrl[4].url;
+
+        // FIX 1: Use TrackPlayer's own API to get the active index,
+        // not Zustand's queue — they are not guaranteed to be in sync,
+        // especially after resets.
         const currentIndex = await TrackPlayer.getActiveTrackIndex();
 
         if (currentIndex != null) {
           const currentTrack = await TrackPlayer.getTrack(currentIndex);
-          if (currentTrack?.url === desiredUrl) {
+
+          // If the track URL already matches, no need to reload
+          if (currentTrack?.url === song.url) {
             console.log('Track already loaded, skipping...');
-            loadedTrackIdRef.current = song.id;
-            isLoadingRef.current = false;
+            setLoadedTrackId(song.id);
             return;
           }
         }
 
-        console.log('Loading new track:', song.name);
-        await TrackPlayer.reset(); // Clear the queue first
-        await TrackPlayer.add({
-          id: song.id,
-          url: desiredUrl,
-          title: song.name,
-          artist: getArtistsName(song.artists),
-          artwork: song.image[2].url,
-          duration: song.duration,
-          album: song.album.name,
-        });
+        console.log('Loading new track:', song.title);
+        await TrackPlayer.reset();
 
-        loadedTrackIdRef.current = song.id;
+        // FIX 2: Pass `song` directly — not `song[0]`.
+        // Previously `song[0]` was used which is incorrect for a Track object.
+        await TrackPlayer.add(song);
+        setLoadedTrackId(song.id);
 
         if (shouldAutoPlay) {
           await TrackPlayer.play();
@@ -65,20 +70,24 @@ const useTrackPlayer = () => {
         isLoadingRef.current = false;
       }
     },
+    // FIX 3: `shouldAutoPlay` is the only external value used inside
+    // this callback, so it's the only dep needed. activeTrack and
+    // songsQueue are no longer referenced inside (we use TrackPlayer
+    // APIs directly), eliminating the stale closure risk.
     [shouldAutoPlay],
-  ); // Only recreate if shouldAutoPlay changes
+  );
 
   useEffect(() => {
-    if (!songRespData) return;
+    if (!activeTrack) return;
 
-    // Don't reload if we already loaded this exact song
-    if (loadedTrackIdRef.current === songRespData.id) {
+    // Skip reload if this exact song is already loaded
+    if (loadedTrackId === String(activeTrack.id)) {
       console.log('Song already loaded, skipping effect');
       return;
     }
 
-    loadTrackIfNeeded(songRespData);
-  }, [songRespData?.id, loadTrackIfNeeded]);
+    loadTrackIfNeeded(activeTrack);
+  }, [activeTrack?.id, loadTrackIfNeeded]);
 
   const togglePlayPause = async () => {
     try {
@@ -92,12 +101,21 @@ const useTrackPlayer = () => {
     }
   };
 
+  const playNextSong = async () => {
+    await skipToNextTrack();
+  };
+
+  // FIX 5: Typo fixed — "Pervious" → "Previous"
+  const playPreviousSong = async () => {
+    await skipToPreviousTrack();
+  };
+
   return {
-    currentDuration,
-    maxDuration,
     isLoading,
     isPlaying,
     togglePlayPause,
+    playNextSong,
+    playPreviousSong,
   };
 };
 

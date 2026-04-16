@@ -8,14 +8,14 @@ import {
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
 import FastImage from '@d11/react-native-fast-image';
-import { getArtistsName } from '../../utils/Utility';
 import { PauseIcon, PlayIcon } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import useTrackPlayer from '../../hooks/useTrackPlayer';
 
 export const CollapsedMusicPlayer = () => {
-  const { expand, songRespData } = usePlayerStore();
+  const { expand, activeTrack } = usePlayerStore();
   const { isPlaying, togglePlayPause } = useTrackPlayer();
+  if (!activeTrack) return null;
 
   return (
     <Pressable
@@ -27,7 +27,7 @@ export const CollapsedMusicPlayer = () => {
       <View style={styles.songContainer}>
         <FastImage
           source={{
-            uri: songRespData?.image[2].url ?? songRespData?.image[0].url,
+            uri: activeTrack?.artwork,
           }}
           style={styles.albumArt}
         />
@@ -40,11 +40,11 @@ export const CollapsedMusicPlayer = () => {
             marqueeDelay={1000}
             style={styles.songTitle}
           >
-            {songRespData?.name?.replaceAll?.('&quot;', '"') ?? ''}
+            {activeTrack?.title?.replaceAll?.('&quot;', '"')}
           </TextTicker>
 
           <Text numberOfLines={1} style={styles.artistName}>
-            {songRespData && getArtistsName(songRespData.artists)}
+            {activeTrack?.artist?.replaceAll('&quot;', '"') ?? ''}
           </Text>
         </View>
         <TouchableOpacity activeOpacity={0.65} onPress={togglePlayPause}>

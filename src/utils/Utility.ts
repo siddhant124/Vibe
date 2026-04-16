@@ -1,3 +1,4 @@
+import { Track } from 'react-native-track-player';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 
 const date = new Date();
@@ -71,4 +72,21 @@ export const formatSeconds = (secs: number) => {
   const minutes = Math.floor(secs / 60);
   const seconds = Math.floor(secs % 60);
   return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+};
+
+export const mapZustandSongRespToTrackPlayer = (
+  songList: SongResponseType[],
+) => {
+  const formattedSongDetails: Track[] = songList.map(item => ({
+    id: item.id,
+    url: item.downloadUrl[4].url,
+    title: item.name,
+    artistFromAPI: item.artists,
+    artist: getArtistsName(item.artists),
+    artwork: item.image[2].url,
+    duration: item.duration,
+    album: item.album.name,
+  }));
+
+  return formattedSongDetails;
 };

@@ -77,3 +77,5 @@ yarn-error.log
 # env files
 .env.uat
 .env.prod
+package-lock.json
+Podfile.lock

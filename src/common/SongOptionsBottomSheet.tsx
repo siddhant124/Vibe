@@ -10,24 +10,55 @@ import SongOptionsView from './SongOptionsView';
 import AddToPlayListIcon from '../assets/vectorImages/AddToPlayListIcon';
 import AddToQueueIcon from '../assets/vectorImages/AddToQueueIcon';
 import { SongResponseType } from '../type/SearchSongByQueryType';
-import { getArtistsName } from '../utils/Utility';
+import {
+  getArtistsName,
+  mapZustandSongRespToTrackPlayer,
+} from '../utils/Utility';
 import { ColorList } from '../constants/colors';
 import { usePlayerStore } from '../zustand/playerStore';
+import TrackPlayer, { Track } from 'react-native-track-player';
 
 const SongOptionsBottomSheet = ({
   refTrendingSongsBSheet,
   refRBSheet,
   item,
-}: // setItem,
+}:
 {
   refTrendingSongsBSheet?: React.RefObject<RBSheetRef | null>;
   refRBSheet: React.RefObject<RBSheetRef | null>;
   item: SongResponseType | undefined;
-  // setItem: Dispatch<SetStateAction<SongResponseType | undefined>>;
 }) => {
-  const { setSongRespData, expand, setShouldAutoPlay, setSongsQueue } =
-    usePlayerStore();
+  const {
+    expand,
+    setShouldAutoPlay,
+    insertSongsInQueue,
+    clearSongQueue,
+    setActiveTrack,
+  } = usePlayerStore();
 
+  const handlePlaySong = async () => {
+    if (item) {
+      const newCurrentTrack: Track = mapZustandSongRespToTrackPlayer([item])[0];
+      clearSongQueue();
+      setShouldAutoPlay(true);
+      insertSongsInQueue(item);
+      await TrackPlayer.reset();
+      console.log('item: is: : : : ', newCurrentTrack);
+      setActiveTrack(newCurrentTrack);
+      await TrackPlayer.add(newCurrentTrack);
+      await TrackPlayer.play();
+      expand();
+      // Close current sheet first
+      refRBSheet.current?.close();
+
+      // Close the parent sheet after a small delay to avoid conflicts
+      setTimeout(() => {
+        refTrendingSongsBSheet && refTrendingSongsBSheet.current?.close();
+      }, 0);
+    } else {
+      console.log('song not found');
+    }
+  };
   return (
     <RBSheet
       ref={refRBSheet}
@@ -155,23 +186,9 @@ const SongOptionsBottomSheet = ({
         >
           <SongOptionsView
             icon={<PlayIcon color={ColorList.white} />}
-            title={'Play Now'}
+            title={'Play'}
             handleOnItemPressed={() => {
-              if (item) {
-                setSongRespData(item);
-                setShouldAutoPlay(true);
-                expand();
-                // Close current sheet first
-                refRBSheet.current?.close();
-
-                // Close the parent sheet after a small delay to avoid conflicts
-                setTimeout(() => {
-                  refTrendingSongsBSheet &&
-                    refTrendingSongsBSheet.current?.close();
-                }, 0);
-              } else {
-                console.log('song not found');
-              }
+              handlePlaySong();
             }}
           />
 
@@ -210,8 +227,12 @@ const SongOptionsBottomSheet = ({
           <SongOptionsView
             icon={<AddToQueueIcon />}
             title={'Add to Queue'}
-            handleOnItemPressed={() => {
-              item && setSongsQueue(item);
+            handleOnItemPressed={async () => {
+              if (item) {
+                insertSongsInQueue(item);
+                await TrackPlayer.add(mapZustandSongRespToTrackPlayer([item]));
+              }
+
               refRBSheet.current?.close();
               // setItem(undefined);
             }}

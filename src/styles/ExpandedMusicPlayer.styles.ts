@@ -87,7 +87,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     alignItems: 'center',
-    marginBottom: 14,
     marginTop: 10,
   },
 
@@ -95,26 +94,13 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md,
-    borderRadius: 20,
-    borderWidth: 1,
-    gap: 10,
-    borderColor: ColorList.gray2,
-    backgroundColor: ColorList.surfaceGlass,
+    gap: 6,
   },
 
   nextLabel: {
     fontSize: isSmallDevice ? 14 : 16,
     fontWeight: 'semibold',
     color: ColorList.white,
-  },
-
-  queueButton: {
-    padding: spacing.sm,
-    borderRadius: 999,
-    backgroundColor: ColorList.surfaceGlass,
-    borderColor: ColorList.gray2,
-    borderWidth: 1,
-  },
+     flexShrink: 1,
+  }
 });

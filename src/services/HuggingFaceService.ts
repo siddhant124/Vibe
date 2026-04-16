@@ -15,7 +15,7 @@ export const getSongSuggestionsFromAI = async (
       },
       {
         headers: {
-          Authorization: `Bearer ${Config.HF_API_KEY}edwdew`,
+          Authorization: `Bearer ${Config.HF_API_KEY}`,
           'Content-Type': 'application/json',
         },
       },

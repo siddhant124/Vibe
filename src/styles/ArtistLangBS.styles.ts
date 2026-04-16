@@ -130,15 +130,17 @@ export const styles = StyleSheet.create({
     height: 50,
     borderRadius: 8,
     marginRight: 12,
+    borderWidth: 1,
+    borderColor: ColorList.gray2
   },
   songTextContainer: {
     flex: 1,
+    gap: 2,
   },
   songName: {
     color: ColorList.white,
     fontSize: 16,
     fontWeight: '500',
-    marginBottom: 4,
   },
   songArtist: {
     color: ColorList.white,

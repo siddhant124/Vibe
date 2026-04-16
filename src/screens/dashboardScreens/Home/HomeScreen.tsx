@@ -14,6 +14,7 @@ import {
   formatDurationWithUnits,
   getArtistsName,
   getGreeting,
+  mapZustandSongRespToTrackPlayer,
 } from '../../../utils/Utility';
 import BasicCarousel from 'rn-snap-carousel-sg';
 import {
@@ -33,7 +34,7 @@ import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
-import TrackPlayer, { Capability } from 'react-native-track-player';
+import TrackPlayer, { Capability, Track } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
 
 const HomeScreen = () => {
@@ -43,7 +44,7 @@ const HomeScreen = () => {
   const hasLoadedInitialTrack = useRef(false);
   const [playerReady, setPlayerReady] = useState(false);
 
-  const { songRespData } = usePlayerStore();
+  const { songsQueue, activeTrack } = usePlayerStore();
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -73,13 +74,16 @@ const HomeScreen = () => {
           Capability.SkipToNext,
           Capability.SkipToPrevious,
           Capability.Stop,
+          Capability.SeekTo,
         ],
         notificationCapabilities: [
           Capability.Play,
           Capability.Pause,
           Capability.SkipToNext,
           Capability.SkipToPrevious,
+          Capability.SeekTo,
         ],
+        progressUpdateEventInterval: 1, // update progress every 1 second
       });
       setPlayerReady(true);
       console.log('TrackPlayer ready');
@@ -90,31 +94,29 @@ const HomeScreen = () => {
 
   useEffect(() => {
     if (!playerReady) return;
-    if (!songRespData) return;
     if (hasLoadedInitialTrack.current) return;
 
     hasLoadedInitialTrack.current = true;
-    loadInitialTrack(songRespData);
-  }, [playerReady, songRespData]);
+    setTrackQueueList();
+  }, [playerReady]);
 
-  const loadInitialTrack = async (song: SongResponseType) => {
+  const setTrackQueueList = async () => {
     try {
-      const index = await TrackPlayer.getActiveTrackIndex();
-
-      // undefined === nothing loaded yet
-      if (index === undefined) {
-        await TrackPlayer.add({
-          id: song.id,
-          url: song.downloadUrl[4].url,
-          title: song.name,
-          artist: getArtistsName(song.artists),
-          artwork: song.image[2].url,
-          duration: song.duration,
-          album: song.album.name,
-        });
+      if (songsQueue && songsQueue.length > 0) {
+        await TrackPlayer.setQueue(mapZustandSongRespToTrackPlayer(songsQueue));
+        // Now safe to skip to the right track
+        if (activeTrack) {
+          const index = songsQueue.findIndex(
+            item => item.id === activeTrack.id,
+          );
+          if (index !== -1) {
+            await TrackPlayer.skip(index);
+            // Don't auto-play on restore, let user press play
+          }
+        }
       }
     } catch (error) {
-      console.error('Track loading failed', error);
+      console.error('Failed to set track queue', error);
     }
   };
 

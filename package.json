@@ -16,7 +16,8 @@
     "android:uat-release": "cd android && ./gradlew clean && ./gradlew assembleUatRelease",
     "android:prod": "react-native run-android --mode=proddebug --appId=com.vibe",
     "android:prod-release-variant": "react-native run-android --mode=prodrelease --appId=com.vibe",
-    "android:prod-release": "cd android && ./gradlew clean && ./gradlew assembleProdRelease"
+    "android:prod-release": "cd android && ./gradlew clean && ./gradlew assembleProdRelease",
+    "clean": "cd android && ./gradlew clean && cd .. && cd ios && pod install && cd .."
   },
   "dependencies": {
     "@d11/react-native-fast-image": "^8.13.0",
