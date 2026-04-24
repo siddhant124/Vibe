@@ -1,10 +1,14 @@
 import TrackPlayer, { Event, State } from 'react-native-track-player';
-import { skipToNextTrack, skipToPreviousTrack } from './src/utils/playerService.utils';
+import {
+  skipToNextTrack,
+  skipToPreviousTrack,
+} from './src/utils/playerService.utils';
+import { usePlayerStore } from './src/zustand/playerStore';
+import { addSongHistoryToFirebase } from './src/services/addSongHistoryToFirebaseService';
 
 let pausedByDuck = false;
 
 module.exports = async function () {
-
   TrackPlayer.addEventListener(Event.PlaybackError, event => {
     console.error('PlaybackError:', event);
   });
@@ -16,10 +20,37 @@ module.exports = async function () {
     TrackPlayer.addEventListener(Event.PlaybackQueueEnded, event => {
       console.log('PlaybackQueueEnded:', event);
     });
-    TrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, event => {
-      console.log('ActiveTrackChanged:', event);
-    });
   }
+
+  TrackPlayer.addEventListener(
+    Event.PlaybackActiveTrackChanged,
+    async event => {
+      if (__DEV__) {
+        console.log('ActiveTrackChanged:', event);
+      }
+
+      // event.track is the new track, event.index is its queue index
+      if (event.track) {
+        usePlayerStore.getState().setActiveTrack(event.track);
+        usePlayerStore.getState().setLoadedTrackId(String(event.track.id));
+        const queue = usePlayerStore.getState().songsQueue;
+        const currIndx = queue.findIndex(
+          item => item.id === String(event.track?.id),
+        );
+        console.log('currentINdx: ', currIndx);
+        if (currIndx !== null) {
+          usePlayerStore
+            .getState()
+            .appendSongHistory(
+              [queue[currIndx]],
+              usePlayerStore.getState().songHistory.total,
+              usePlayerStore.getState().songHistory.lastDoc,
+            );
+          await addSongHistoryToFirebase(queue[currIndx]);
+        }
+      }
+    },
+  );
 
   TrackPlayer.addEventListener(Event.RemotePlay, async () => {
     pausedByDuck = false;

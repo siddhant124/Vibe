@@ -109,13 +109,14 @@ export const styles = StyleSheet.create({
   },
   flatListContent: {
     gap: 20,
+    paddingBottom: 16
   },
   headerContainer: {
     paddingHorizontal: 16,
   },
   songItemContainer: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     gap: 5,
   },
   songImageBanner: {
@@ -141,11 +142,12 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     fontSize: 16,
     fontWeight: '500',
+    width: '95%',
   },
   songArtist: {
     color: ColorList.white,
     fontSize: 14,
     opacity: 0.7,
-    width: '80%',
+    width: '90%',
   },
 });

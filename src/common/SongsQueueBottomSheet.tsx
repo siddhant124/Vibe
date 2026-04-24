@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import { View, Text, FlatList, Pressable } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { HEIGHT } from '../constants/constantValues';
 import FastImage from '@d11/react-native-fast-image';
@@ -15,6 +15,7 @@ import TrackPlayer, {
   State,
   usePlaybackState,
 } from 'react-native-track-player';
+import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
 
 const SongsQueueBottomSheet = ({
   songsList,
@@ -23,27 +24,53 @@ const SongsQueueBottomSheet = ({
   songsList: SongResponseType[];
   songsQueueBSRef: React.RefObject<RBSheetRef | null>;
 }) => {
-  const { setShouldAutoPlay, songsQueue, setActiveTrack, activeTrack } =
-    usePlayerStore();
+  const {
+    setShouldAutoPlay,
+    songsQueue,
+    setActiveTrack,
+    activeTrack,
+    appendSongHistory,
+    songHistory
+  } = usePlayerStore();
+  
   const playbackState = usePlaybackState();
   const isPlaying = playbackState.state === State.Playing;
+  const [currentTrackIndex, setCurrentTrackIndex] = useState<number | null>(
+    null,
+  );
 
-  const isCurrentPlaying = (songId: string) => {
-    return songsQueue.length > 0 && activeTrack && activeTrack.id === songId;
+  // Update current track index whenever active track changes
+  useEffect(() => {
+    const updateCurrentIndex = async () => {
+      const index = await TrackPlayer.getActiveTrackIndex();
+      if (index !== undefined) setCurrentTrackIndex(index);
+    };
+    updateCurrentIndex();
+  }, [activeTrack]);
+
+  const isCurrentPlaying = (songId: string, index: number) => {
+    return (
+      songsQueue.length > 0 &&
+      activeTrack &&
+      activeTrack.id === songId &&
+      index === currentTrackIndex
+    );
   };
 
-const handlePlaySelectedSong = async (itemId: string) => {
-  setShouldAutoPlay(true);
-  const trackList = await TrackPlayer.getQueue();
-  const trackIndex = trackList.findIndex(t => t.id === itemId);
-  if (trackIndex === -1) {
-    console.warn('Track not found in TrackPlayer queue');
-    return;
-  }
-  await TrackPlayer.skip(trackIndex);
-  setActiveTrack(trackList[trackIndex]);
-  setTimeout(() => songsQueueBSRef.current?.close(), 0);
-};
+  const handlePlaySelectedSong = async (itemId: string) => {
+    setShouldAutoPlay(true);
+    const trackList = await TrackPlayer.getQueue();
+    const trackIndex = trackList.findIndex(t => t.id === itemId);
+    if (trackIndex === -1) {
+      console.warn('Track not found in TrackPlayer queue');
+      return;
+    }
+    await TrackPlayer.skip(trackIndex);
+    setActiveTrack(trackList[trackIndex]);
+    appendSongHistory([songsQueue[trackIndex]], songHistory.total, songHistory.lastDoc);
+    await addSongHistoryToFirebase(songsQueue[trackIndex])
+    setTimeout(() => songsQueueBSRef.current?.close(), 0);
+  };
 
   return (
     <RBSheet
@@ -113,7 +140,7 @@ const handlePlaySelectedSong = async (itemId: string) => {
             gap: 16,
           }}
           renderItem={({ item, index }) => {
-            const isCurrent = isCurrentPlaying(item.id);
+            const isCurrent = isCurrentPlaying(item.id, index);
             return (
               <View
                 style={{

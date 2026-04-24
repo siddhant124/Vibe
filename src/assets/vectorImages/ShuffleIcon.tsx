@@ -29,9 +29,13 @@ const ShuffleIcon = ({
       </Mask>
       <G mask="url(#mask0_1_2761)">
         <Path
-          d="M14 20V18H16.6L13.425 14.825L14.85 13.4L18 16.55V14H20V20H14ZM5.4 20L4 18.6L16.6 6H14V4H20V10H18V7.4L5.4 20ZM9.175 10.575L4 5.4L5.4 4L10.575 9.175L9.175 10.575Z"
-          fill="white"
-          fillOpacity={opacity ?? 1}
+          d="M4 7C8 7 10 9 12 12C14 15 16 17 20 17M20 17L17 14M20 17L17 20 M4 17C8 17 10 15 12 12C14 9 16 7 20 7M20 7L17 4M20 7L17 10"
+          stroke={color ?? 'white'}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+          opacity={opacity ?? 1}
         />
       </G>
     </Svg>

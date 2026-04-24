@@ -25,6 +25,8 @@ import {
 } from 'react-native-heroicons/outline';
 import MicIcon from '../../../assets/vectorImages/MicIcon';
 import { ColorList } from '../../../constants/colors';
+import { usePlayerStore } from '../../../zustand/playerStore';
+import PlayListPage from './LibraryTabView/PlayListPage';
 
 const ICON_SIZE = 16;
 
@@ -34,27 +36,30 @@ type IconMapType = {
   color: string;
 };
 
-const IconMap: Record<number, IconMapType> = {
-  0: { title: 'for liked Songs', Icon: HeartIcon, color: '#FF4D6D' },
-  1: { title: 'for liked Albums', Icon: MusicalNoteIcon, color: '#4cc8e7cb' },
-  2: { title: 'for liked Artist', Icon: MicrophoneIcon, color: '#e0d774ff' },
-  3: { title: 'from songs History', Icon: MicIcon, color: '#F59E0B' },
-  4: { title: 'from Downloads', Icon: ArrowDownIcon, color: '#22C55E' },
-};
+// const IconMap: Record<number, IconMapType> = {
+//   0: { title: 'for liked Songs', Icon: HeartIcon, color: '#FF4D6D' },
+//   1: { title: 'for liked Songs', Icon: HeartIcon, color: '#FF4D6D' },
+//   2: { title: 'from songs History', Icon: MicIcon, color: '#F59E0B' },
+//   3: { title: 'for liked Albums', Icon: MusicalNoteIcon, color: '#4cc8e7cb' },
+//   4: { title: 'for liked Artist', Icon: MicrophoneIcon, color: '#e0d774ff' },
+//   5: { title: 'from Downloads', Icon: ArrowDownIcon, color: '#22C55E' },
+// };
 
 const renderScene = SceneMap({
   liked: LikedSongsPage,
+  playlist: PlayListPage,
+  history: HistoryPage,
   albums: AlbumsPage,
   artists: ArtistsPage,
-  history: HistoryPage,
   downloads: DownloadsPage,
 });
 
 const routes = [
   { key: 'liked', title: 'Liked Songs' },
+  { key: 'playlist', title: 'Playlists' },
+  { key: 'history', title: 'Song History' },
   { key: 'albums', title: 'Liked Albums' },
   { key: 'artists', title: 'Liked Artists' },
-  { key: 'history', title: 'Song History' },
   { key: 'downloads', title: 'Downloads' },
 ];
 
@@ -62,18 +67,25 @@ const LibraryScreen = () => {
   const layout = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [searchText, setSearchText] = useState('');
-  const getIcon = () => {
-    const config = IconMap[index];
-    if (!config) return null;
+  const { songHistory } = usePlayerStore();
+  // const getIcon = () => {
+  //   const config = IconMap[index];
+  //   if (!config) return null;
 
-    const { Icon, color } = config;
-    return <Icon size={ICON_SIZE} color={color} />;
-  };
+  //   const { Icon, color } = config;
+  //   return <Icon size={ICON_SIZE} color={color} />;
+  // };
 
   return (
     <LayoutScreen>
       <View style={styles.flexOne}>
-        <View
+        {/* <Text style={{
+          color: ColorList.white,
+          fontWeight: 'bold',
+          fontSize: 26,
+          paddingHorizontal: 16
+        }}>Library</Text> */}
+        {/* <View
           style={{
             flexDirection: 'row',
             paddingHorizontal: 16,
@@ -98,7 +110,7 @@ const LibraryScreen = () => {
           {searchText.length > 0 && (
             <ArrowRightIcon size={20} color={ColorList.white} />
           )}
-        </View>
+        </View> */}
         <View>
           <ScrollView
             horizontal
@@ -118,7 +130,7 @@ const LibraryScreen = () => {
                 <Text
                   style={[styles.tabText, index === i && styles.activeTabText]}
                 >
-                  {route.title}
+                  {route.title} {i === 2 && '(' + songHistory.list.length + ')'}
                 </Text>
               </Pressable>
             ))}

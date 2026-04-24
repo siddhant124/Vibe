@@ -65,8 +65,8 @@ const styles = StyleSheet.create({
     backgroundColor: ColorList.black,
     justifyContent: 'center',
     paddingHorizontal: 16,
-    borderWidth: 1,
-    borderTopColor: ColorList.surface,
+    borderWidth: 0.4,
+    borderTopColor: ColorList.gray2,
   },
   songContainer: {
     flexDirection: 'row',

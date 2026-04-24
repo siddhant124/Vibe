@@ -34,6 +34,7 @@
     "axios": "^1.13.2",
     "react": "19.2.0",
     "react-native": "0.83.1",
+    "react-native-bouncy-checkbox": "^4.1.4",
     "react-native-config": "^1.6.1",
     "react-native-heroicons": "^4.0.0",
     "react-native-linear-gradient": "^2.8.3",

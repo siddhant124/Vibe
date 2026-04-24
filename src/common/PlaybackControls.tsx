@@ -23,13 +23,9 @@ import { usePlayerStore } from '../zustand/playerStore';
 import useTrackProgress from '../hooks/useTrackProgress';
 
 const PlaybackControls = () => {
-  const {
-    isPlaying,
-    togglePlayPause,
-    playNextSong,
-    playPreviousSong
-  } = useTrackPlayer();
-    const { currentDuration, maxDuration } = useTrackProgress(); // ✅ only this component re-renders on tick
+  const { isPlaying, togglePlayPause, playNextSong, playPreviousSong } =
+    useTrackPlayer();
+  const { currentDuration, maxDuration } = useTrackProgress(); // ✅ only this component re-renders on tick
   const { activeTrack, songsQueue, setActiveTrack } = usePlayerStore();
   const playbackState = usePlaybackState();
   const isFetchingSong =
@@ -41,8 +37,10 @@ const PlaybackControls = () => {
   useEffect(() => {
     const updateButtonStates = async () => {
       const currentSongIndx = await TrackPlayer.getActiveTrackIndex();
+      if(currentSongIndx !== undefined || currentSongIndx != null){
       setDisablePrevButton(currentSongIndx === 0);
-      setDisableNextButton(currentSongIndx === songsQueue.length - 1);
+      setDisableNextButton(currentSongIndx >= songsQueue.length - 1);
+      }
     };
     updateButtonStates();
   }, [activeTrack, songsQueue]);
@@ -53,12 +51,8 @@ const PlaybackControls = () => {
 
   const handlePlayNextOnSongEnd = async () => {
     if (maxDuration === 0 && currentDuration === 0) return;
-    if (maxDuration - currentDuration < 2) {
-      await TrackPlayer.skipToNext();
-      await TrackPlayer.getActiveTrack().then(
-        songDetails => songDetails && setActiveTrack(songDetails),
-      );
-      await TrackPlayer.play();
+    if (maxDuration - currentDuration < 1) {
+      playNextSong();
     }
   };
 

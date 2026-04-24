@@ -17,13 +17,13 @@ import {
 import { ColorList } from '../constants/colors';
 import { usePlayerStore } from '../zustand/playerStore';
 import TrackPlayer, { Track } from 'react-native-track-player';
+import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
 
 const SongOptionsBottomSheet = ({
   refTrendingSongsBSheet,
   refRBSheet,
   item,
-}:
-{
+}: {
   refTrendingSongsBSheet?: React.RefObject<RBSheetRef | null>;
   refRBSheet: React.RefObject<RBSheetRef | null>;
   item: SongResponseType | undefined;
@@ -34,6 +34,8 @@ const SongOptionsBottomSheet = ({
     insertSongsInQueue,
     clearSongQueue,
     setActiveTrack,
+    appendSongHistory,
+    songHistory,
   } = usePlayerStore();
 
   const handlePlaySong = async () => {
@@ -47,14 +49,16 @@ const SongOptionsBottomSheet = ({
       setActiveTrack(newCurrentTrack);
       await TrackPlayer.add(newCurrentTrack);
       await TrackPlayer.play();
-      expand();
       // Close current sheet first
       refRBSheet.current?.close();
 
       // Close the parent sheet after a small delay to avoid conflicts
-      setTimeout(() => {
-        refTrendingSongsBSheet && refTrendingSongsBSheet.current?.close();
-      }, 0);
+      // setTimeout(() => {
+      //   refTrendingSongsBSheet && refTrendingSongsBSheet.current?.close();
+      // }, 0);
+
+      appendSongHistory([item], songHistory.total, songHistory.lastDoc);
+      await addSongHistoryToFirebase(item);
     } else {
       console.log('song not found');
     }

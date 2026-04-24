@@ -25,6 +25,7 @@ import { ArrowLeftIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../constants/colors';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import SongOptionsBottomSheet from './SongOptionsBottomSheet';
+import SongsListComponent from './SongsListComponent';
 
 export const ListFooter = ({
   loadMoreSongs,
@@ -164,83 +165,15 @@ const ArtistLanguageBS = ({
           </View>
         )}
 
-        <FlatList
-          data={songResponse?.slice(3) ?? []}
-          keyExtractor={(item, index) => `${index}_${item.id.toString()}`}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.flatListContent}
-          ListHeaderComponent={
-            <View style={styles.headerContainer}>
-              {/* Top 3 songs grid */}
-              <View style={styles.topGrid}>
-                {songResponse?.slice(0, 3).map(song => (
-                  <Pressable
-                    onPress={() => {
-                      handleSongSelection(song);
-                    }}
-                    key={song.id}
-                    style={({ pressed }) => [
-                      styles.songCard,
-                      pressed && { transform: [{ scale: 0.97 }] },
-                    ]}
-                  >
-                    <FastImage
-                      source={{
-                        uri: song.image[2]?.url ?? song.image[0]?.url,
-                      }}
-                      style={styles.songImageBanner}
-                    />
-                    <Text style={styles.songTitle} numberOfLines={1}>
-                      {song.name.replaceAll('&quot;', '"')}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-
-              {/* Section title */}
-              {songResponse && songResponse?.length > 3 && (
-                <Text style={styles.sectionTitle}>More Like This</Text>
-              )}
-            </View>
-          }
-          renderItem={({ item }) => (
-            <Pressable
-              onPress={() => {
-                handleSongSelection(item);
-              }}
-              style={({ pressed }) => [
-                styles.songItemContainer,
-                {
-                  transform: [{ scale: pressed ? 0.97 : 1 }],
-                },
-              ]}
-            >
-              <FastImage
-                source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
-                style={styles.songImage}
-              />
-              <View style={styles.songTextContainer}>
-                <Text numberOfLines={1} style={styles.songName}>
-                  {item?.name?.replaceAll?.('&quot;', '"') || 'Unknown Song'}
-                </Text>
-                <Text numberOfLines={1} style={styles.songArtist}>
-                  {item.artists.primary.map(singer => singer.name).join(', ')}
-                </Text>
-              </View>
-            </Pressable>
-          )}
-          ListFooterComponent={() =>
-            ListFooter({
-              loadMoreSongs: loadMore,
-              totalPages: Math.ceil(totalSongs / 10),
-              currentPage: page,
-              isLoading: isLoading,
-            })
-          }
-          style={{
-            marginBottom: 20,
-          }}
+        <SongsListComponent
+          songList={songResponse}
+          handleSongSelection={handleSongSelection}
+          loadMore={loadMore}
+          totalSongs={totalSongs}
+          page={page}
+          isLoading={isLoading}          
         />
+
       </View>
       <SongOptionsBottomSheet
         refTrendingSongsBSheet={bsref}

@@ -1,9 +1,11 @@
 import TrackPlayer from 'react-native-track-player';
 import { usePlayerStore } from '../zustand/playerStore';
+import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
 
 export const skipToNextTrack = async () => {
   try {
     const queue = await TrackPlayer.getQueue();
+    const songQueue = usePlayerStore.getState().songsQueue;
     const currentIndex = await TrackPlayer.getActiveTrackIndex();
 
     if (currentIndex == null || currentIndex >= queue.length - 1) {
@@ -13,9 +15,16 @@ export const skipToNextTrack = async () => {
 
     await TrackPlayer.skipToNext();
     usePlayerStore.getState().setLoadedTrackId(''); // reset so hook reacts
-    const songDetails = await TrackPlayer.getActiveTrack();
-    if (songDetails) {
-      usePlayerStore.getState().setActiveTrack(songDetails);
+    const newIndex = await TrackPlayer.getActiveTrackIndex();
+    if (newIndex != null) {
+      usePlayerStore
+        .getState()
+        .appendSongHistory(
+          [songQueue[newIndex]],
+          usePlayerStore.getState().songHistory.total,
+          usePlayerStore.getState().songHistory.lastDoc,
+        );
+      await addSongHistoryToFirebase(songQueue[newIndex]);
     }
     await TrackPlayer.play();
   } catch (e) {
@@ -26,6 +35,7 @@ export const skipToNextTrack = async () => {
 export const skipToPreviousTrack = async () => {
   try {
     const queue = await TrackPlayer.getQueue();
+    const songQueue = usePlayerStore.getState().songsQueue;
     const currentIndex = await TrackPlayer.getActiveTrackIndex();
 
     if (currentIndex == null || currentIndex <= 0) {
@@ -36,9 +46,16 @@ export const skipToPreviousTrack = async () => {
     }
 
     usePlayerStore.getState().setLoadedTrackId('');
-    const songDetails = await TrackPlayer.getActiveTrack();
-    if (songDetails) {
-      usePlayerStore.getState().setActiveTrack(songDetails);
+    const newIndex = await TrackPlayer.getActiveTrackIndex();
+    if (newIndex != null) {
+      usePlayerStore
+        .getState()
+        .appendSongHistory(
+          [songQueue[newIndex]],
+          usePlayerStore.getState().songHistory.total,
+          usePlayerStore.getState().songHistory.lastDoc,
+        );
+      await addSongHistoryToFirebase(songQueue[newIndex]);
     }
     await TrackPlayer.play();
   } catch (e) {

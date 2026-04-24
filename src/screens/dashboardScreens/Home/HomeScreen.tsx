@@ -34,17 +34,19 @@ import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
-import TrackPlayer, { Capability, Track } from 'react-native-track-player';
+import TrackPlayer, { Capability } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
+import { fetchFBSongHistory } from '../../../services/addSongHistoryToFirebaseService';
 
 const HomeScreen = () => {
   const refRBSheet = useRef<RBSheetRef>(null);
-  const [selectedSong, setSelectedSong] = useState<SongResponseType>();
+  const hasFetchedSongHistoryFromFb = useRef(false);
 
+  const [selectedSong, setSelectedSong] = useState<SongResponseType>();
   const hasLoadedInitialTrack = useRef(false);
   const [playerReady, setPlayerReady] = useState(false);
 
-  const { songsQueue, activeTrack } = usePlayerStore();
+  const { songsQueue, activeTrack, appendSongHistory } = usePlayerStore();
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -63,6 +65,20 @@ const HomeScreen = () => {
     setupPlayerOnce();
     fetchTrending();
   }, []);
+
+  useEffect(() => {
+    if (!user?.userID || hasFetchedSongHistoryFromFb.current) return;
+    hasFetchedSongHistoryFromFb.current = true;
+    fetchFBSongHistory()
+      .then(data => {
+        if (data) {
+          appendSongHistory(data.songList, data.total, data.lastDoc);
+        }
+      })
+      .catch(() => {
+        console.log('Error while fetching songs');
+      });
+  }, [user?.userID]);
 
   const setupPlayerOnce = async () => {
     try {
@@ -123,7 +139,6 @@ const HomeScreen = () => {
   const fetchTrending = async () => {
     try {
       const data = await getSongSuggestionsFromAI(topTenTrendingSongsPrompt);
-
       const parsed = data.choices[0].message.content.startsWith('[')
         ? JSON.parse(data.choices[0].message.content)
         : defaultTrendingSongs;
