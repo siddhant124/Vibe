@@ -32,6 +32,7 @@ import ArtistLanguageBS from '../../common/ArtistLanguageBS';
 import { RBSheetRef } from '../../type/commonType';
 import SongsQueueBottomSheet from '../../common/SongsQueueBottomSheet';
 import PlaybackControls from '../../common/PlaybackControls';
+import { useQueueStore } from '../../zustand/queueStore';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -63,7 +64,8 @@ export const ExpandedMusicPlayer = () => {
   const translateYUpNextArrow = useRef(new Animated.Value(0)).current;
 
   const insets = useSafeAreaInsets();
-  const { songsQueue, activeTrack } = usePlayerStore();
+  const { activeTrack } = usePlayerStore();
+  const {songsQueue} = useQueueStore();
 
   console.log('active track is: ', JSON.stringify(activeTrack));
   console.log('rendering...');

@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import { ColorList } from '../constants/colors';
 
 export const styles = StyleSheet.create({
@@ -12,18 +13,18 @@ export const styles = StyleSheet.create({
   topGrid: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: moderateScale(12),
   },
   songCard: {
     flex: 1,
-    marginHorizontal: 4,
+    marginHorizontal: moderateScale(4),
     alignItems: 'center',
   },
   songTitle: {
     color: ColorList.white,
-    fontSize: 14,
+    fontSize: moderateScale(14),
     fontWeight: '600',
-    marginTop: 6,
+    marginTop: moderateScale(6),
     textAlign: 'center',
   },
   sectionTitle: {
@@ -41,8 +42,8 @@ export const styles = StyleSheet.create({
     borderColor: ColorList.gray1,
   },
   listImage: {
-    width: 60,
-    height: 60,
+    width: moderateScale(60),
+    height: moderateScale(60),
     borderRadius: 12,
   },
   listTitle: {
@@ -86,38 +87,38 @@ export const styles = StyleSheet.create({
   },
   artistImage: {
     borderRadius: 999,
-    width: 35,
-    height: 35,
+    width: moderateScale(35),
+    height: moderateScale(35),
     borderColor: ColorList.white,
     borderWidth: 1,
     alignSelf: 'center',
-    marginLeft: 16,
+    marginLeft: moderateScale(16),
   },
   artistTitle: {
     fontWeight: '700',
     color: ColorList.white,
-    marginLeft: 10,
+    marginLeft: moderateScale(10),
     textAlign: 'center',
-    fontSize: 20,
+    fontSize: moderateScale(20),
   },
   languageTitle: {
-    fontSize: 20,
+    fontSize: moderateScale(20),
     fontWeight: '700',
-    paddingHorizontal: 8,
+    paddingHorizontal: moderateScale(8),
     color: ColorList.white,
-    paddingVertical: 12,
+    paddingVertical: moderateScale(12),
   },
   flatListContent: {
-    gap: 20,
-    paddingBottom: 16
+    gap: moderateScale(20),
+    paddingBottom: moderateScale(16),
   },
   headerContainer: {
     paddingHorizontal: 16,
   },
   songItemContainer: {
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    gap: 5,
+    paddingHorizontal: moderateScale(20),
+    gap: moderateScale(5),
   },
   songImageBanner: {
     width: '100%',
@@ -127,26 +128,26 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   songImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    marginRight: 12,
+    width: moderateScale(50),
+    height: moderateScale(50),
+    borderRadius: moderateScale(8),
+    marginRight: moderateScale(12),
     borderWidth: 1,
-    borderColor: ColorList.gray2
+    borderColor: ColorList.gray2,
   },
   songTextContainer: {
     flex: 1,
-    gap: 2,
+    gap: moderateScale(2),
   },
   songName: {
     color: ColorList.white,
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: '500',
     width: '95%',
   },
   songArtist: {
     color: ColorList.white,
-    fontSize: 14,
+    fontSize: moderateScale(14),
     opacity: 0.7,
     width: '90%',
   },

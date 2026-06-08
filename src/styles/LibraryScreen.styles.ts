@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import { ColorList } from '../constants/colors';
 
 export const styles = StyleSheet.create({
@@ -6,7 +7,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   iconWrapper: {
-    padding: 10,
+    padding: moderateScale(10),
     borderRadius: 999,
     borderWidth: 1,
 
@@ -26,14 +27,14 @@ export const styles = StyleSheet.create({
     backgroundColor: ColorList.black3,
     color: ColorList.white,
 
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: moderateScale(14),
+    paddingVertical: moderateScale(10),
 
     borderRadius: 12,
     borderWidth: 1,
     borderColor: ColorList.gray7,
 
-    fontSize: 15,
+    fontSize: moderateScale(15),
     fontWeight: '500',
 
     // Android vertical alignment fix
@@ -41,12 +42,12 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   tabContainer: {
-    marginTop: 20,
-    paddingHorizontal: 12,
+    marginTop: moderateScale(20),
+    paddingHorizontal: moderateScale(12),
   },
   tab: {
-    marginHorizontal: 5,
-    padding: 10,
+    marginHorizontal: moderateScale(5),
+    padding: moderateScale(10),
     borderRadius: 12,
     backgroundColor: ColorList.gray1,
     justifyContent: 'center',
@@ -65,7 +66,7 @@ export const styles = StyleSheet.create({
   },
 
   pageScrollContent: {
-    paddingHorizontal: 16,
+    paddingHorizontal: moderateScale(16),
   },
   page: {
     justifyContent: 'center',

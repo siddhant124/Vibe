@@ -1,12 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { View, Animated, StyleSheet, Pressable } from 'react-native';
 import {
-  PlayIcon,
-  TrashIcon,
   PlusIcon,
-  ArrowPathRoundedSquareIcon,
 } from 'react-native-heroicons/outline';
-import ShuffleIcon from '../assets/vectorImages/ShuffleIcon';
 import { ColorList } from '../constants/colors';
 
 const SPACING = 15;

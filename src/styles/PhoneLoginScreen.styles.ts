@@ -1,4 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import { ColorList } from '../constants/colors';
 
 export const styles = StyleSheet.create({
@@ -12,44 +13,44 @@ export const styles = StyleSheet.create({
   },
   backBtn: {
     alignSelf: 'flex-start',
-    marginVertical: 20,
-    paddingHorizontal: 10,
+    marginVertical: moderateScale(20),
+    paddingHorizontal: moderateScale(10),
   },
   contentContainer: {
     flex: 1,
-    marginTop: 10,
-    paddingHorizontal: 16,
+    marginTop: moderateScale(10),
+    paddingHorizontal: moderateScale(16),
   },
   continueText: {
     color: ColorList.white,
-    fontSize: 16,
+    fontSize: moderateScale(16),
     fontWeight: 'bold',
     letterSpacing: 1,
   },
   phoneInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: moderateScale(10),
     borderWidth: 1,
     borderColor: ColorList.white,
-    padding: Platform.OS === 'ios' ? 14 : undefined,
+    padding: Platform.OS === 'ios' ? moderateScale(14) : undefined,
     borderRadius: 8,
     backgroundColor: ColorList.black,
-    paddingHorizontal: 10,
+    paddingHorizontal: moderateScale(10),
   },
   countryCodeText: {
     color: ColorList.white,
-    fontSize: 14,
+    fontSize: moderateScale(14),
   },
   phoneInput: {
     color: ColorList.white,
     flex: 1,
-    fontSize: 14,
+    fontSize: moderateScale(14),
   },
   getCodeBtn: {
-    marginTop: 20,
-    padding: 14,
-    borderRadius: 8,
+    marginTop: moderateScale(20),
+    padding: moderateScale(14),
+    borderRadius: moderateScale(8),
   },
   getCodeBtnText: {
     textAlign: 'center',
@@ -64,19 +65,19 @@ export const styles = StyleSheet.create({
   },
   otpInput: {
     color: ColorList.white,
-    fontSize: 18,
+    fontSize: moderateScale(18),
     borderWidth: 1,
     borderColor: ColorList.white,
-    padding: 14,
-    borderRadius: 8,
+    padding: moderateScale(14),
+    borderRadius: moderateScale(8),
     backgroundColor: ColorList.black,
     textAlign: 'center',
     letterSpacing: 2,
   },
   verifyBtn: {
-    marginTop: 20,
-    padding: 14,
-    borderRadius: 8,
+    marginTop: moderateScale(20),
+    padding: moderateScale(14),
+    borderRadius: moderateScale(8),
   },
   verifyBtnText: {
     textAlign: 'center',
@@ -93,18 +94,18 @@ export const styles = StyleSheet.create({
   brandContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: moderateScale(12),
     justifyContent: 'center',
     opacity: 0.5,
-    paddingBottom: 20,
+    paddingBottom: moderateScale(20),
   },
   appIcon: {
-    height: 30,
-    width: 30,
+    height: moderateScale(30),
+    width: moderateScale(30),
     tintColor: ColorList.white,
   },
   brandText: {
-    fontSize: 20,
+    fontSize: moderateScale(20),
     color: ColorList.white,
     fontWeight: '600',
   },

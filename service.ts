@@ -5,6 +5,8 @@ import {
 } from './src/utils/playerService.utils';
 import { usePlayerStore } from './src/zustand/playerStore';
 import { addSongHistoryToFirebase } from './src/services/addSongHistoryToFirebaseService';
+import { useHistoryStore } from './src/zustand/historyStore';
+import { useQueueStore } from './src/zustand/queueStore';
 
 let pausedByDuck = false;
 
@@ -33,18 +35,18 @@ module.exports = async function () {
       if (event.track) {
         usePlayerStore.getState().setActiveTrack(event.track);
         usePlayerStore.getState().setLoadedTrackId(String(event.track.id));
-        const queue = usePlayerStore.getState().songsQueue;
+        const queue = useQueueStore.getState().songsQueue;
         const currIndx = queue.findIndex(
           item => item.id === String(event.track?.id),
         );
         console.log('currentINdx: ', currIndx);
         if (currIndx !== null) {
-          usePlayerStore
+          useHistoryStore
             .getState()
             .appendSongHistory(
               [queue[currIndx]],
-              usePlayerStore.getState().songHistory.total,
-              usePlayerStore.getState().songHistory.lastDoc,
+              useHistoryStore.getState().songHistory.total,
+              useHistoryStore.getState().songHistory.lastDoc,
             );
           await addSongHistoryToFirebase(queue[currIndx]);
         }

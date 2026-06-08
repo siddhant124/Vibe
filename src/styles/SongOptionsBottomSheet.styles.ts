@@ -1,0 +1,217 @@
+import { StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
+import { ColorList } from '../constants/colors';
+
+export const styles = StyleSheet.create({
+  closeButtonWrapper: {
+    position: 'absolute',
+    top: moderateScale(-50),
+    alignSelf: 'flex-end',
+    right: moderateScale(16),
+  },
+  closeButton: {
+    padding: moderateScale(8),
+    alignSelf: 'center',
+    borderRadius: 999,
+    backgroundColor: ColorList.gray7,
+  },
+  floatingImageWrapper: {
+    position: 'absolute',
+    top: moderateScale(-70),
+    alignSelf: 'center',
+  },
+  floatingImage: {
+    borderColor: '#bbb',
+    borderWidth: 1,
+    width: moderateScale(120),
+    height: moderateScale(120),
+    borderRadius: moderateScale(14),
+    shadowColor: ColorList.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: moderateScale(16),
+  },
+  sheetHeaderContainer: {
+    marginTop: moderateScale(75),
+    marginBottom: moderateScale(22),
+    paddingHorizontal: moderateScale(16),
+  },
+  sheetTitle: {
+    color: ColorList.white,
+    textAlign: 'center',
+    fontWeight: 'bold',
+    fontSize: moderateScale(18),
+  },
+  sheetSubtitle: {
+    color: ColorList.white,
+    textAlign: 'center',
+    opacity: 0.6,
+  },
+  optionsWrapper: {
+    paddingHorizontal: moderateScale(16),
+  },
+  optionsColumn: {
+    gap: moderateScale(14),
+  },
+  queueIconWrapper: {
+    transform: [{ rotate: '-180deg' }, { scaleX: -1 }],
+  },
+  playlistScreenContainer: {
+    flex: 1,
+    paddingHorizontal: moderateScale(16),
+    paddingVertical: moderateScale(16),
+  },
+  playlistScreenContent: {
+    flex: 1,
+  },
+  playlistHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: moderateScale(20),
+  },
+  circleButton: {
+    width: moderateScale(40),
+    height: moderateScale(40),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: moderateScale(8),
+    backgroundColor: '#2a2a2a',
+  },
+  circleButtonPlaceholder: {
+    width: moderateScale(40),
+    height: moderateScale(40),
+  },
+  playlistTitle: {
+    color: ColorList.white,
+    fontSize: moderateScale(18),
+    fontWeight: '600',
+    flex: 1,
+    textAlign: 'center',
+  },
+  playlistToolbar: {
+    marginBottom: moderateScale(16),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  playlistSectionTitle: {
+    color: ColorList.white,
+    fontSize: moderateScale(16),
+    fontWeight: '600',
+  },
+  createButtonRow: {
+    width: moderateScale(30),
+    height: moderateScale(30),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: moderateScale(99),
+    backgroundColor: '#2a2a2a',
+  },
+  createButtonText: {
+    color: ColorList.white,
+    fontSize: moderateScale(14),
+    fontWeight: '600',
+    marginLeft: moderateScale(6),
+  },
+  playlistEmptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  playlistEmptyText: {
+    color: ColorList.white,
+    fontSize: moderateScale(16),
+  },
+  playlistItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1e1e1e',
+    padding: moderateScale(10),
+    borderRadius: moderateScale(14),
+    marginVertical: moderateScale(8),
+  },
+  playlistItemCover: {
+    width: moderateScale(50),
+    height: moderateScale(50),
+    borderRadius: moderateScale(10),
+    marginRight: moderateScale(14),
+    backgroundColor: '#2a2a2a',
+  },
+  playlistItemDetails: {
+    flex: 1,
+  },
+  playlistItemTitle: {
+    color: ColorList.white,
+    fontSize: moderateScale(15),
+    fontWeight: '500',
+  },
+  playlistItemMetaBadge: {
+    backgroundColor: '#27272A',
+    paddingHorizontal: moderateScale(8),
+    paddingVertical: moderateScale(4),
+    borderRadius: moderateScale(10),
+    marginTop: moderateScale(6),
+    alignSelf: 'flex-start',
+  },
+  playlistItemMetaText: {
+    color: '#A1A1AA',
+    fontSize: moderateScale(12),
+  },
+  createOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#1a1a1a',
+    paddingHorizontal: moderateScale(16),
+    paddingVertical: moderateScale(16),
+    zIndex: 999,
+  },
+  createHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: moderateScale(30),
+  },
+  createTitle: {
+    color: ColorList.white,
+    fontSize: moderateScale(18),
+    fontWeight: '600',
+    flex: 1,
+    textAlign: 'center',
+  },
+  createTextInput: {
+    backgroundColor: '#2a2a2a',
+    borderColor: '#3a3a3a',
+    borderWidth: 1,
+    borderRadius: moderateScale(12),
+    paddingHorizontal: moderateScale(16),
+    paddingVertical: moderateScale(14),
+    color: ColorList.white,
+    fontSize: moderateScale(15),
+    marginBottom: moderateScale(8),
+  },
+  createActionRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    position: 'absolute',
+    bottom: moderateScale(30),
+    left: 0,
+    right: 0,
+  },
+  createActionButton: {
+    backgroundColor: ColorList.white,
+    paddingVertical: moderateScale(12),
+    paddingHorizontal: moderateScale(18),
+    borderRadius: moderateScale(12),
+    width: '60%',
+  },
+  createActionButtonDisabled: {
+    opacity: 0.5,
+  },
+  createActionButtonText: {
+    color: '#0f172a',
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+});

@@ -1,4 +1,4 @@
-export const BASE_URL = 'https://saavn.sumit.co';
+export const BASE_URL = 'https://saafy-api.vercel.app';
 export const HUGGING_FACE_API =
   'https://router.huggingface.co/v1/chat/completions';
 

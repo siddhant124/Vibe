@@ -16,6 +16,9 @@ import TrackPlayer, {
   usePlaybackState,
 } from 'react-native-track-player';
 import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
+import { useHistoryStore } from '../zustand/historyStore';
+import { useQueueStore } from '../zustand/queueStore';
+import { useSearchStore } from '../zustand/searchStore';
 
 const SongsQueueBottomSheet = ({
   songsList,
@@ -24,15 +27,11 @@ const SongsQueueBottomSheet = ({
   songsList: SongResponseType[];
   songsQueueBSRef: React.RefObject<RBSheetRef | null>;
 }) => {
-  const {
-    setShouldAutoPlay,
-    songsQueue,
-    setActiveTrack,
-    activeTrack,
-    appendSongHistory,
-    songHistory
-  } = usePlayerStore();
-  
+  const { activeTrack, setActiveTrack } = usePlayerStore();
+  const { setShouldAutoPlay } = useSearchStore();
+  const { songHistory, appendSongHistory } = useHistoryStore();
+  const { songsQueue } = useQueueStore();
+
   const playbackState = usePlaybackState();
   const isPlaying = playbackState.state === State.Playing;
   const [currentTrackIndex, setCurrentTrackIndex] = useState<number | null>(
@@ -67,8 +66,12 @@ const SongsQueueBottomSheet = ({
     }
     await TrackPlayer.skip(trackIndex);
     setActiveTrack(trackList[trackIndex]);
-    appendSongHistory([songsQueue[trackIndex]], songHistory.total, songHistory.lastDoc);
-    await addSongHistoryToFirebase(songsQueue[trackIndex])
+    appendSongHistory(
+      [songsQueue[trackIndex]],
+      songHistory.total,
+      songHistory.lastDoc,
+    );
+    await addSongHistoryToFirebase(songsQueue[trackIndex]);
     setTimeout(() => songsQueueBSRef.current?.close(), 0);
   };
 

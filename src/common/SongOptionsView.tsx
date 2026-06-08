@@ -7,19 +7,23 @@ const SongOptionsView = ({
   icon,
   title,
   handleOnItemPressed,
+  isDisabled = false
 }: {
   icon: React.JSX.Element;
   title: string;
   handleOnItemPressed: () => void;
+  isDisabled?: boolean;
 }) => {
   return (
     <TouchableOpacity
       onPress={handleOnItemPressed}
+      disabled={isDisabled}
       activeOpacity={0.65}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
         gap: 14,
+        opacity: isDisabled ? 0.5 : 1
       }}
     >
       {icon}

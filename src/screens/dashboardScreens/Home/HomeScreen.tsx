@@ -37,16 +37,25 @@ import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
 import TrackPlayer, { Capability } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
 import { fetchFBSongHistory } from '../../../services/addSongHistoryToFirebaseService';
+import { useQueueStore } from '../../../zustand/queueStore';
+import { useHistoryStore } from '../../../zustand/historyStore';
 
 const HomeScreen = () => {
   const refRBSheet = useRef<RBSheetRef>(null);
+  const playlistBSRef = useRef<RBSheetRef>(null);
+
+  const [selectedSongForPlaylist, setSelectedSongForPlaylist] =
+    useState<SongResponseType>();
+
   const hasFetchedSongHistoryFromFb = useRef(false);
 
   const [selectedSong, setSelectedSong] = useState<SongResponseType>();
   const hasLoadedInitialTrack = useRef(false);
   const [playerReady, setPlayerReady] = useState(false);
 
-  const { songsQueue, activeTrack, appendSongHistory } = usePlayerStore();
+  const { activeTrack } = usePlayerStore();
+  const { songsQueue } = useQueueStore();
+  const { appendSongHistory } = useHistoryStore();
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -189,6 +198,15 @@ const HomeScreen = () => {
     }
   };
 
+  const handleAddPlaylistClicked = (selectedSong: SongResponseType) => {
+    setSelectedSongForPlaylist(selectedSong);
+    console.log('called from home: ', selectedSong);
+    refRBSheet.current?.close();
+    setTimeout(() => {
+      playlistBSRef.current?.open();
+    }, 300);
+  };
+
   /**
    * Render each carousel item (shimmer OR data)
    */
@@ -294,9 +312,7 @@ const HomeScreen = () => {
         </View>
 
         <ScrollView
-          style={{
-            flex: 1,
-          }}
+          style={{ flex: 1 }}
           contentContainerStyle={{
             paddingBottom: 20,
           }}
@@ -336,6 +352,7 @@ const HomeScreen = () => {
           // setItem={setSelectedSong}
           refRBSheet={refRBSheet}
           item={selectedSong}
+          handleAddToPlaylist={handleAddPlaylistClicked}
         />
       </View>
     </LayoutScreen>

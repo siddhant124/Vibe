@@ -21,12 +21,14 @@ import useTrackPlayer from '../hooks/useTrackPlayer';
 import FastImage from '@d11/react-native-fast-image';
 import { usePlayerStore } from '../zustand/playerStore';
 import useTrackProgress from '../hooks/useTrackProgress';
+import { useQueueStore } from '../zustand/queueStore';
 
 const PlaybackControls = () => {
   const { isPlaying, togglePlayPause, playNextSong, playPreviousSong } =
     useTrackPlayer();
   const { currentDuration, maxDuration } = useTrackProgress(); // ✅ only this component re-renders on tick
-  const { activeTrack, songsQueue, setActiveTrack } = usePlayerStore();
+  const { activeTrack } = usePlayerStore();
+  const { songsQueue } = useQueueStore();
   const playbackState = usePlaybackState();
   const isFetchingSong =
     playbackState.state === State.Loading ||

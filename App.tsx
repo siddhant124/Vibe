@@ -11,6 +11,7 @@ import {
   getAuth,
   FirebaseAuthTypes,
 } from '@react-native-firebase/auth';
+import { ToastProvider } from 'react-native-toast-notifications';
 
 const App = () => {
   const auth = getAuth();
@@ -48,11 +49,17 @@ const App = () => {
   };
 
   return (
-    <SafeAreaProvider>
-      <NavigationContainer theme={MyDarkTheme}>
-        <MainStackNavigator user={user} />
-      </NavigationContainer>
-    </SafeAreaProvider>
+    <ToastProvider
+      duration={1500}
+      animationType="slide-in"
+      style={{ borderRadius: 99 }}
+    >
+      <SafeAreaProvider>
+        <NavigationContainer theme={MyDarkTheme}>
+          <MainStackNavigator user={user} />
+        </NavigationContainer>
+      </SafeAreaProvider>
+    </ToastProvider>
   );
 };
 

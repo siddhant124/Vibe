@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import { ColorList } from '../constants/colors';
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    marginTop: 20,
-    paddingHorizontal: 16,
+    marginTop: moderateScale(20),
+    paddingHorizontal: moderateScale(16),
     backgroundColor: ColorList.black,
     justifyContent: 'space-between',
   },
@@ -23,26 +24,26 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   appName: {
-    fontSize: 26,
+    fontSize: moderateScale(26),
     color: ColorList.white,
     fontWeight: 'bold',
   },
   title: {
-    fontSize: 45,
+    fontSize: moderateScale(45),
     color: ColorList.white,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   blobImage: {
-    width: 120,
-    height: 120,
+    width: moderateScale(120),
+    height: moderateScale(120),
     justifyContent: 'center',
     alignSelf: 'center',
   },
   signinContainer: {
     width: '100%',
-    gap: 16,
-    paddingBottom: 30,
+    gap: moderateScale(16),
+    paddingBottom: moderateScale(30),
   },
 });
 

@@ -15,7 +15,7 @@ import {
 } from 'react-native-heroicons/solid';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import { ColorList } from '../../../constants/colors';
-import { usePlayerStore } from '../../../zustand/playerStore';
+import { useSearchStore } from '../../../zustand/searchStore';
 
 const SearchHeader = ({
   searchedSong,
@@ -32,7 +32,7 @@ const SearchHeader = ({
   handleSearch: (item?: string) => void;
   setIndex: Dispatch<SetStateAction<number>>;
 }) => {
-  const { setSearchedHistory, searchedHistory } = usePlayerStore();
+  const { setSearchedHistory, searchedHistory } = useSearchStore();
 
   const backAction = () => {
     console.log('first: showSearchedSongScreen: ', showSearchedSongScreen);

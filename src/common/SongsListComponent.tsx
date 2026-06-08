@@ -1,77 +1,12 @@
 import { View, Text, FlatList, Pressable } from 'react-native';
-import React, { Dispatch, SetStateAction, useCallback, useMemo, useState, useEffect } from 'react';
+import React, { Dispatch, SetStateAction, useCallback, useMemo, useEffect } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from '../styles/ArtistLangBS.styles';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import { ListFooter } from './ArtistLanguageBS';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
 
-const SongItem = React.memo(
-  ({
-    item,
-    onPress,
-    index,
-    showCheckBox,
-    isChecked,
-    setDeleteIndexList,
-  }: {
-    item: SongResponseType;
-    onPress: (item: SongResponseType) => void;
-    index: number;
-    showCheckBox: boolean;
-    isChecked: boolean;
-    setDeleteIndexList: Dispatch<SetStateAction<string[]>>;
-  }) => {
-    const imageUri = item.image?.[2]?.url ?? item.image?.[0]?.url;
-    const songName =
-      item?.name?.replaceAll?.('&quot;', '"') || 'Unknown Song';
-    const artistNames = item.artists.primary.map(a => a.name).join(', ');
-
-    const handleCheckPress = (checked: boolean) => {
-      if (checked) {
-        setDeleteIndexList(prev => [...prev, item.id]);
-      } else {
-        setDeleteIndexList(prev => prev.filter(i => i !== item.id));
-      }
-    };
-
-    return (
-      <Pressable
-        onPress={() => onPress(item)}
-        style={({ pressed }) => [
-          styles.songItemContainer,
-          { transform: [{ scale: pressed ? 0.97 : 1 }] },
-        ]}
-      >
-        {showCheckBox && (
-          <BouncyCheckbox
-            isChecked={isChecked}
-            iconImageStyle={{
-              tintColor: 'black',
-            }}
-            size={20}
-            fillColor="#ffffffc4"
-            unFillColor="#000"
-            iconStyle={{ borderColor: 'red' }}
-            innerIconStyle={{ borderWidth: 2 }}
-            onPress={handleCheckPress}
-          />
-        )}
-        <FastImage source={{ uri: imageUri }} style={styles.songImage} />
-        <View style={styles.songTextContainer}>
-          <Text numberOfLines={1} style={styles.songName}>
-            {songName}
-          </Text>
-          <Text numberOfLines={1} style={styles.songArtist}>
-            {artistNames}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  },
-);
-
-SongItem.displayName = 'SongItem';
+import SongItem from './components/SongItem';
 
 const SongListHeader = ({
   topThreeSongs,
@@ -130,6 +65,8 @@ const SongsListComponent = ({
   showCheckBox = false,
   deleteSongsIndexList = [],
   setDeleteSongIndexList = () => {},
+  handleLongPress,
+  isLogPressAllowed = false
 }: {
   songList: SongResponseType[];
   showHeader?: boolean;
@@ -142,19 +79,35 @@ const SongsListComponent = ({
   showCheckBox?: boolean;
   deleteSongsIndexList?: string[];
   setDeleteSongIndexList?: Dispatch<SetStateAction<string[]>>;
+  handleLongPress?: (selectedSongId: string) => void;
+  isLogPressAllowed?: boolean;
 }) => {
   const renderItem = useCallback(
-    ({ item, index }: { item: SongResponseType; index: number }) => (
+    ({ item }: { item: SongResponseType }) => (
       <SongItem
         item={item}
         onPress={handleSongSelection}
-        index={index}
         showCheckBox={showCheckBox}
         isChecked={deleteSongsIndexList.includes(item.id)}
+        deleteIndexList={deleteSongsIndexList}
         setDeleteIndexList={setDeleteSongIndexList}
+        handleLongPress={() => {
+          if (isLogPressAllowed) {
+            handleLongPress && handleLongPress(item.id);
+            setDeleteSongIndexList(prev =>
+              prev.includes(item.id) ? prev : [...prev, item.id],
+            );
+          }
+        }}
       />
     ),
-    [handleSongSelection, showCheckBox, deleteSongsIndexList],
+    [
+      handleSongSelection,
+      showCheckBox,
+      deleteSongsIndexList,
+      handleLongPress,
+      setDeleteSongIndexList,
+    ],
   );
 
   // Sync internal state with parent component
@@ -188,7 +141,6 @@ const SongsListComponent = ({
   const footerComponent = useMemo(() => {
     if (!showFooter) return null;
 
-    
     return (
       <ListFooter
         loadMoreSongs={loadMore}
@@ -208,7 +160,7 @@ const SongsListComponent = ({
       ListFooterComponent={footerComponent}
       initialNumToRender={10}
       maxToRenderPerBatch={10}
-      windowSize={5}
+      windowSize={19}
       removeClippedSubviews={true}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.flatListContent}

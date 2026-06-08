@@ -4,7 +4,6 @@ import firestore, {
 } from '@react-native-firebase/firestore';
 import { useUserStore } from '../zustand/userData';
 import { SongResponseType } from '../type/SearchSongByQueryType';
-import { usePlayerStore } from '../zustand/playerStore';
 
 export const addSongHistoryToFirebase = async (song: SongResponseType) => {
   const userId = useUserStore.getState().user?.userID;
@@ -105,7 +104,7 @@ export const fetchFBSongHistory = async (
   const songHistoryFromFirebase = songsSnapshot.docs.map(
     doc => doc.data() as SongResponseType,
   );
-  
+
   return {
     songList: songHistoryFromFirebase,
     lastDoc: lastDoc || null,

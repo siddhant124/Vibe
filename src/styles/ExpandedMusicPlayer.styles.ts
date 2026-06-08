@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import { ColorList } from '../constants/colors';
 import {
   isSmallDevice,
@@ -39,9 +40,9 @@ export const styles = StyleSheet.create({
   actionsPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: isSmallDevice ? 18 : 22,
-    paddingVertical: 10,
-    paddingHorizontal: isSmallDevice ? 16 : 18,
+    gap: isSmallDevice ? moderateScale(18) : moderateScale(22),
+    paddingVertical: moderateScale(10),
+    paddingHorizontal: isSmallDevice ? moderateScale(16) : moderateScale(18),
     borderRadius: 999,
     backgroundColor: ColorList.surfaceGlass,
     borderWidth: 1,
@@ -50,44 +51,44 @@ export const styles = StyleSheet.create({
 
   meta: {
     alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: 16,
+    gap: moderateScale(spacing.xs),
+    marginBottom: moderateScale(16),
   },
 
   title: {
     color: ColorList.white,
-    fontSize: isSmallDevice ? 20 : 22,
+    fontSize: isSmallDevice ? moderateScale(20) : moderateScale(22),
     fontWeight: 'bold',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: moderateScale(spacing.md),
   },
 
   subtitle: {
     color: ColorList.textSecondary,
-    fontSize: isSmallDevice ? 13 : 14,
+    fontSize: isSmallDevice ? moderateScale(13) : moderateScale(14),
     fontWeight: '300',
-    paddingHorizontal: 16,
+    paddingHorizontal: moderateScale(16),
   },
 
   sliderSection: {
-    paddingHorizontal: spacing.md,
-    marginBottom: 10,
+    paddingHorizontal: moderateScale(spacing.md),
+    marginBottom: moderateScale(10),
   },
 
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.sm,
-    marginBottom: 16,
-    gap: isSmallDevice ? 10 : 13,
+    marginTop: moderateScale(spacing.sm),
+    marginBottom: moderateScale(16),
+    gap: isSmallDevice ? moderateScale(10) : moderateScale(13),
   },
 
   upNextContainer: {
     flexDirection: 'row',
-    paddingHorizontal: spacing.lg,
-    gap: spacing.sm,
+    paddingHorizontal: moderateScale(spacing.lg),
+    gap: moderateScale(spacing.sm),
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: moderateScale(10),
   },
 
   upNext: {
@@ -98,7 +99,7 @@ export const styles = StyleSheet.create({
   },
 
   nextLabel: {
-    fontSize: isSmallDevice ? 14 : 16,
+    fontSize: isSmallDevice ? moderateScale(14) : moderateScale(16),
     fontWeight: 'semibold',
     color: ColorList.white,
      flexShrink: 1,

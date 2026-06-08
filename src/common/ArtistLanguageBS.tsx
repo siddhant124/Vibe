@@ -103,6 +103,10 @@ const ArtistLanguageBS = ({
     setSelectedSong(item);
   }
 
+  const handleAddPlaylistClicked = () => {
+    console.log("clicked add playlist from artist language")
+  }
+
   return (
     <RBSheet
       ref={bsref}
@@ -180,6 +184,7 @@ const ArtistLanguageBS = ({
         // setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
+        handleAddToPlaylist={handleAddPlaylistClicked}
       />
     </RBSheet>
   );

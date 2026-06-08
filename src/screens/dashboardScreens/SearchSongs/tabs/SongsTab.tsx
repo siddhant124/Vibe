@@ -59,6 +59,10 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
     setSelectedSong(item);
   };
 
+  const handleAddPlaylistClicked = () => {
+    console.log('clicked add playlist from Songs Tab');
+  };
+
   return (
     <View style={styles.flexOne}>
       <FlatList
@@ -116,6 +120,7 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
         // setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
+        handleAddToPlaylist={handleAddPlaylistClicked}
       />
     </View>
   );

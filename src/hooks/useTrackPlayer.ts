@@ -9,14 +9,12 @@ import {
   skipToNextTrack,
   skipToPreviousTrack,
 } from '../utils/playerService.utils';
+import { useSearchStore } from '../zustand/searchStore';
 
 const useTrackPlayer = () => {
-  const {
-    activeTrack,
-    shouldAutoPlay,
-    loadedTrackId,
-    setLoadedTrackId,
-  } = usePlayerStore();
+  const { activeTrack, loadedTrackId, setLoadedTrackId } = usePlayerStore();
+
+  const { shouldAutoPlay } = useSearchStore();
   const playbackState = usePlaybackState();
 
   // Ref to track which song ID is currently loaded in TrackPlayer
