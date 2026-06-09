@@ -12,7 +12,7 @@ export const getAlbumByIdOrLink = async (ids?: string, link?: string) => {
     const params: Record<string, string> = {};
 
     if (ids) {
-      params.ids = ids;
+      params.id = ids;
     }
 
     if (link) {

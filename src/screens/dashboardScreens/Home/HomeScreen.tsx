@@ -39,6 +39,7 @@ import { usePlayerStore } from '../../../zustand/playerStore';
 import { fetchFBSongHistory } from '../../../services/addSongHistoryToFirebaseService';
 import { useQueueStore } from '../../../zustand/queueStore';
 import { useHistoryStore } from '../../../zustand/historyStore';
+import { usePlaylistStore } from '../../../zustand/playlistStore';
 
 const HomeScreen = () => {
   const refRBSheet = useRef<RBSheetRef>(null);
