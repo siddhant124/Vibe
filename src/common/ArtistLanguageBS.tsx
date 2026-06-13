@@ -3,8 +3,6 @@
 import {
   View,
   Text,
-  FlatList,
-  Pressable,
   ActivityIndicator,
   TouchableOpacity,
 } from 'react-native';
@@ -180,11 +178,8 @@ const ArtistLanguageBS = ({
 
       </View>
       <SongOptionsBottomSheet
-        refTrendingSongsBSheet={bsref}
-        // setItem={setSelectedSong}
         refRBSheet={refRBSheet}
         item={selectedSong}
-        handleAddToPlaylist={handleAddPlaylistClicked}
       />
     </RBSheet>
   );

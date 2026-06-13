@@ -12,6 +12,17 @@ import {
   FirebaseAuthTypes,
 } from '@react-native-firebase/auth';
 import { ToastProvider } from 'react-native-toast-notifications';
+import { Linking } from 'react-native';
+
+const linking = {
+  prefixes: ['vibe://', 'https://vibe-one-lake.vercel.app'],
+
+  config: {
+    screens: {
+      DashboardBottomTabNavigaror: '*',
+    },
+  },
+};
 
 const App = () => {
   const auth = getAuth();
@@ -55,7 +66,7 @@ const App = () => {
       style={{ borderRadius: 99 }}
     >
       <SafeAreaProvider>
-        <NavigationContainer theme={MyDarkTheme}>
+        <NavigationContainer theme={MyDarkTheme} linking={linking}>
           <MainStackNavigator user={user} />
         </NavigationContainer>
       </SafeAreaProvider>

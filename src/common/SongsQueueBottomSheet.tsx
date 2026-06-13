@@ -57,6 +57,7 @@ const SongsQueueBottomSheet = ({
   };
 
   const handlePlaySelectedSong = async (itemId: string) => {
+    songsQueueBSRef.current?.close()
     setShouldAutoPlay(true);
     const trackList = await TrackPlayer.getQueue();
     const trackIndex = trackList.findIndex(t => t.id === itemId);
@@ -72,7 +73,6 @@ const SongsQueueBottomSheet = ({
       songHistory.lastDoc,
     );
     await addSongHistoryToFirebase(songsQueue[trackIndex]);
-    setTimeout(() => songsQueueBSRef.current?.close(), 0);
   };
 
   return (

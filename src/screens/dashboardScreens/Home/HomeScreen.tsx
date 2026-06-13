@@ -7,6 +7,7 @@ import {
   ImageBackground,
   ScrollView,
   Pressable,
+  Linking,
 } from 'react-native';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { useUserStore } from '../../../zustand/userData';
@@ -34,19 +35,19 @@ import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
-import TrackPlayer, { Capability } from 'react-native-track-player';
+import TrackPlayer, { Capability, Track } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
-import { fetchFBSongHistory } from '../../../services/addSongHistoryToFirebaseService';
+import {
+  addSongHistoryToFirebase,
+  fetchFBSongHistory,
+} from '../../../services/addSongHistoryToFirebaseService';
 import { useQueueStore } from '../../../zustand/queueStore';
 import { useHistoryStore } from '../../../zustand/historyStore';
-import { usePlaylistStore } from '../../../zustand/playlistStore';
+import { getSongById } from '../../../services/songsService';
+import { useSearchStore } from '../../../zustand/searchStore';
 
 const HomeScreen = () => {
   const refRBSheet = useRef<RBSheetRef>(null);
-  const playlistBSRef = useRef<RBSheetRef>(null);
-
-  const [selectedSongForPlaylist, setSelectedSongForPlaylist] =
-    useState<SongResponseType>();
 
   const hasFetchedSongHistoryFromFb = useRef(false);
 
@@ -56,7 +57,12 @@ const HomeScreen = () => {
 
   const { activeTrack } = usePlayerStore();
   const { songsQueue } = useQueueStore();
-  const { appendSongHistory } = useHistoryStore();
+
+  const clearSongQueue = useQueueStore(state => state.clearSongQueue);
+  const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
+  const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
+  const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
+  const appendSongHistory = useHistoryStore(state => state.appendSongHistory);
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
@@ -177,6 +183,22 @@ const HomeScreen = () => {
     };
   }, [topTrending]);
 
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      handleDeepLink(url);
+    });
+
+    Linking.getInitialURL().then(url => {
+      if (url) {
+        handleDeepLink(url);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
+
   const fetchSequentially = async (isCancelled: boolean) => {
     for (let index = 0; index < topTrending.length; index++) {
       const songName = topTrending[index];
@@ -199,13 +221,33 @@ const HomeScreen = () => {
     }
   };
 
-  const handleAddPlaylistClicked = (selectedSong: SongResponseType) => {
-    setSelectedSongForPlaylist(selectedSong);
-    console.log('called from home: ', selectedSong);
+  const handleDeepLink = async (url: string) => {
     refRBSheet.current?.close();
-    setTimeout(() => {
-      playlistBSRef.current?.open();
-    }, 300);
+    const match = url.match(/songId\/([^/?]+)/);
+    if (!match || !match[1]) {
+      return;
+    }
+    const songId = match[1];
+    try {
+      if (!songId) {
+        console.log('song not found');
+        return;
+      }
+      const deepLinkSong: SongResponseType[] = await getSongById(songId);
+      const newCurrentTrack: Track =
+        mapZustandSongRespToTrackPlayer(deepLinkSong)[0];
+      clearSongQueue();
+      setShouldAutoPlay(true);
+      insertSongsInQueue(deepLinkSong[0]);
+      await TrackPlayer.reset();
+      setActiveTrack(newCurrentTrack);
+      await TrackPlayer.add(newCurrentTrack);
+      await TrackPlayer.play();
+      appendSongHistory([deepLinkSong[0]], 0, null);
+      await addSongHistoryToFirebase(deepLinkSong[0]);
+    } catch (error) {
+      console.log('Deep link handling failed', error);
+    }
   };
 
   /**
@@ -350,10 +392,8 @@ const HomeScreen = () => {
           </View>
         </ScrollView>
         <SongOptionsBottomSheet
-          // setItem={setSelectedSong}
           refRBSheet={refRBSheet}
           item={selectedSong}
-          handleAddToPlaylist={handleAddPlaylistClicked}
         />
       </View>
     </LayoutScreen>

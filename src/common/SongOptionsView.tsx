@@ -7,9 +7,9 @@ const SongOptionsView = ({
   icon,
   title,
   handleOnItemPressed,
-  isDisabled = false
+  isDisabled = false,
 }: {
-  icon: React.JSX.Element;
+  icon: React.ReactNode;
   title: string;
   handleOnItemPressed: () => void;
   isDisabled?: boolean;
@@ -41,4 +41,4 @@ const SongOptionsView = ({
   );
 };
 
-export default SongOptionsView;
+export default React.memo(SongOptionsView);

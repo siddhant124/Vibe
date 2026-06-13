@@ -116,12 +116,7 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
           })
         }
       />
-      <SongOptionsBottomSheet
-        // setItem={setSelectedSong}
-        refRBSheet={refRBSheet}
-        item={selectedSong}
-        handleAddToPlaylist={handleAddPlaylistClicked}
-      />
+      <SongOptionsBottomSheet refRBSheet={refRBSheet} item={selectedSong} />
     </View>
   );
 };

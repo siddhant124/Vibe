@@ -1,5 +1,6 @@
 import { Track } from 'react-native-track-player';
 import { SongResponseType } from '../type/SearchSongByQueryType';
+import { Share } from 'react-native';
 
 const date = new Date();
 
@@ -91,7 +92,7 @@ export const mapZustandSongRespToTrackPlayer = (
   return formattedSongDetails;
 };
 
-export const shuffleArray = <T,>(array: T[]): T[] => {
+export const shuffleArray = <T>(array: T[]): T[] => {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -102,4 +103,26 @@ export const shuffleArray = <T,>(array: T[]): T[] => {
 
 export const generateUniqueId = () => {
   return Date.now().toString();
+};
+
+export const handleshareSongClick = async (songId: string) => {
+  try {
+    const result = await Share.share(
+      {
+        message: `🎵 Sharing a song I think you'll love. Open it on Vibe for high-quality audio, zero ads, and pure music: https://vibe-one-lake.vercel.app/songId/${songId}`,
+        url: `https://vibe-one-lake.vercel.app/songId/${songId}`,
+      },
+      {
+        dialogTitle: 'Share',
+      },
+    );
+
+    if (result.action === Share.sharedAction) {
+      console.log('Shared successfully');
+    } else if (result.action === Share.dismissedAction) {
+      console.log('Share dismissed');
+    }
+  } catch (error) {
+    console.error(error);
+  }
 };

@@ -142,10 +142,8 @@ const HistoryPage = () => {
       <FabMenu fabBtnBgColor="#b48e4c" items={fabItems} />
 
       <SongOptionsBottomSheet
-        refTrendingSongsBSheet={bsref}
         refRBSheet={refRBSheet}
         item={selectedSong}
-        handleAddToPlaylist={handleAddPlaylistClicked}
       />
     </View>
   );

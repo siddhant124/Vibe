@@ -2,9 +2,9 @@ import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 import { ColorList } from '../../constants/colors';
 
-const AddToPlayListIcon = () => {
+const AddToPlayListIcon = ({size = 24}: {size?: number}) => {
   return (
-    <Svg width={24} height={24} opacity={0.8} viewBox="0 0 24 24" fill="none">
+    <Svg width={size} height={size} opacity={0.8} viewBox="0 0 24 24" fill="none">
       <G scale={0.05}>
         {/* Scale down big paths */}
         <Path

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Pressable } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import React, { RefObject, useCallback, useRef, useState } from 'react';
 import RBSheet from 'react-native-raw-bottom-sheet';
 import { RBSheetRef } from '../../type/commonType';
@@ -8,8 +8,6 @@ import SheetHeader from '../components/SheetHeader';
 import DeleteToolbar from '../components/DeleteToolbar';
 import { HEIGHT } from '../../constants/constantValues';
 import {
-  ChevronLeftIcon,
-  TrashIcon,
   XMarkIcon,
 } from 'react-native-heroicons/outline';
 import { ColorList } from '../../constants/colors';
@@ -115,9 +113,6 @@ const PlaylistSongsBottomSheet = ({
       <SongOptionsBottomSheet
         refRBSheet={playlistSongOptionBSRef}
         item={selectedItemFrmPlaylist}
-        handleAddToPlaylist={() => {
-          console.log('first add to playlist');
-        }}
         handlePlaySongClick={() => {
           playlistSongListBSRef.current?.close();
         }}

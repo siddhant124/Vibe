@@ -35,7 +35,7 @@ export const getSongByIdOrLink = async (ids?: string[], link?: string) => {
 export const getSongById = async (id: string) => {
   try {
     const response = await api.get(`${GET_SONG}/${id}`);
-    return response.data;
+    return response?.data?.data ?? [];
   } catch (error) {
     console.error('Failed to fetch:', error);
     throw error;
@@ -46,7 +46,7 @@ export const getSongById = async (id: string) => {
  * @description Retrieve song suggestions based on the given song ID. This can be used to get similar songs to the one provided for infinite playback.
  * @id ID of the song to retrieve suggestions for
  * @limit Limit the number of suggestions to retrieve
- * @example curl https://saafy-api.vercel.app/api/songs/3IoDK8qI
+ * @example curl https://saafy-api.vercel.app/api/songs/3IoDK8qI/suggestions
  */
 export const getSongSuggestions = async (id: string, limit: number = 10) => {
   try {

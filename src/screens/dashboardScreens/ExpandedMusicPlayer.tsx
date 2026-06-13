@@ -9,7 +9,6 @@ import {
   Dimensions,
   StyleSheet,
   BackHandler,
-  TouchableOpacity,
   Easing,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,22 +16,25 @@ import FastImage from '@d11/react-native-fast-image';
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
 import {
-  ArrowDownTrayIcon,
   ChevronLeftIcon,
-  HeartIcon,
-  ShareIcon,
 } from 'react-native-heroicons/outline';
 import {
   ChevronDoubleUpIcon,
 } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
-import { getArtistsImageUrl } from '../../utils/Utility';
+import {
+  getArtistsImageUrl,
+} from '../../utils/Utility';
 import ArtistLanguageBS from '../../common/ArtistLanguageBS';
 import { RBSheetRef } from '../../type/commonType';
 import SongsQueueBottomSheet from '../../common/SongsQueueBottomSheet';
 import PlaybackControls from '../../common/PlaybackControls';
 import { useQueueStore } from '../../zustand/queueStore';
+import LikeShareDownloadComponent from '../../common/components/LikeShareDownloadComponent';
+import { SongResponseType } from '../../type/SearchSongByQueryType';
+import SongOptionsBottomSheet from '../../common/SongOptionsBottomSheet';
+import { getSongById } from '../../services/songsService';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -65,15 +67,18 @@ export const ExpandedMusicPlayer = () => {
 
   const insets = useSafeAreaInsets();
   const { activeTrack } = usePlayerStore();
-  const {songsQueue} = useQueueStore();
+  const { songsQueue } = useQueueStore();
 
   console.log('active track is: ', JSON.stringify(activeTrack));
   console.log('rendering...');
   const artistBSref = useRef<RBSheetRef>(null);
   const songsBSRef = useRef<RBSheetRef>(null);
+  const playlistBSRef = useRef<RBSheetRef>(null);
 
   const [selectedArtistUrl, setSelectedArtistUrl] = useState('');
   const [selectedArtistName, setSelectedArtistName] = useState('');
+
+  const [currentSongForPl, setCurrentSongForPl] = useState<SongResponseType>();
 
   useEffect(() => {
     Animated.loop(
@@ -131,6 +136,14 @@ export const ExpandedMusicPlayer = () => {
     songsBSRef.current?.open();
   };
 
+  const handleAddPlaylistClicked = async () => {
+    const songDetails: SongResponseType[] = await getSongById(
+      activeTrack?.id ?? '',
+    );
+    setCurrentSongForPl(songDetails[0]);
+    playlistBSRef.current?.open();
+  };
+
   return (
     <View style={StyleSheet.absoluteFill}>
       <Animated.View
@@ -159,22 +172,10 @@ export const ExpandedMusicPlayer = () => {
               style={styles.artwork}
             />
 
-            <View style={styles.actionsWrapper}>
-              <View style={styles.actionsPill}>
-                <TouchableOpacity activeOpacity={0.7}>
-                  <HeartIcon
-                    size={sizes.heartIconSize}
-                    color={ColorList.white}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity activeOpacity={0.7}>
-                  <ShareIcon size={sizes.iconSize} color={ColorList.white} />
-                </TouchableOpacity>
-                <TouchableOpacity activeOpacity={0.7}>
-                  <ArrowDownTrayIcon color={ColorList.white} size={24} />
-                </TouchableOpacity>
-              </View>
-            </View>
+            <LikeShareDownloadComponent
+              songId={activeTrack?.id ?? ''}
+              handleAddPlaylistClicked={handleAddPlaylistClicked}
+            />
           </View>
 
           {/* Bottom Section: Metadata + Controls + Queue */}
@@ -287,6 +288,12 @@ export const ExpandedMusicPlayer = () => {
           bottomSheettitle={selectedArtistName}
           isArtist={true}
           artistImageUrl={selectedArtistUrl}
+        />
+
+        <SongOptionsBottomSheet
+          refRBSheet={playlistBSRef}
+          item={currentSongForPl}
+          showPlaylistDirectly={true}
         />
       </Animated.View>
     </View>

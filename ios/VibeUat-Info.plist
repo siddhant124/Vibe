@@ -40,6 +40,16 @@
 				<string>app-1-941568735692-ios-f1ef927b70647ac9250569</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>org.reactjs.native.example.VibeUat</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>helloviber</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>

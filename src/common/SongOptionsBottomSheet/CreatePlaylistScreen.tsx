@@ -101,4 +101,4 @@ const CreatePlaylistScreen = ({
   );
 };
 
-export default CreatePlaylistScreen;
+export default React.memo(CreatePlaylistScreen);

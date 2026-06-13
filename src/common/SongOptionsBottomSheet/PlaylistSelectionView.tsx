@@ -58,9 +58,9 @@ const PlaylistSelectionView = ({
       ) : (
         <FlatList
           data={playlists}
+          keyExtractor={item => item.id}
           renderItem={({ item }) => (
             <TouchableOpacity
-              key={item.playlistName}
               onPress={() => onSelectPlaylist(item)}
               style={styles.playlistItem}
             >
@@ -88,4 +88,4 @@ const PlaylistSelectionView = ({
   );
 };
 
-export default PlaylistSelectionView;
+export default React.memo(PlaylistSelectionView);
