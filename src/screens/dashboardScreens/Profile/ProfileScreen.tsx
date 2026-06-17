@@ -42,13 +42,15 @@ const COLLAPSE_THRESHOLD = moderateScale(80);
 
 const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
   const auth = getAuth();
-  const { user, clearUser } = useUserStore();
-  const { clearAllData } = usePlayerStore();
+  const user = useUserStore(state => state.user);
+  const clearUser = useUserStore(state => state.clearUser);
+  const clearAllData = usePlayerStore(state => state.clearAllData);
+  const clearPlaylistData = usePlaylistStore(state => state.clearPlaylistData);
+  const clearSongHistory = useHistoryStore(state => state.clearSongHistory);
 
   const { list: history, total: totalSongHistory } = useHistoryStore(
     state => state.songHistory,
   );
-  const clearHistory = useHistoryStore(state => state.clearSongHistory);
   const playlists = usePlaylistStore(state => state.playlists);
 
   const totalPlayed = totalSongHistory ?? 0;
@@ -69,6 +71,8 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
       clearAllData();
       await TrackPlayer.reset();
       clearUser();
+      clearPlaylistData();
+      clearSongHistory();
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
@@ -81,7 +85,7 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
   };
 
   const confirmClearHistory = () => {
-    clearHistory();
+    clearSongHistory();
     setIsClearHistoryConfirmVisible(false);
   };
 

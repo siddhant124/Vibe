@@ -4,6 +4,21 @@ import { Share } from 'react-native';
 
 const date = new Date();
 
+export const formattedDate = date.toLocaleString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+});
+
+export const decodeHtmlEntities = (text: string) =>
+  text
+    .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'");
+
 export const generate6DigitFromUID = (uid: string): string => {
   // Simple hash: get numeric value from UID slice
   let num = 0;
@@ -105,11 +120,15 @@ export const generateUniqueId = () => {
   return Date.now().toString();
 };
 
-export const handleshareSongClick = async (songId: string) => {
+export const handleshareSongClick = async (
+  songName: string,
+  album: string,
+  songId: string,
+) => {
   try {
     const result = await Share.share(
       {
-        message: `🎵 Sharing a song I think you'll love. Open it on Vibe for high-quality audio, zero ads, and pure music: https://vibe-one-lake.vercel.app/songId/${songId}`,
+        message: `Listen *${songName}* from *${album}* — this one's worth your time. Explore ad-free High quality music only on Vibe:\nhttps://vibe-one-lake.vercel.app/songId/${songId}`,
         url: `https://vibe-one-lake.vercel.app/songId/${songId}`,
       },
       {

@@ -11,6 +11,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { PauseIcon, PlayIcon } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import useTrackPlayer from '../../hooks/useTrackPlayer';
+import { decodeHtmlEntities } from '../../utils/Utility';
 
 export const CollapsedMusicPlayer = () => {
   const { expand, activeTrack } = usePlayerStore();
@@ -40,11 +41,11 @@ export const CollapsedMusicPlayer = () => {
             marqueeDelay={1000}
             style={styles.songTitle}
           >
-            {activeTrack?.title?.replaceAll?.('&quot;', '"')}
+            {decodeHtmlEntities(activeTrack?.title ?? "")}
           </TextTicker>
 
           <Text numberOfLines={1} style={styles.artistName}>
-            {activeTrack?.artist?.replaceAll('&quot;', '"') ?? ''}
+            {decodeHtmlEntities(activeTrack?.artist ?? "")}
           </Text>
         </View>
         <TouchableOpacity activeOpacity={0.65} onPress={togglePlayPause}>

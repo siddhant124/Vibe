@@ -1,8 +1,8 @@
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react-native/no-inline-styles */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import {
   HomeIcon,
   MagnifyingGlassIcon,
@@ -23,6 +23,18 @@ import LibraryScreen from '../screens/dashboardScreens/Library/LibraryScreen';
 import MusicLibraryIcon from '../assets/vectorImages/MusicLibraryIcon';
 import { ExpandedMusicPlayer } from '../screens/dashboardScreens/ExpandedMusicPlayer';
 import HomeScreen from '../screens/dashboardScreens/Home/HomeScreen';
+import SongNotFoundModal from '../common/modal/SongNotFoundModal';
+import { useDeepLinkStore } from '../zustand/deepLinkStore';
+import { useUserStore } from '../zustand/userData';
+import TrackPlayer, { Track } from 'react-native-track-player';
+import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
+import { getSongById } from '../services/songsService';
+import { SongResponseType } from '../type/SearchSongByQueryType';
+import { mapZustandSongRespToTrackPlayer } from '../utils/Utility';
+import { useQueueStore } from '../zustand/queueStore';
+import { useSearchStore } from '../zustand/searchStore';
+import { useHistoryStore } from '../zustand/historyStore';
+import { useNavigation } from '@react-navigation/native';
 
 const Tab = createBottomTabNavigator();
 const TabBarButton = (props: any) => (
@@ -69,7 +81,83 @@ const renderTabBarIcon = (
 };
 
 const DashboardBottomTabNavigaror = () => {
+  const navigation = useNavigation<any>();
+
   const { isExpanded } = usePlayerStore();
+  const pendingDeepLink = useDeepLinkStore(state => state.pendingDeepLink);
+  const user = useUserStore(state => state.user);
+
+  const [showSongNotFoundBanner, setShowSongNotFoundBanner] = useState(false);
+  const [showDeepLinkLoader, setShowDeepLinkLoader] = useState(false);
+
+  const clearSongQueue = useQueueStore(state => state.clearSongQueue);
+  const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
+  const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
+  const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
+  const appendSongHistory = useHistoryStore(state => state.appendSongHistory);
+  const setPendingDeepLink = useDeepLinkStore(
+    state => state.setPendingDeepLink,
+  );
+
+  const handleDeepLink = async (url: string) => {
+    if(url.startsWith("trackplayer://notification.click")) return;
+    setShowDeepLinkLoader(true);
+    const match = url.match(/songId\/([^/?]+)/);
+    if (!match || !match[1]) {
+      setShowDeepLinkLoader(false);
+      setShowSongNotFoundBanner(true);
+      return;
+    }
+    const songId = match[1];
+    try {
+      if (!songId) {
+        console.log('song not found');
+        setShowSongNotFoundBanner(true);
+        return;
+      }
+      const deepLinkSong: SongResponseType[] = await getSongById(songId);
+      if (!deepLinkSong?.length) {
+        setShowSongNotFoundBanner(true);
+        return;
+      }
+      const newCurrentTrack: Track =
+        mapZustandSongRespToTrackPlayer(deepLinkSong)[0];
+      clearSongQueue();
+      setShouldAutoPlay(true);
+      insertSongsInQueue(deepLinkSong[0]);
+      await TrackPlayer.reset();
+      setActiveTrack(newCurrentTrack);
+      await TrackPlayer.add(newCurrentTrack);
+      await TrackPlayer.play();
+      appendSongHistory([deepLinkSong[0]], 0, null);
+      await addSongHistoryToFirebase(deepLinkSong[0]);
+    } catch (error) {
+      console.log('Deep link handling failed', error);
+      setShowSongNotFoundBanner(true);
+    } finally {
+      setPendingDeepLink(null);
+      setShowDeepLinkLoader(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!user?.userID || !pendingDeepLink) {
+      return;
+    }
+
+    handleDeepLink(pendingDeepLink);
+  }, [pendingDeepLink, user?.userID]);
+
+  const handleExploreMoreOnVibe = () => {
+    setShowSongNotFoundBanner(false);
+    navigation.navigate(ScreenNames.DashboardBottomTabNavigaror, {
+      screen: ScreenNames.SearchSongScreen,
+    });
+  };
+
+  const handleCloseBanner = () => {
+    setShowSongNotFoundBanner(false);
+  };
 
   return (
     <View
@@ -134,6 +222,44 @@ const DashboardBottomTabNavigaror = () => {
           // }}
         />
       </Tab.Navigator>
+
+      <SongNotFoundModal
+        showSongNotFoundBanner={showSongNotFoundBanner}
+        setShowSongNotFoundBanner={setShowSongNotFoundBanner}
+        onPrimaryCTAClick={handleExploreMoreOnVibe}
+        onSecondaryCTAClick={handleCloseBanner}
+      />
+
+      {showDeepLinkLoader && (
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0,0,0,0.25)', // optional blur effect
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 9999,
+            elevation: 9999, // Android
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: '#151515',
+              marginTop: 90,
+              borderWidth: 1,
+              borderColor: '#2A2A2A',
+              paddingHorizontal: 22,
+              paddingVertical: 18,
+              borderRadius: 18,
+            }}
+          >
+            <ActivityIndicator size="large" color={ColorList.white} />
+          </View>
+        </View>
+      )}
 
       {/* FULL SCREEN OVERLAY */}
       {isExpanded && <ExpandedMusicPlayer />}

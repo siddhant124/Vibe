@@ -7,7 +7,7 @@ import {
   ImageBackground,
   ScrollView,
   Pressable,
-  Linking,
+  ActivityIndicator,
 } from 'react-native';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { useUserStore } from '../../../zustand/userData';
@@ -45,8 +45,14 @@ import { useQueueStore } from '../../../zustand/queueStore';
 import { useHistoryStore } from '../../../zustand/historyStore';
 import { getSongById } from '../../../services/songsService';
 import { useSearchStore } from '../../../zustand/searchStore';
+import { fbFetchAllPlaylist } from '../../../services/firebasePlaylistService';
+import { usePlaylistStore } from '../../../zustand/playlistStore';
+import { useDeepLinkStore } from '../../../zustand/deepLinkStore';
+import { ScreenNames } from '../../../common/ScreenNames';
+import SongNotFoundModal from '../../../common/modal/SongNotFoundModal';
+import { ColorList } from '../../../constants/colors';
 
-const HomeScreen = () => {
+const HomeScreen = ({ navigation }: { navigation: any }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
 
   const hasFetchedSongHistoryFromFb = useRef(false);
@@ -58,10 +64,7 @@ const HomeScreen = () => {
   const { activeTrack } = usePlayerStore();
   const { songsQueue } = useQueueStore();
 
-  const clearSongQueue = useQueueStore(state => state.clearSongQueue);
-  const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
-  const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
-  const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
+  const setPlaylists = usePlaylistStore(state => state.setPlaylists);
   const appendSongHistory = useHistoryStore(state => state.appendSongHistory);
 
   const { user } = useUserStore();
@@ -93,6 +96,16 @@ const HomeScreen = () => {
       })
       .catch(() => {
         console.log('Error while fetching songs');
+      });
+
+    fbFetchAllPlaylist()
+      .then(data => {
+        if (data) {
+          setPlaylists(data);
+        }
+      })
+      .catch(() => {
+        console.log('Error while fetching playList');
       });
   }, [user?.userID]);
 
@@ -183,22 +196,6 @@ const HomeScreen = () => {
     };
   }, [topTrending]);
 
-  useEffect(() => {
-    const subscription = Linking.addEventListener('url', ({ url }) => {
-      handleDeepLink(url);
-    });
-
-    Linking.getInitialURL().then(url => {
-      if (url) {
-        handleDeepLink(url);
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
   const fetchSequentially = async (isCancelled: boolean) => {
     for (let index = 0; index < topTrending.length; index++) {
       const songName = topTrending[index];
@@ -218,35 +215,6 @@ const HomeScreen = () => {
       } catch (err) {
         console.log(`Song fetch failed: ${songName}`, err);
       }
-    }
-  };
-
-  const handleDeepLink = async (url: string) => {
-    refRBSheet.current?.close();
-    const match = url.match(/songId\/([^/?]+)/);
-    if (!match || !match[1]) {
-      return;
-    }
-    const songId = match[1];
-    try {
-      if (!songId) {
-        console.log('song not found');
-        return;
-      }
-      const deepLinkSong: SongResponseType[] = await getSongById(songId);
-      const newCurrentTrack: Track =
-        mapZustandSongRespToTrackPlayer(deepLinkSong)[0];
-      clearSongQueue();
-      setShouldAutoPlay(true);
-      insertSongsInQueue(deepLinkSong[0]);
-      await TrackPlayer.reset();
-      setActiveTrack(newCurrentTrack);
-      await TrackPlayer.add(newCurrentTrack);
-      await TrackPlayer.play();
-      appendSongHistory([deepLinkSong[0]], 0, null);
-      await addSongHistoryToFirebase(deepLinkSong[0]);
-    } catch (error) {
-      console.log('Deep link handling failed', error);
     }
   };
 
@@ -391,10 +359,7 @@ const HomeScreen = () => {
             ))}
           </View>
         </ScrollView>
-        <SongOptionsBottomSheet
-          refRBSheet={refRBSheet}
-          item={selectedSong}
-        />
+        <SongOptionsBottomSheet refRBSheet={refRBSheet} item={selectedSong} />
       </View>
     </LayoutScreen>
   );

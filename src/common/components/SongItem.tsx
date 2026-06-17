@@ -4,6 +4,7 @@ import FastImage from '@d11/react-native-fast-image';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
 import { styles as songStyles } from '../../styles/ArtistLangBS.styles';
 import { SongResponseType } from '../../type/SearchSongByQueryType';
+import { decodeHtmlEntities } from '../../utils/Utility';
 
 const SongItem = ({
   item,
@@ -63,7 +64,7 @@ const SongItem = ({
 
       <View style={songStyles.songTextContainer}>
         <Text numberOfLines={1} style={songStyles.songName}>
-          {songName}
+          {decodeHtmlEntities(songName)}
         </Text>
         <Text numberOfLines={1} style={songStyles.songArtist}>
           {item.artists.primary.map(a => a.name).join(', ')}

@@ -17,11 +17,18 @@ import {
 } from '../../../../zustand/playlistStore';
 import { ChevronLeftIcon, TrashIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../../../../constants/colors';
+import {
+  fbDeleteWholePlayList,
+  fbFetchPlaylistSongs,
+} from '../../../../services/firebasePlaylistService';
 
 const PlayListPage = () => {
   const clearSongQueue = useQueueStore(state => state.clearSongQueue);
   const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
   const playlists = usePlaylistStore(state => state.playlists);
+  const hydratePlaylistSongs = usePlaylistStore(
+    state => state.hydratePlaylistSongs,
+  );
   const removePlaylist = usePlaylistStore(state => state.removePlaylist);
   const [selectedPlaylist, setSelectedPlaylist] =
     useState<PlayListState | null>(null);
@@ -30,29 +37,38 @@ const PlayListPage = () => {
   const [deletePlaylistItems, setDeletePlaylistItems] = useState<string[]>([]);
   const playlistSongListBSRef = useRef<RBSheetRef>(null);
 
-  const handlePlaylistSelect = (playlist: PlayListState) => {
-    if (enableDeletePlaylist) {
-      handleAddItemsToDelete(playlist.id);
-    } else {
-      setSelectedPlaylist(playlist);
-      playlistSongListBSRef.current?.open();
+  const handlePlaylistSelect = async (playlist: PlayListState) => {
+    if (!playlist.isHydrated) {
+      const songs = await fbFetchPlaylistSongs(playlist.id);
+      hydratePlaylistSongs(playlist.id, songs);
     }
+
+    setSelectedPlaylist(playlist);
+    playlistSongListBSRef.current?.open();
   };
 
   const playOrShuffelPlaylist = useCallback(
     async (shuffle: boolean, playlistData: PlayListState) => {
-      if (playlistData.totalSongs === 0) return;
+      let songs = playlistData.songList;
 
-      const playList = shuffle
-        ? shuffleArray(playlistData.songList)
-        : playlistData.songList;
+      if (!playlistData.isHydrated) {
+        songs = await fbFetchPlaylistSongs(playlistData.id);
+        hydratePlaylistSongs(playlistData.id, songs);
+      }
+
+      if (songs.length === 0) {
+        return;
+      }
+
+      const songsToPlay = shuffle ? shuffleArray(songs) : songs;
       clearSongQueue();
-      playList.forEach(insertSongsInQueue);
+      songsToPlay.forEach(insertSongsInQueue);
+
       await TrackPlayer.reset();
-      await TrackPlayer.setQueue(mapZustandSongRespToTrackPlayer(playList));
+      await TrackPlayer.setQueue(mapZustandSongRespToTrackPlayer(songsToPlay));
       await TrackPlayer.play();
     },
-    [clearSongQueue, insertSongsInQueue],
+    [clearSongQueue, insertSongsInQueue, hydratePlaylistSongs],
   );
 
   const handleCanclePress = useCallback(() => {
@@ -78,8 +94,9 @@ const PlayListPage = () => {
     [handleAddItemsToDelete],
   );
 
-  const handleDeletePlaylists = () => {
+  const handleDeletePlaylists = async () => {
     removePlaylist(deletePlaylistItems);
+    await fbDeleteWholePlayList(deletePlaylistItems);
     setEnableDeletePlaylist(false);
     setDeletePlaylistItems([]);
   };

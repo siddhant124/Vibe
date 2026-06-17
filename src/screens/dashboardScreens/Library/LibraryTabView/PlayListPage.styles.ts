@@ -30,18 +30,17 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   decorativeBlob: {
-    position: 'absolute',
-    width: moderateScale(52),
-    height: moderateScale(52),
-    borderRadius: moderateScale(26),
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    right: moderateScale(-8),
-    top: moderateScale(-8),
+    borderRadius: 15,
+    borderWidth: 1,
+    padding: 12,
+    borderColor: ColorList.gray2,
   },
   coverImage: {
-    width: moderateScale(55),
-    height: moderateScale(55),
+    width: moderateScale(48),
+    height: moderateScale(48),
     borderRadius: moderateScale(8),
+    borderWidth: 1,
+    borderColor: ColorList.gray2,
   },
   coverFallback: {
     fontSize: moderateScale(24),
@@ -55,7 +54,7 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     fontSize: moderateScale(16),
     fontWeight: '700',
-    width: '80%'
+    width: '80%',
   },
   metaRow: {
     flexDirection: 'row',

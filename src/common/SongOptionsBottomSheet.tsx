@@ -25,7 +25,6 @@ import { SongResponseType } from '../type/SearchSongByQueryType';
 import {
   generateUniqueId,
   getArtistsName,
-  handleshareSongClick,
   mapZustandSongRespToTrackPlayer,
 } from '../utils/Utility';
 import { ColorList } from '../constants/colors';
@@ -42,6 +41,11 @@ import { useQueueStore } from '../zustand/queueStore';
 import { useSearchStore } from '../zustand/searchStore';
 import { ToastType, useToast } from 'react-native-toast-notifications';
 import Toast from 'react-native-toast-notifications';
+import {
+  fbAddSongToPlaylist,
+  fbCreatePlaylist,
+  fbFetchPlaylistSongs,
+} from '../services/firebasePlaylistService';
 
 const SongOptionsBottomSheet = ({
   refRBSheet,
@@ -55,6 +59,8 @@ const SongOptionsBottomSheet = ({
   showPlaylistDirectly?: boolean;
 }) => {
   const [playlistName, setPlaylistName] = useState('');
+  const [isAddingToPlaylist, setIsAddingToPlaylist] = useState(false);
+  const [selectedPlaylistId, setSelectedPlaylistId] = useState('');
   const [viewMode, setViewMode] = useState<'options' | 'playlist'>(
     showPlaylistDirectly ? 'playlist' : 'options',
   );
@@ -64,6 +70,9 @@ const SongOptionsBottomSheet = ({
   const slideAnim = useRef(new Animated.Value(1000));
   const createSlideAnim = useRef(new Animated.Value(1000));
 
+  const hydratePlaylistSongs = usePlaylistStore(
+    state => state.hydratePlaylistSongs,
+  );
   const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
   const clearSongQueue = useQueueStore(state => state.clearSongQueue);
   const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
@@ -159,35 +168,56 @@ const SongOptionsBottomSheet = ({
   }, []);
 
   const handleAddToExistingPlaylist = useCallback(
-    (playlistItem: PlayListState) => {
-      if (playlistItem.totalSongs >= 100) {
-        toastRef?.current?.show('Max 100 songs are allowed!', {
-          type: 'warning',
+    async (playlistItem: PlayListState) => {
+      try {
+        setIsAddingToPlaylist(true);
+        let songs = playlistItem.songList;
+
+        if (!playlistItem.isHydrated) {
+          setSelectedPlaylistId(playlistItem.id);
+          setIsAddingToPlaylist(true);
+          songs = await fbFetchPlaylistSongs(playlistItem.id);
+          hydratePlaylistSongs(playlistItem.id, songs);
+        }
+
+        if (songs.length >= 100) {
+          toastRef.current?.show('Max 100 songs are allowed!', {
+            type: 'warning',
+          });
+          return;
+        }
+
+        if (!item) return;
+
+        const songExists = songs.some(songItem => songItem.id === item.id);
+
+        if (songExists) {
+          toastRef.current?.show(
+            `Song already exists in "${playlistItem.playlistName}"`,
+            { type: 'warning' },
+          );
+          return;
+        }
+
+        closeSheet();
+        await fbAddSongToPlaylist(playlistItem.id, item);
+        appendSongToPlaylist(playlistItem.id, item);
+        toast.show(`Song added to "${playlistItem.playlistName}"`, {
+          type: 'success',
         });
-        return;
-      }
+      } catch (error) {
+        console.error(error);
 
-      if (!item) return;
-
-      const songExists = playlistItem.songList.some(
-        songItem => item.id === songItem.id,
-      );
-      if (songExists) {
-        toastRef?.current?.show(
-          `Song already exist in "${playlistItem.playlistName}"`,
-          { type: 'warning' },
-        );
-        return;
+        toast.show('Failed to add song', {
+          type: 'danger',
+        });
+      } finally {
+        setIsAddingToPlaylist(false);
+        setSelectedPlaylistId('');
       }
-      closeSheet();
-      appendSongToPlaylist(playlistItem.id, item);
-      toast.show(`Song added to "${playlistItem.playlistName}"`, {
-        type: 'success',
-      });
     },
-    [item, appendSongToPlaylist, toast],
+    [item, appendSongToPlaylist, hydratePlaylistSongs, closeSheet, toast],
   );
-
   const normalizedName = playlistName.trim().toLowerCase();
 
   const alreadyExists = useMemo(
@@ -197,7 +227,7 @@ const SongOptionsBottomSheet = ({
       ),
     [playlists, normalizedName],
   );
-  const handleCreatePlaylist = useCallback(() => {
+  const handleCreatePlaylist = useCallback(async () => {
     if (!item || playlistName.trim().length === 0) return;
 
     if (alreadyExists) {
@@ -210,15 +240,21 @@ const SongOptionsBottomSheet = ({
     }
     closeSheet();
 
-    addPlaylist({
+    const newPlaylistData: PlayListState = {
       id: generateUniqueId(),
       totalSongs: 1,
       playlistName: playlistName.trim(),
       songList: [item],
-    });
+      isHydrated: true,
+      thumbnailImage: item.image[2].url,
+    };
+
+    addPlaylist(newPlaylistData);
     toast.show(`"${playlistName.trim()}" playlist created!`, {
       type: 'success',
     });
+
+    await fbCreatePlaylist(newPlaylistData);
   }, [item, playlistName, addPlaylist, toast, alreadyExists]);
 
   const handleLikeSong = useCallback(() => {
@@ -244,12 +280,19 @@ const SongOptionsBottomSheet = ({
         onAddToPlaylist: handleAddToPlaylistClick,
         onAddToQueue: handleAddToQueue,
       }),
-    [item, isLiked, handlePlaySong, handleLikeSong, handleAddToPlaylistClick, handleAddToQueue],
+    [
+      item,
+      isLiked,
+      handlePlaySong,
+      handleLikeSong,
+      handleAddToPlaylistClick,
+      handleAddToQueue,
+    ],
   );
-const songTitle = useMemo(
-  () => item?.name?.replaceAll?.('&quot;', '"') ?? 'Unknown Song',
-  [item],
-);
+  const songTitle = useMemo(
+    () => item?.name?.replaceAll?.('&quot;', '"') ?? 'Unknown Song',
+    [item],
+  );
   return (
     <RBSheet
       ref={refRBSheet}
@@ -260,7 +303,6 @@ const songTitle = useMemo(
       closeOnPressMask={true}
       closeOnPressBack={true}
       onOpen={resetBottomSheet}
-      onClose={resetBottomSheet}
       customStyles={{
         wrapper: {
           backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -284,7 +326,6 @@ const songTitle = useMemo(
       customAvoidingViewProps={{
         enabled: true,
         behavior: Platform.OS === 'ios' ? 'padding' : 'height',
-      
       }}
     >
       <View style={styles.closeButtonWrapper}>
@@ -309,6 +350,8 @@ const songTitle = useMemo(
             onBack={handleBackFromPlaylistView}
             onCreatePress={() => setShowCreatePlaylistScreen(true)}
             onSelectPlaylist={handleAddToExistingPlaylist}
+            isLoading={isAddingToPlaylist}
+            selectedPlaylistId={selectedPlaylistId}
           />
 
           <CreatePlaylistScreen

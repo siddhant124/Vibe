@@ -29,7 +29,10 @@ const PlaylistCard = ({
   handleAddItemsToDelete,
   handlePlaylistLongPess,
 }: PlaylistCardProps) => {
-  const coverUri = playlist.songList?.[0]?.image?.[2]?.url;
+  const coverUri =
+    playlist.songList.length > 0
+      ? playlist.songList?.[0]?.image?.[2]?.url
+      : playlist.thumbnailImage;
 
   return (
     <View
@@ -61,15 +64,22 @@ const PlaylistCard = ({
         onLongPress={handlePlaylistLongPess}
       >
         <View style={styles.coverWrapper}>
-          <View style={styles.decorativeBlob} />
           {coverUri ? (
-            <FastImage
-              source={{ uri: coverUri }}
-              style={styles.coverImage}
-              resizeMode="cover"
-            />
+            playlist.songList.length === 0 && playlist.totalSongs === 0 ? (
+              <View style={styles.decorativeBlob}>
+                <Text style={styles.coverFallback}>🎧</Text>
+              </View>
+            ) : (
+              <FastImage
+                source={{ uri: coverUri }}
+                style={styles.coverImage}
+                resizeMode="cover"
+              />
+            )
           ) : (
-            <Text style={styles.coverFallback}>🎧</Text>
+            <View style={styles.decorativeBlob}>
+              <Text style={styles.coverFallback}>🎧</Text>
+            </View>
           )}
         </View>
 
@@ -80,7 +90,10 @@ const PlaylistCard = ({
           <View style={styles.metaRow}>
             <View style={styles.trackBadge}>
               <Text style={styles.trackBadgeText}>
-                {playlist.totalSongs} tracks
+                {playlist.songList.length === 0
+                  ? playlist.totalSongs
+                  : playlist.songList.length}{' '}
+                tracks
               </Text>
             </View>
           </View>

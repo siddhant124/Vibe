@@ -13,16 +13,7 @@ import {
 } from '@react-native-firebase/auth';
 import { ToastProvider } from 'react-native-toast-notifications';
 import { Linking } from 'react-native';
-
-const linking = {
-  prefixes: ['vibe://', 'https://vibe-one-lake.vercel.app'],
-
-  config: {
-    screens: {
-      DashboardBottomTabNavigaror: '*',
-    },
-  },
-};
+import { useDeepLinkStore } from './src/zustand/deepLinkStore';
 
 const App = () => {
   const auth = getAuth();
@@ -30,6 +21,24 @@ const App = () => {
   // Set an initializing state whilst Firebase connects
   const [initializing, setInitializing] = useState(true);
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
+
+  const setPendingDeepLink = useDeepLinkStore(
+    state => state.setPendingDeepLink,
+  );
+
+  useEffect(() => {
+    Linking.getInitialURL().then(url => {
+      if (url) {
+        setPendingDeepLink(url);
+      }
+    });
+
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      setPendingDeepLink(url);
+    });
+
+    return () => subscription.remove();
+  }, []);
 
   // Handle user state changes
   function handleAuthStateChanged(userData: any) {
@@ -66,7 +75,7 @@ const App = () => {
       style={{ borderRadius: 99 }}
     >
       <SafeAreaProvider>
-        <NavigationContainer theme={MyDarkTheme} linking={linking}>
+        <NavigationContainer theme={MyDarkTheme}>
           <MainStackNavigator user={user} />
         </NavigationContainer>
       </SafeAreaProvider>

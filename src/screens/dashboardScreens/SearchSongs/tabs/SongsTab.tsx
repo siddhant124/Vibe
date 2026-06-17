@@ -16,6 +16,7 @@ import { ColorList } from '../../../../constants/colors';
 import { RBSheetRef } from '../../../../type/commonType';
 import SongOptionsBottomSheet from '../../../../common/SongOptionsBottomSheet';
 import { SongResponseType } from '../../../../type/SearchSongByQueryType';
+import { decodeHtmlEntities } from '../../../../utils/Utility';
 
 const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
@@ -90,7 +91,7 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
 
             <View style={styles.content}>
               <Text style={styles.title} numberOfLines={1}>
-                {item.name.replaceAll('&quot;', '"')}
+                {decodeHtmlEntities(item.name)}
               </Text>
 
               <Text style={styles.artist} numberOfLines={1}>

@@ -50,10 +50,14 @@ const ActionButton = ({ icon, label, onPress }: any) => (
 );
 
 const LikeShareDownloadComponent = ({
+  songName,
   songId,
+  album,
   handleAddPlaylistClicked,
 }: {
+  songName: string;
   songId: string;
+  album: string;
   handleAddPlaylistClicked: () => void;
 }) => {
   return (
@@ -80,7 +84,7 @@ const LikeShareDownloadComponent = ({
       <ActionButton
         icon={<ArrowTopRightOnSquareIcon size={22} color={ColorList.white} />}
         label="Share"
-        onPress={() => handleshareSongClick(songId)}
+        onPress={() => handleshareSongClick(songName, album, songId)}
       />
 
       <ActionButton

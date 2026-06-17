@@ -129,6 +129,7 @@ export const styles = StyleSheet.create({
     padding: moderateScale(10),
     borderRadius: moderateScale(14),
     marginVertical: moderateScale(8),
+    gap: moderateScale(16),
   },
   playlistItemCover: {
     width: moderateScale(50),
@@ -136,6 +137,16 @@ export const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
     marginRight: moderateScale(14),
     backgroundColor: '#2a2a2a',
+  },
+  decorativeBlob: {
+    borderRadius: 15,
+    borderWidth: 1,
+    padding: 12,
+    borderColor: ColorList.gray2,
+  },
+  coverFallback: {
+    fontSize: moderateScale(24),
+    color: ColorList.white,
   },
   playlistItemDetails: {
     flex: 1,

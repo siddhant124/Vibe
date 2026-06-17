@@ -15,17 +15,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
-import {
-  ChevronLeftIcon,
-} from 'react-native-heroicons/outline';
-import {
-  ChevronDoubleUpIcon,
-} from 'react-native-heroicons/solid';
+import { ChevronLeftIcon } from 'react-native-heroicons/outline';
+import { ChevronDoubleUpIcon } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
-import {
-  getArtistsImageUrl,
-} from '../../utils/Utility';
+import { decodeHtmlEntities, getArtistsImageUrl } from '../../utils/Utility';
 import ArtistLanguageBS from '../../common/ArtistLanguageBS';
 import { RBSheetRef } from '../../type/commonType';
 import SongsQueueBottomSheet from '../../common/SongsQueueBottomSheet';
@@ -173,7 +167,9 @@ export const ExpandedMusicPlayer = () => {
             />
 
             <LikeShareDownloadComponent
+              songName={activeTrack?.title ?? ''}
               songId={activeTrack?.id ?? ''}
+              album={activeTrack?.album ?? ''}
               handleAddPlaylistClicked={handleAddPlaylistClicked}
             />
           </View>
@@ -190,7 +186,7 @@ export const ExpandedMusicPlayer = () => {
                 marqueeDelay={1000}
                 style={styles.title}
               >
-                {activeTrack?.title?.replaceAll?.('&quot;', '"') ?? ''}
+                {decodeHtmlEntities(activeTrack?.title ?? '')}
               </TextTicker>
 
               {artistData?.type === 'images' ? (
@@ -237,7 +233,7 @@ export const ExpandedMusicPlayer = () => {
                 </View>
               ) : (
                 <Text numberOfLines={1} style={styles.subtitle}>
-                  {activeTrack?.artist}
+                  {decodeHtmlEntities(activeTrack?.artist ?? '')}
                 </Text>
               )}
             </View>

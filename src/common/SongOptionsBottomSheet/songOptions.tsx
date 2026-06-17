@@ -55,7 +55,7 @@ export const buildSongOptions = ({
     id: 'share',
     title: 'Share',
     icon: <ArrowTopRightOnSquareIcon color={ColorList.white} size={20} />,
-    onPress: () => handleshareSongClick(item?.id ?? ''),
+    onPress: () => handleshareSongClick(item?.name ?? '', item?.album?.name ?? "", item?.id ?? ''),
   },
   {
     id: 'playlist',

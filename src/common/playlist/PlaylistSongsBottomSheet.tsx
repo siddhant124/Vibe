@@ -7,13 +7,12 @@ import SongsListComponent from '../SongsListComponent';
 import SheetHeader from '../components/SheetHeader';
 import DeleteToolbar from '../components/DeleteToolbar';
 import { HEIGHT } from '../../constants/constantValues';
-import {
-  XMarkIcon,
-} from 'react-native-heroicons/outline';
+import { XMarkIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../../constants/colors';
 import SongOptionsBottomSheet from '../SongOptionsBottomSheet';
 import { SongResponseType } from '../../type/SearchSongByQueryType';
 import { PlayListState, usePlaylistStore } from '../../zustand/playlistStore';
+import { fbRemoveSongsFromPlaylist } from '../../services/firebasePlaylistService';
 
 const PlaylistSongsBottomSheet = ({
   playlistSongListBSRef,
@@ -43,9 +42,10 @@ const PlaylistSongsBottomSheet = ({
     setSelectedSongIdforDelete([]);
   }, []);
 
-  const handleDeleteSelectedPlSongs = () => {
+  const handleDeleteSelectedPlSongs = async () => {
     if (playListData) {
       removeSongsFromPlaylist(playListData.id, selectedSongIdforDelete);
+      await fbRemoveSongsFromPlaylist(playListData.id, selectedSongIdforDelete);
       setSelectedSongIdforDelete([]);
       shetSowDeleteSongFromPl(false);
     }
@@ -85,10 +85,19 @@ const PlaylistSongsBottomSheet = ({
         </TouchableOpacity>
       </View>
 
-      {!showDeleteSongFromPl && <SheetHeader playListData={playListData} total={currentPlaylist?.songList.length} />}
+      {!showDeleteSongFromPl && (
+        <SheetHeader
+          playListData={playListData}
+          total={currentPlaylist?.songList.length}
+        />
+      )}
 
       {showDeleteSongFromPl && (
-        <DeleteToolbar count={selectedSongIdforDelete.length} onCancel={handleCanclePress} onDelete={handleDeleteSelectedPlSongs} />
+        <DeleteToolbar
+          count={selectedSongIdforDelete.length}
+          onCancel={handleCanclePress}
+          onDelete={handleDeleteSelectedPlSongs}
+        />
       )}
 
       <SongsListComponent

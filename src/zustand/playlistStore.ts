@@ -7,11 +7,15 @@ export type PlayListState = {
   id: string;
   totalSongs: number;
   playlistName: string;
+  thumbnailImage: string;
   songList: SongResponseType[];
+  isHydrated: boolean;
 };
 
 type PlaylistStore = {
   playlists: PlayListState[];
+  setPlaylists: (playlists: PlayListState[]) => void;
+  hydratePlaylistSongs: (playlistId: string, songs: SongResponseType[]) => void;
   addPlaylist: (playlist: PlayListState) => void;
   removeSongsFromPlaylist: (
     playlistId: string,
@@ -19,12 +23,28 @@ type PlaylistStore = {
   ) => void;
   removePlaylist: (id: string[]) => void;
   appendSongToPlaylist: (playlistId: string, song: SongResponseType) => void;
+  clearPlaylistData: () => void;
 };
 
 export const usePlaylistStore = create<PlaylistStore>()(
   persist(
     set => ({
       playlists: [],
+
+      setPlaylists: playlists => set({ playlists }),
+
+      hydratePlaylistSongs: (playlistId, songs) =>
+        set(state => ({
+          playlists: state.playlists.map(p =>
+            p.id === playlistId
+              ? {
+                  ...p,
+                  songList: songs,
+                  isHydrated: true,
+                }
+              : p,
+          ),
+        })),
 
       addPlaylist: playlist =>
         set(state => ({ playlists: [...state.playlists, playlist] })),
@@ -70,10 +90,13 @@ export const usePlaylistStore = create<PlaylistStore>()(
                   ...p,
                   songList: [...p.songList, song],
                   totalSongs: p.totalSongs + 1,
+                  isHydrated: true,
                 }
               : p;
           }),
         })),
+
+      clearPlaylistData: () => set({ playlists: [] }),
     }),
     {
       name: 'playlist-storage',
