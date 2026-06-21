@@ -100,7 +100,7 @@ const DashboardBottomTabNavigaror = () => {
   );
 
   const handleDeepLink = async (url: string) => {
-    if(url.startsWith("trackplayer://notification.click")) return;
+    if (url.startsWith('trackplayer://notification.click')) return;
     setShowDeepLinkLoader(true);
     const match = url.match(/songId\/([^/?]+)/);
     if (!match || !match[1]) {
@@ -131,9 +131,13 @@ const DashboardBottomTabNavigaror = () => {
       await TrackPlayer.play();
       appendSongHistory([deepLinkSong[0]], 0, null);
       await addSongHistoryToFirebase(deepLinkSong[0]);
+      setPendingDeepLink(null);
+      setShowDeepLinkLoader(false);
     } catch (error) {
       console.log('Deep link handling failed', error);
+      setPendingDeepLink(null);
       setShowSongNotFoundBanner(true);
+      setShowDeepLinkLoader(false);
     } finally {
       setPendingDeepLink(null);
       setShowDeepLinkLoader(false);

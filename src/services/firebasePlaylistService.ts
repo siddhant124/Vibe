@@ -2,19 +2,27 @@ import { SongResponseType } from '../type/SearchSongByQueryType';
 import { formattedDate } from '../utils/Utility';
 import { PlayListState, usePlaylistStore } from '../zustand/playlistStore';
 import { useUserStore } from '../zustand/userData';
-import firestore from '@react-native-firebase/firestore';
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  updateDoc,
+  getDocs,
+  writeBatch,
+  increment,
+} from '@react-native-firebase/firestore';
+
+const db = getFirestore();
 
 export const fbCreatePlaylist = async (playlistData: PlayListState) => {
   const userId = useUserStore.getState().user?.userID;
   if (!userId) return;
 
-  const playlistRef = firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists')
-    .doc(playlistData.id);
+  const playlistRef = doc(db, 'Users', userId, 'Playlists', playlistData.id);
 
-  await playlistRef.set({
+  // Create playlist document
+  await setDoc(playlistRef, {
     id: playlistData.id,
     playlistName: playlistData.playlistName,
     totalSongs: playlistData.totalSongs,
@@ -22,11 +30,21 @@ export const fbCreatePlaylist = async (playlistData: PlayListState) => {
     createdAt: formattedDate,
   });
 
-  // Optional: save initial songs
-  const batch = firestore().batch();
+  // Save songs in batch
+  const batch = writeBatch(db);
 
   playlistData.songList.forEach(song => {
-    batch.set(playlistRef.collection('Songs').doc(song.id), song);
+    const songRef = doc(
+      db,
+      'Users',
+      userId,
+      'Playlists',
+      playlistData.id,
+      'Songs',
+      song.id,
+    );
+
+    batch.set(songRef, song);
   });
 
   await batch.commit();
@@ -42,21 +60,27 @@ export const fbAddSongToPlaylist = async (
   const playlists = usePlaylistStore.getState().playlists;
   const playlist = playlists.find(p => p.id === playlistId);
 
-  const playlistRef = firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists')
-    .doc(playlistId);
+  const playlistRef = doc(db, 'Users', userId, 'Playlists', playlistId);
 
-  await playlistRef.collection('Songs').doc(song.id).set(song);
+  const songRef = doc(
+    db,
+    'Users',
+    userId,
+    'Playlists',
+    playlistId,
+    'Songs',
+    song.id,
+  );
+
+  await setDoc(songRef, song);
 
   const thumbnailImg =
     playlist?.totalSongs === 0
       ? song.image?.[2]?.url ?? ''
       : playlist?.thumbnailImage ?? '';
 
-  await playlistRef.update({
-    totalSongs: firestore.FieldValue.increment(1),
+  await updateDoc(playlistRef, {
+    totalSongs: increment(1),
     thumbnailImage: thumbnailImg,
   });
 };
@@ -74,30 +98,33 @@ export const fbRemoveSongsFromPlaylist = async (
 
   if (!playlist) return;
 
-  const playlistRef = firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists')
-    .doc(playlistId);
+  const playlistRef = doc(db, 'Users', userId, 'Playlists', playlistId);
 
-  const batch = firestore().batch();
+  const batch = writeBatch(db);
 
-  // Delete songs from Firestore
+  // Delete selected songs
   songIds.forEach(songId => {
-    batch.delete(playlistRef.collection('Songs').doc(songId));
+    const songRef = doc(
+      db,
+      'Users',
+      userId,
+      'Playlists',
+      playlistId,
+      'Songs',
+      songId,
+    );
+
+    batch.delete(songRef);
   });
 
-  // Calculate remaining songs locally
+  // Update metadata
   const updatedSongs = playlist.songList.filter(
     song => !songIds.includes(song.id),
   );
 
   const thumbnailImage =
-    playlist.songList.length === 0 || playlist.totalSongs === 0
-      ? ''
-      : updatedSongs[0]?.image?.[2]?.url ?? '';
+    updatedSongs.length === 0 ? '' : updatedSongs[0]?.image?.[2]?.url ?? '';
 
-  // Update playlist metadata
   batch.update(playlistRef, {
     totalSongs: updatedSongs.length,
     thumbnailImage,
@@ -110,19 +137,25 @@ export const fbDeleteWholePlayList = async (playlistIds: string[]) => {
   const userId = useUserStore.getState().user?.userID;
   if (!userId) return;
 
-  const playlistsRef = firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists');
-
   for (const playlistId of playlistIds) {
-    const batch = firestore().batch();
-    const playlistRef = playlistsRef.doc(playlistId);
-    const songsSnapshot = await playlistRef.collection('Songs').get();
+    const batch = writeBatch(db);
+
+    const songsCollectionRef = collection(
+      db,
+      'Users',
+      userId,
+      'Playlists',
+      playlistId,
+      'Songs',
+    );
+
+    const songsSnapshot = await getDocs(songsCollectionRef);
 
     songsSnapshot.docs.forEach(songDoc => {
       batch.delete(songDoc.ref);
     });
+
+    const playlistRef = doc(db, 'Users', userId, 'Playlists', playlistId);
 
     batch.delete(playlistRef);
 
@@ -134,17 +167,15 @@ export const fbFetchAllPlaylist = async (): Promise<PlayListState[]> => {
   const userId = useUserStore.getState().user?.userID;
   if (!userId) return [];
 
-  const snapshot = await firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists')
-    .get();
+  const playlistsRef = collection(db, 'Users', userId, 'Playlists');
 
-  return snapshot.docs.map(doc => ({
-    id: doc.id,
-    playlistName: doc.data().playlistName,
-    totalSongs: doc.data().totalSongs,
-    thumbnailImage: doc.data().thumbnailImage ?? '',
+  const snapshot = await getDocs(playlistsRef);
+
+  return snapshot.docs.map(docSnap => ({
+    id: docSnap.id,
+    playlistName: docSnap.data().playlistName,
+    totalSongs: docSnap.data().totalSongs,
+    thumbnailImage: docSnap.data().thumbnailImage ?? '',
     songList: [],
     isHydrated: false,
   }));
@@ -156,13 +187,16 @@ export const fbFetchPlaylistSongs = async (
   const userId = useUserStore.getState().user?.userID;
   if (!userId) return [];
 
-  const snapshot = await firestore()
-    .collection('Users')
-    .doc(userId)
-    .collection('Playlists')
-    .doc(playlistId)
-    .collection('Songs')
-    .get();
+  const songsRef = collection(
+    db,
+    'Users',
+    userId,
+    'Playlists',
+    playlistId,
+    'Songs',
+  );
 
-  return snapshot.docs.map(doc => doc.data() as SongResponseType);
+  const snapshot = await getDocs(songsRef);
+
+  return snapshot.docs.map(docSnap => docSnap.data() as SongResponseType);
 };

@@ -9,7 +9,7 @@ import { WIDTH } from '../constants/constantValues';
 
 export const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: ColorList.black,
   },
 
