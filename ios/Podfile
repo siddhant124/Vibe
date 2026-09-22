@@ -84,10 +84,21 @@ abstract_target 'VibeApp' do
 
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
+        # Force all CocoaPods targets to use iOS 15+
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
         config.build_settings['SWIFT_VERSION'] = '5'
         config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'NO'
         config.build_settings['ONLY_ACTIVE_ARCH'] = 'YES'
         config.build_settings['SWIFT_ENABLE_EXPLICIT_MODULES'] = 'NO'
+
+        # Fix FirebaseAuth-Swift.h not found for RNFBApp/RNFBAuth
+        # Firebase.h umbrella imports <FirebaseAuth/FirebaseAuth-Swift.h> which
+        # is generated into the FirebaseAuth build dir. We must add that dir to
+        # HEADER_SEARCH_PATHS so the compiler can resolve it.
+        if ['RNFBApp', 'RNFBAuth', 'RNFBFirestore'].include?(target.name)
+          config.build_settings['HEADER_SEARCH_PATHS'] =
+            '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/FirebaseAuth/Swift Compatibility Header"'
+        end
       end
     end
 

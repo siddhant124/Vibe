@@ -11,6 +11,10 @@ import {
   getDocs,
   writeBatch,
   increment,
+  serverTimestamp,
+  query,
+  orderBy,
+  limit,
 } from '@react-native-firebase/firestore';
 
 const db = getFirestore();
@@ -44,7 +48,10 @@ export const fbCreatePlaylist = async (playlistData: PlayListState) => {
       song.id,
     );
 
-    batch.set(songRef, song);
+    batch.set(songRef, {
+      ...song,
+      addedAt: serverTimestamp(),
+    });
   });
 
   await batch.commit();
@@ -72,7 +79,10 @@ export const fbAddSongToPlaylist = async (
     song.id,
   );
 
-  await setDoc(songRef, song);
+  await setDoc(songRef, {
+    ...song,
+    addedAt: serverTimestamp(),
+  });
 
   const thumbnailImg =
     playlist?.totalSongs === 0
@@ -196,7 +206,14 @@ export const fbFetchPlaylistSongs = async (
     'Songs',
   );
 
-  const snapshot = await getDocs(songsRef);
+  const firstSnapshot = await getDocs(query(songsRef, limit(1)));
 
-  return snapshot.docs.map(docSnap => docSnap.data() as SongResponseType);
+  const hasAddedAt =
+    !firstSnapshot.empty && firstSnapshot.docs[0].data().addedAt != null;
+
+  const snapshot = hasAddedAt
+    ? await getDocs(query(songsRef, orderBy('addedAt', 'asc')))
+    : await getDocs(songsRef);
+
+  return snapshot.docs.map(doc => doc.data() as SongResponseType);
 };

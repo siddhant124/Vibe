@@ -51,6 +51,7 @@ import { useDeepLinkStore } from '../../../zustand/deepLinkStore';
 import { ScreenNames } from '../../../common/ScreenNames';
 import SongNotFoundModal from '../../../common/modal/SongNotFoundModal';
 import { ColorList } from '../../../constants/colors';
+import { moderateScale } from 'react-native-size-matters';
 
 const HomeScreen = ({ navigation }: { navigation: any }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
@@ -311,8 +312,6 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
             <FastImage
               source={require('../../../assets/images/app_icon.png')}
               style={{
-                width: 30,
-                height: 30,
                 opacity: 0.7,
               }}
             />
@@ -325,7 +324,7 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{
-            paddingBottom: 20,
+            paddingBottom: moderateScale(20),
           }}
         >
           {/* Carousel */}
@@ -337,8 +336,8 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
 
           <View
             style={{
-              marginTop: 25,
-              gap: 25,
+              marginTop: moderateScale(25),
+              gap: moderateScale(25),
             }}
           >
             {SONG_CATEGORIES.map(cat => (

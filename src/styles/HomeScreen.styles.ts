@@ -39,8 +39,8 @@ export const styles = StyleSheet.create({
   },
 
   card: {
-    width: WIDTH * 0.95,
-    marginHorizontal: WIDTH * 0.03,
+    width: moderateScale(WIDTH * 0.95),
+    marginHorizontal: moderateScale(WIDTH * 0.03),
     height: moderateScale(180),
     borderRadius: moderateScale(16),
     borderWidth: 1,

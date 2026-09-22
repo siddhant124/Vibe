@@ -7,15 +7,12 @@ import { StatusBar } from 'react-native';
 const LayoutScreen = ({ children }: { children: React.ReactNode }) => {
   return (
     <SafeAreaView
-      edges={['top']}
       style={{
         flex: 1,
         backgroundColor: ColorList.black,
-        marginTop: 16,
       }}
     >
-      <StatusBar backgroundColor={ColorList.black} />
-
+      <StatusBar animated barStyle="light-content" />
       {children}
     </SafeAreaView>
   );
