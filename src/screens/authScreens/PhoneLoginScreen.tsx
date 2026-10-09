@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import { View, Text, Pressable } from 'react-native';
 import React, { useState } from 'react';
 import { ChevronLeftIcon } from 'react-native-heroicons/outline';
@@ -33,7 +34,7 @@ const PhoneLoginScreen = ({ navigation }: any) => {
             },
           ]}
         >
-          <ChevronLeftIcon size={28} color={ColorList.white} />
+          <ChevronLeftIcon size={moderateScale(28)} color={ColorList.white} />
         </Pressable>
 
         <View style={styles.contentContainer}>

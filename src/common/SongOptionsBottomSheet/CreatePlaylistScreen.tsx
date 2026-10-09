@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React, { useState } from 'react';
 import {
   Animated,
@@ -50,7 +51,7 @@ const CreatePlaylistScreen = ({
           onPress={onBack}
           style={styles.circleButton}
         >
-          <ArrowLongLeftIcon size={24} color={ColorList.white} />
+          <ArrowLongLeftIcon size={moderateScale(24)} color={ColorList.white} />
         </TouchableOpacity>
 
         <Text style={styles.createTitle}>New Playlist</Text>
@@ -77,7 +78,7 @@ const CreatePlaylistScreen = ({
         <Text
           style={{
             color: '#FF6B6B',
-            fontSize: 12,
+            fontSize: moderateScale(12),
           }}
         >
           {error}

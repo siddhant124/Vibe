@@ -1,10 +1,10 @@
-/* eslint-disable react-native/no-inline-styles */
 import {
   View,
   Text,
   FlatList,
   Pressable,
   ActivityIndicator,
+  StyleSheet,
 } from 'react-native';
 import React, { useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
@@ -13,48 +13,77 @@ import { ChevronRightIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../constants/colors';
 import { RBSheetRef } from '../type/commonType';
 import ArtistLanguageBS from './ArtistLanguageBS';
+import { moderateScale } from 'react-native-size-matters';
 
-const MoreSongsCard = ({ onMorePressed }: { onMorePressed: () => void }) => {
-  return (
-    <View
-      style={{
-        justifyContent: 'center',
-        height: 110,
-        gap: 5,
-        alignItems: 'center',
-      }}
-    >
-      <Pressable
-        onPress={() => {
-          onMorePressed();
-        }}
-        style={({ pressed }) => ({
-          borderRadius: 12,
-          borderColor: ColorList.disabledGrayBtn,
-          borderWidth: 1,
-          padding: 5,
-          elevation: 5,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
-        })}
-      >
-        <ChevronRightIcon color={ColorList.disabledGrayBtn} />
-      </Pressable>
-      <Text
-        style={{
-          color: ColorList.white,
-          fontSize: 10,
-          fontWeight: 'bold',
-        }}
-      >
-        More
-      </Text>
-    </View>
-  );
-};
+const styles = StyleSheet.create({
+  section: {
+    gap: moderateScale(13),
+  },
+  sectionHeader: {
+    paddingHorizontal: moderateScale(18),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionEyebrow: {
+    color: '#8F8986',
+    fontSize: moderateScale(10),
+    fontWeight: '700',
+    letterSpacing: moderateScale(1.2),
+    marginBottom: moderateScale(3),
+  },
+  sectionTitle: {
+    color: ColorList.white,
+    fontSize: moderateScale(21),
+    fontWeight: '700',
+  },
+  seeAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: moderateScale(2),
+    paddingVertical: moderateScale(8),
+    paddingLeft: moderateScale(8),
+  },
+  list: {
+    paddingHorizontal: moderateScale(18),
+    gap: moderateScale(14),
+  },
+  songCard: {
+    width: moderateScale(120),
+    gap: moderateScale(7),
+  },
+  albumArt: {
+    width: moderateScale(120),
+    height: moderateScale(120),
+    borderRadius: moderateScale(18),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: '#1A1718',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: moderateScale(7) },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  songName: {
+    color: '#F7F2EF',
+    fontSize: moderateScale(13),
+    fontWeight: '600',
+  },
+  songArtist: {
+    color: '#958983',
+    fontSize: moderateScale(11),
+  },
+  loading: {
+    height: moderateScale(180),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
 
 const DefaultSongsList = ({
   title,
-  bollywoodHits,
+  bollywoodHits = [],
   query,
   isLoading,
   containerStyle,
@@ -62,7 +91,7 @@ const DefaultSongsList = ({
   onSongPress,
 }: {
   title: string;
-  bollywoodHits: SongResponseType[];
+  bollywoodHits?: SongResponseType[];
   query: string;
   isLoading: boolean;
   containerStyle?: any;
@@ -73,29 +102,39 @@ const DefaultSongsList = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchQueryTitle, setSearchQueryTitle] = useState('');
 
+  const handleMorePressed = () => {
+    setSearchQueryTitle(title);
+    setSearchQuery(query);
+    setMoreBtnClicked(true);
+    setTimeout(() => {
+      refTrendingSongsBSheet.current?.open();
+    }, 0);
+  };
+
   return (
-    <View style={[{ gap: 12 }, containerStyle]}>
-      {/* Section Title */}
-      <Text
-        style={{
-          color: ColorList.white,
-          fontSize: 18,
-          fontWeight: '600',
-          paddingHorizontal: 16,
-        }}
-      >
-        {title}
-      </Text>
+    <View style={[styles.section, containerStyle]}>
+      <View style={styles.sectionHeader}>
+        <View>
+          <Text style={styles.sectionEyebrow}>EXPLORE</Text>
+          <Text style={styles.sectionTitle}>{title}</Text>
+        </View>
+        <Pressable
+          onPress={handleMorePressed}
+          accessibilityRole="button"
+          accessibilityLabel={`See all ${title}`}
+          style={({ pressed }) => [
+            styles.seeAll,
+            { opacity: pressed ? 0.6 : 1 },
+          ]}
+        >
+          <Text style={styles.sectionEyebrow}>SEE ALL</Text>
+          <ChevronRightIcon color="#8F8986" size={moderateScale(17)} />
+        </Pressable>
+      </View>
 
       {/* Loader */}
       {isLoading ? (
-        <View
-          style={{
-            alignItems: 'center',
-            height: 100,
-            justifyContent: 'center',
-          }}
-        >
+        <View style={styles.loading}>
           <ActivityIndicator color={ColorList.white} size="small" />
         </View>
       ) : (
@@ -104,75 +143,34 @@ const DefaultSongsList = ({
           showsHorizontalScrollIndicator={false}
           data={bollywoodHits}
           keyExtractor={item => item.id}
-          ListFooterComponent={
-            <MoreSongsCard
-              onMorePressed={() => {
-                console.log('first', title, ' and ', query);
-                setSearchQueryTitle(title);
-                setSearchQuery(query);
-                setMoreBtnClicked(true);
-                setTimeout(() => {
-                  refTrendingSongsBSheet.current?.open();
-                }, 0);
-              }}
-            />
-          }
           renderItem={({ item }) => (
             <Pressable
-              onPress={() => {
-                console.log('song pressed', item.name);
-                onSongPress(item);
-              }}
+              onPress={() => onSongPress(item)}
               style={({ pressed }) => [
-                {
-                  width: 110,
-                  gap: 6,
-                },
-                pressed && { transform: [{ scale: 0.97 }] },
+                styles.songCard,
+                { transform: [{ scale: pressed ? 0.96 : 1 }] },
               ]}
             >
-              {/* Album Art */}
               <FastImage
-                source={{
-                  uri: item.image[2]?.url ?? item.image[0]?.url,
-                }}
-                style={{
-                  width: 110,
-                  height: 110,
-                  borderRadius: 12,
-                  borderColor: ColorList.gray4,
-                  borderWidth: 1,
-                }}
+                source={{ uri: item.image?.[2]?.url ?? item.image?.[0]?.url }}
+                style={styles.albumArt}
               />
-
-              {/* Title */}
-              <Text
-                style={{
-                  color: ColorList.white,
-                  fontSize: 13,
-                  fontWeight: '500',
-                }}
-                numberOfLines={1}
-              >
+              <View style={{
+                gap: moderateScale(3),
+                marginStart: moderateScale(4)
+              }}>
+              <Text style={styles.songName} numberOfLines={1}>
                 {item.name.replaceAll('&quot;', '"')}
               </Text>
-
-              {/* Artist */}
-              <Text
-                style={{
-                  color: ColorList.gray8,
-                  fontSize: 11,
-                }}
-                numberOfLines={1}
-              >
+              <Text style={styles.songArtist} numberOfLines={1}>
                 {item.artists?.primary?.map(a => a.name).join(', ') ??
                   'Unknown'}
               </Text>
+              </View>
             </Pressable>
           )}
           contentContainerStyle={{
-            paddingHorizontal: 16,
-            gap: 14,
+            ...styles.list,
           }}
         />
       )}

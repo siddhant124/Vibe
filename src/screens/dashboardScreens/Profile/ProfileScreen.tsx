@@ -19,6 +19,7 @@ import {
   BellIcon,
   Cog6ToothIcon,
   ArrowRightStartOnRectangleIcon,
+  ArrowLeftIcon,
   CameraIcon,
   MusicalNoteIcon,
   ClockIcon,
@@ -193,20 +194,28 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
       <View style={{ flex: 1 }}>
         {/* ── Header icons ──────────────────────────────────────────────── */}
         <View style={styles.profileHeader}>
-          <Pressable style={styles.headerIcon}>
-            <PencilSquareIcon color={ColorList.white} size={22} />
+          <Pressable
+            style={styles.headerIcon}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <ArrowLeftIcon color={ColorList.white} size={moderateScale(22)} />
           </Pressable>
           <Pressable style={styles.headerIcon}>
-            <BellIcon color={ColorList.white} size={22} />
+            <PencilSquareIcon color={ColorList.white} size={moderateScale(22)} />
           </Pressable>
           <Pressable style={styles.headerIcon}>
-            <Cog6ToothIcon color={ColorList.white} size={22} />
+            <BellIcon color={ColorList.white} size={moderateScale(22)} />
+          </Pressable>
+          <Pressable style={styles.headerIcon}>
+            <Cog6ToothIcon color={ColorList.white} size={moderateScale(22)} />
           </Pressable>
           <Pressable
             style={styles.headerIcon}
             onPress={() => setIsSignOutModalVisible(true)}
           >
-            <ArrowRightStartOnRectangleIcon color="#FF6B6B" size={22} />
+            <ArrowRightStartOnRectangleIcon color="#FF6B6B" size={moderateScale(22)} />
           </Pressable>
         </View>
 
@@ -276,7 +285,7 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
                   zIndex: 999,
                 }}
               >
-                <CameraIcon color={ColorList.white} size={13} />
+                <CameraIcon color={ColorList.white} size={moderateScale(13)} />
               </Animated.View>
             </Animated.View>
 
@@ -334,8 +343,8 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
               <View style={styles.statCard}>
                 <MusicalNoteIcon
                   color="#A259FF"
-                  size={16}
-                  style={{ marginBottom: 4 }}
+                  size={moderateScale(16)}
+                  style={{ marginBottom: moderateScale(4) }}
                 />
                 <Text style={styles.statNumber}>{totalPlayed}</Text>
                 <Text style={styles.statLabel}>Songs Played</Text>
@@ -351,8 +360,8 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
               <View style={styles.statCard}>
                 <ClockIcon
                   color="#7EE7FA"
-                  size={16}
-                  style={{ marginBottom: 4 }}
+                  size={moderateScale(16)}
+                  style={{ marginBottom: moderateScale(4) }}
                 />
                 <Text style={styles.statNumber}>{listenTimeLabel}</Text>
                 <Text style={styles.statLabel}>Listen Time</Text>
@@ -426,7 +435,7 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
                           style={styles.recentThumbImg}
                         />
                       ) : (
-                        <MusicalNoteIcon color="#A259FF" size={16} />
+                        <MusicalNoteIcon color="#A259FF" size={moderateScale(16)} />
                       )}
                     </View>
                     <View style={{ flex: 1 }}>

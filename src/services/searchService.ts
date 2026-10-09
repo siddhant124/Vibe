@@ -2,6 +2,7 @@ import api from '../axios/apiInterceptor';
 import {
   ALBUM_SEARCH,
   ARTIST_SEARCH,
+  GET_NEW_RELEASE_SONGS,
   GLOBAL_SEARCH,
   PLAYLIST_SEARCH,
   SONG_SEARCH,
@@ -136,3 +137,22 @@ export const searchPlaylist = async (
     throw error;
   }
 };
+
+export const getNewReleaseSongs = async (
+  page: number = 0,
+  limit: number = 10,
+) => {
+  try {
+    const response = await api.get(GET_NEW_RELEASE_SONGS, {
+      params: {
+        page,
+        limit,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch:', error);
+    throw error;
+  }
+};
+

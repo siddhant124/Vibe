@@ -1,20 +1,11 @@
 /* eslint-disable react-native/no-inline-styles */
-import { View, Text, FlatList, Pressable, Dimensions } from 'react-native';
+import { View, Text, FlatList, Pressable } from 'react-native';
 import React, { Dispatch, SetStateAction } from 'react';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import FastImage from '@d11/react-native-fast-image';
+import { moderateScale } from 'react-native-size-matters';
 import { ArtistsData } from '../../../constants/constantValues';
 import { RBSheetRef } from '../../../type/commonType';
-import { ColorList } from '../../../constants/colors';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
-// Calculate responsive item size for 4 columns
-const HORIZONTAL_PADDING = 32; // Total horizontal padding (16 * 2)
-const GAP = 16; // Gap between items
-const NUM_COLUMNS = 4;
-const ITEM_SIZE =
-  (SCREEN_WIDTH - HORIZONTAL_PADDING - GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
 
 const ArtistBlock = ({
   refTrendingSongsBSheet,
@@ -34,22 +25,23 @@ const ArtistBlock = ({
 }) => {
   return (
     <View style={styles.artistContainer}>
-      {/* Artists */}
-      <Text style={styles.sectionTitle}>Popular Artists</Text>
+      <View style={styles.sectionHeading}>
+        <Text style={styles.sectionEyebrow}>YOUR NEXT FAVORITE</Text>
+        <Text style={styles.sectionTitle}>Popular artists</Text>
+      </View>
 
       <FlatList
         data={ArtistsData}
-        numColumns={NUM_COLUMNS}
+        horizontal
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item, index) => `${item.name}_${index}`}
-        columnWrapperStyle={{ gap: GAP }}
-        contentContainerStyle={{}}
-        style={styles.artistFlatList}
+        contentContainerStyle={styles.artistFlatList}
         renderItem={({ item }) => (
           <Pressable
-            style={({ pressed }) => ({
-              transform: [{ scale: pressed ? 0.97 : 1 }],
-            })}
+            style={({ pressed }) => [
+              styles.artistItem,
+              pressed && styles.artistItemPressed,
+            ]}
             onPress={() => {
               setSelectedLang(`Top Hits of ${item.name}`);
               setBottomSheettitle(item.name);
@@ -62,20 +54,18 @@ const ArtistBlock = ({
           >
             <FastImage
               source={{ uri: item.link }}
-              style={{
-                width: ITEM_SIZE,
-                height: ITEM_SIZE,
-                borderRadius: ITEM_SIZE / 2,
-                borderWidth: 1,
-                borderColor: ColorList.gray6,
-              }}
+              style={styles.artistImage}
             />
+            <Text style={styles.artistName} numberOfLines={1}>
+              {item.name}
+            </Text>
           </Pressable>
         )}
       />
-      <Text style={[styles.sectionTitle, styles.browseTitle]}>
-        Browse by Language
-      </Text>
+      <View style={[styles.sectionHeading, styles.languageSectionHeading]}>
+        <Text style={styles.sectionEyebrow}>EXPLORE BY MOOD</Text>
+        <Text style={styles.sectionTitle}>Browse by language</Text>
+      </View>
     </View>
   );
 };

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import { Modal, View, Text, Pressable } from 'react-native';
 import { ColorList } from '../constants/colors';
@@ -36,11 +37,11 @@ export const ErrorModal = ({
           {/* Error Icon */}
           <View style={styles.errorIcon}>
             {requiredFor === 'alert' ? (
-              <ExclamationMark size={35} />
+              <ExclamationMark size={moderateScale(35)} />
             ) : (
               <ArrowRightStartOnRectangleIcon
                 color={ColorList.white}
-                size={35}
+                size={moderateScale(35)}
               />
             )}
           </View>
@@ -54,7 +55,7 @@ export const ErrorModal = ({
           <View
             style={{
               flexDirection: 'row',
-              gap: 30,
+              gap: moderateScale(30),
             }}
           >
             {showNegativeCTA && (

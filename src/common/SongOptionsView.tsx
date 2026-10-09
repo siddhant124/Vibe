@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import { Text, TouchableOpacity } from 'react-native';
 import React from 'react';
@@ -22,7 +23,7 @@ const SongOptionsView = ({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
+        gap: moderateScale(14),
         opacity: isDisabled ? 0.5 : 1
       }}
     >
@@ -32,7 +33,7 @@ const SongOptionsView = ({
           color: ColorList.white,
           textAlign: 'center',
           fontWeight: 'semibold',
-          fontSize: 16,
+          fontSize: moderateScale(16),
         }}
       >
         {title}

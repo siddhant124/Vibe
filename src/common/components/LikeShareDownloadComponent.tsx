@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import React from 'react';
 import {
   HeartIcon,
@@ -10,42 +10,43 @@ import { handleshareSongClick } from '../../utils/Utility';
 import AddToPlayListIcon from '../../assets/vectorImages/AddToPlayListIcon';
 import { moderateScale } from 'react-native-size-matters';
 
+const styles = StyleSheet.create({
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: moderateScale(10),
+    marginTop: moderateScale(10),
+  },
+  actionButton: {
+    width: moderateScale(44),
+    alignItems: 'center',
+    paddingVertical: moderateScale(2),
+    borderRadius: moderateScale(14),
+  },
+  iconContainer: {
+    width: moderateScale(34),
+    height: moderateScale(34),
+    borderRadius: moderateScale(99),
+    backgroundColor: 'rgba(255,255,255,0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.17)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
+
 const ActionButton = ({ icon, label, onPress }: any) => (
   <TouchableOpacity
     activeOpacity={0.8}
     onPress={onPress}
-    style={{
-      alignItems: 'center',
-      gap: 8,
-    }}
+    style={styles.actionButton}
+    accessibilityRole="button"
+    accessibilityLabel={label}
   >
-    <View
-      style={{
-        width: moderateScale(54),
-        height: moderateScale(54),
-        borderRadius: moderateScale(27),
-
-        backgroundColor: 'rgba(255,255,255,0.06)',
-
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.08)',
-
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <View style={styles.iconContainer}>
       {icon}
     </View>
-
-    <Text
-      style={{
-        color: ColorList.gray4,
-        fontSize: moderateScale(12),
-        fontWeight: '600',
-      }}
-    >
-      {label}
-    </Text>
   </TouchableOpacity>
 );
 
@@ -61,34 +62,22 @@ const LikeShareDownloadComponent = ({
   handleAddPlaylistClicked: () => void;
 }) => {
   return (
-    <View
-      style={{
-        flexDirection: 'row',
-        justifyContent: 'space-evenly',
-        marginTop: 6,
-        paddingHorizontal: 20,
-      }}
-    >
-      <ActionButton
-        icon={<HeartIcon size={22} color={ColorList.white} />}
-        label="Like"
-        onPress={() => {}}
-      />
+    <View style={styles.actions}>
 
       <ActionButton
-        icon={<AddToPlayListIcon size={22} />}
+        icon={<AddToPlayListIcon size={moderateScale(22)} />}
         label="Add to playlist"
         onPress={handleAddPlaylistClicked}
       />
 
       <ActionButton
-        icon={<ArrowTopRightOnSquareIcon size={22} color={ColorList.white} />}
+        icon={<ArrowTopRightOnSquareIcon size={moderateScale(22)} color={ColorList.white} />}
         label="Share"
         onPress={() => handleshareSongClick(songName, album, songId)}
       />
 
       <ActionButton
-        icon={<ArrowDownTrayIcon size={22} color={ColorList.white} />}
+        icon={<ArrowDownTrayIcon size={moderateScale(22)} color={ColorList.white} />}
         label="Download"
         onPress={() => {}}
       />

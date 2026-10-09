@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { moderateScale } from "react-native-size-matters";
+import { View, Text, TouchableOpacity, useWindowDimensions } from 'react-native';
 import React, { useEffect } from 'react';
 import Slider from '@react-native-community/slider';
 import {
@@ -14,7 +15,6 @@ import ShuffleIcon from '../assets/vectorImages/ShuffleIcon';
 import SkipNextTrack from '../assets/vectorImages/SkipNextTrack';
 import SkipPreviousTrack from '../assets/vectorImages/SkipPreviousTrack';
 import { ColorList } from '../constants/colors';
-import { sizes } from '../screens/dashboardScreens/ExpandedMusicPlayer';
 import { formatSeconds } from '../utils/Utility';
 import { styles } from '../styles/ExpandedMusicPlayer.styles';
 import useTrackPlayer from '../hooks/useTrackPlayer';
@@ -24,6 +24,15 @@ import useTrackProgress from '../hooks/useTrackProgress';
 import { useQueueStore } from '../zustand/queueStore';
 
 const PlaybackControls = () => {
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const playButtonSize = Math.max(
+    46,
+    Math.min(windowWidth * 0.17, windowHeight * 0.1, 65),
+  );
+  const controlIconSize = Math.max(
+    20,
+    Math.min(windowWidth * 0.068, windowHeight * 0.06, 26),
+  );
   const { isPlaying, togglePlayPause, playNextSong, playPreviousSong } =
     useTrackPlayer();
   const { currentDuration, maxDuration } = useTrackProgress(); // ✅ only this component re-renders on tick
@@ -79,7 +88,7 @@ const PlaybackControls = () => {
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
-          marginTop: 8,
+          marginTop: moderateScale(8),
         }}
       >
         <Text style={{ color: '#FFF', opacity: 0.5 }}>
@@ -106,20 +115,20 @@ const PlaybackControls = () => {
           <FastImage
             source={require('../assets/gifs/loader_gif.gif')}
             style={{
-              width: sizes.playButtonSize,
-              height: sizes.playButtonSize,
+              width: playButtonSize,
+              height: playButtonSize,
             }}
           />
         ) : (
           <TouchableOpacity onPress={togglePlayPause}>
             {isPlaying ? (
               <PauseCircleIcon
-                size={sizes.playButtonSize}
+                size={playButtonSize}
                 color={ColorList.white}
               />
             ) : (
               <PlayCircleIcon
-                size={sizes.playButtonSize}
+                size={playButtonSize}
                 color={ColorList.white}
               />
             )}
@@ -135,7 +144,7 @@ const PlaybackControls = () => {
         </TouchableOpacity>
 
         <ArrowPathRoundedSquareIcon
-          size={sizes.controlIconSize}
+          size={controlIconSize}
           color={ColorList.white}
           opacity={0.5}
         />

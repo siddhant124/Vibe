@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React, { useRef, useState } from 'react';
 import { View, Animated, StyleSheet, Pressable } from 'react-native';
 import {
@@ -62,7 +63,7 @@ export default function FabMenu({
             toggleMenu()
           }}
           style={({ pressed }) => [
-            {paddingVertical: 8, transform: [{ scale: pressed ? 0.95 : 1 }] },
+            {paddingVertical: moderateScale(8), transform: [{ scale: pressed ? 0.95 : 1 }] },
           ]}
         >
           <Animated.View style={[styles.item, getItemStyle(index)]}>
@@ -83,7 +84,7 @@ export default function FabMenu({
             { backgroundColor: fabBtnBgColor, transform: [{ rotate }] },
           ]}
         >
-          <PlusIcon size={30} color={ColorList.black} strokeWidth={2} />
+          <PlusIcon size={moderateScale(30)} color={ColorList.black} strokeWidth={2} />
         </Animated.View>
       </Pressable>
     </View>
@@ -93,23 +94,23 @@ export default function FabMenu({
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 20,
-    right: 16,
+    bottom: moderateScale(90),
+    right: moderateScale(16),
     alignItems: 'center',
   },
   fab: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
+    width: moderateScale(42),
+    height: moderateScale(42),
+    borderRadius: moderateScale(15),
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
   },
   item: {
     backgroundColor: '#2E2E2E',
-    width: 35,
-    height: 35,
-    borderRadius: 12,
+    width: moderateScale(35),
+    height: moderateScale(35),
+    borderRadius: moderateScale(12),
     justifyContent: 'center',
     alignItems: 'center',
   },

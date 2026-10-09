@@ -72,7 +72,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(18),
     color: ColorList.white,
     fontWeight: '800',
-    letterSpacing: 0.2,
+    letterSpacing: moderateScale(0.2),
   },
   bioText: {
     color: 'rgba(255,255,255,0.4)',
@@ -110,7 +110,7 @@ export const styles = StyleSheet.create({
     paddingVertical: moderateScale(11),
   },
   infoCardDivider: {
-    height: 1,
+    height: moderateScale(1),
     backgroundColor: 'rgba(255,255,255,0.06)',
     marginHorizontal: moderateScale(14),
   },
@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(11),
     fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: moderateScale(0.6),
   },
   infoCardValue: {
     color: ColorList.white,
@@ -146,7 +146,7 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     fontWeight: '800',
     fontSize: moderateScale(22),
-    letterSpacing: -0.5,
+    letterSpacing: moderateScale(-0.5),
   },
   statLabel: {
     color: 'rgba(255,255,255,0.38)',
@@ -154,7 +154,7 @@ export const styles = StyleSheet.create({
     marginTop: moderateScale(2),
     fontWeight: '500',
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: moderateScale(0.5),
   },
 
   // ── Fav song ──────────────────────────────────────────────────────────────
@@ -204,7 +204,7 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     fontSize: moderateScale(13),
     fontWeight: '700',
-    letterSpacing: 0.1,
+    letterSpacing: moderateScale(0.1),
   },
   clearButtonText: {
     color: '#FF6B6B',

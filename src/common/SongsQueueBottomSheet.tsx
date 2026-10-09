@@ -1,15 +1,15 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
-import { View, Text, FlatList, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import RBSheet from 'react-native-raw-bottom-sheet';
-import { HEIGHT } from '../constants/constantValues';
+import BottomSheet, { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from '../styles/ArtistLangBS.styles';
-import { RBSheetRef } from '../type/commonType';
 import { PlayCircleIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../constants/colors';
 import { SongResponseType } from '../type/SearchSongByQueryType';
-import { Bars3Icon, XMarkIcon } from 'react-native-heroicons/solid';
+import { Bars3Icon } from 'react-native-heroicons/solid';
 import { usePlayerStore } from '../zustand/playerStore';
 import TrackPlayer, {
   State,
@@ -23,10 +23,15 @@ import { useSearchStore } from '../zustand/searchStore';
 const SongsQueueBottomSheet = ({
   songsList,
   songsQueueBSRef,
+  topInset = 0,
+  onIndexChange,
 }: {
   songsList: SongResponseType[];
-  songsQueueBSRef: React.RefObject<RBSheetRef | null>;
+  songsQueueBSRef: React.RefObject<BottomSheet | null>;
+  topInset?: number;
+  onIndexChange?: (index: number) => void;
 }) => {
+  const insets = useSafeAreaInsets();
   const { activeTrack, setActiveTrack } = usePlayerStore();
   const { setShouldAutoPlay } = useSearchStore();
   const { songHistory, appendSongHistory } = useHistoryStore();
@@ -57,7 +62,7 @@ const SongsQueueBottomSheet = ({
   };
 
   const handlePlaySelectedSong = async (itemId: string) => {
-    songsQueueBSRef.current?.close()
+    songsQueueBSRef.current?.snapToIndex(0);
     setShouldAutoPlay(true);
     const trackList = await TrackPlayer.getQueue();
     const trackIndex = trackList.findIndex(t => t.id === itemId);
@@ -75,174 +80,212 @@ const SongsQueueBottomSheet = ({
     await addSongHistoryToFirebase(songsQueue[trackIndex]);
   };
 
+  const activeQueueIndex = songsQueue.findIndex(
+    song => song.id === activeTrack?.id,
+  );
+  const nextSong =
+    activeQueueIndex >= 0
+      ? songsQueue[activeQueueIndex + 1] ?? songsQueue[0]
+      : songsQueue[0];
+
   return (
-    <RBSheet
+    <BottomSheet
       ref={songsQueueBSRef}
-      useNativeDriver={false}
-      height={HEIGHT * 0.5}
-      openDuration={200}
-      closeDuration={200}
-      closeOnPressMask={true}
-      closeOnPressBack={true}
-      draggable={true}
-      customStyles={{
-        wrapper: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
-        container: {
-          backgroundColor: '#1c1c1c',
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          borderWidth: 0.3,
-          borderTopColor: ColorList.gray2,
-          borderLeftColor: ColorList.gray2,
-          overflow: 'visible',
-        },
-        draggableIcon: { backgroundColor: '#666', width: 40, height: 4 },
+      snapPoints={['11%', '50%', '90%']}
+      topInset={topInset}
+      enableDynamicSizing={false}
+      enablePanDownToClose={false}
+      enableContentPanningGesture
+      enableHandlePanningGesture
+      containerStyle={{ zIndex: 100, elevation: 100 }}
+      style={{ zIndex: 100, elevation: 100 }}
+      onChange={index => {
+        if (index === -1) songsQueueBSRef.current?.snapToIndex(0);
+        onIndexChange?.(index);
       }}
-      customModalProps={{ animationType: 'fade', statusBarTranslucent: true }}
-      customAvoidingViewProps={{ enabled: false }}
+      backgroundStyle={{
+        backgroundColor: '#121116',
+        borderTopLeftRadius: moderateScale(28),
+        borderTopRightRadius: moderateScale(28),
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.16)',
+      }}
+      handleIndicatorStyle={{
+        backgroundColor: 'rgba(255,255,255,0.28)',
+        width: moderateScale(44),
+      }}
     >
-      <View style={styles.mainContainer}>
-        <Pressable
-          onPress={() => {
-            songsQueueBSRef.current?.close();
-          }}
-          style={({ pressed }) => [
-            {
-              transform: [{ scale: pressed ? 0.97 : 1 }],
-              padding: 8,
-              alignSelf: 'center',
-              borderRadius: 999,
-              backgroundColor: ColorList.gray7,
-              position: 'absolute',
-              top: -70,
-              gap: 10,
-            },
-          ]}
-        >
-          <XMarkIcon size={18} color={ColorList.white} />
-        </Pressable>
-        {/* Title */}
-        <View style={styles.artistImageContainer}>
-          <Text
+      <BottomSheetFlatList
+        data={songsList ?? []}
+        keyExtractor={(item, index) => `${index}_${item.id.toString()}`}
+        showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={[0]}
+        ListHeaderComponent={
+          <Pressable
+            onPress={() => songsQueueBSRef.current?.snapToIndex(1)}
             style={{
-              fontWeight: '700',
-              color: ColorList.white,
-              marginLeft: 10,
-              textAlign: 'center',
-              fontSize: 20,
+              paddingHorizontal: moderateScale(40),
+              paddingTop: moderateScale(4),
+              paddingBottom: moderateScale(15),
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: moderateScale(14),
+              backgroundColor: '#121116',
             }}
           >
-            {'In Queue'}
-          </Text>
-        </View>
-        <FlatList
-          data={songsList ?? []}
-          keyExtractor={(item, index) => `${index}_${item.id.toString()}`}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: 16,
-          }}
-          renderItem={({ item, index }) => {
-            const isCurrent = isCurrentPlaying(item.id, index);
-            return (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                flex: 1,
+                gap: moderateScale(18),
+              }}
+            >
+              <View
+                style={{
+                  width: moderateScale(40),
+                  height: moderateScale(40),
+                  borderRadius: moderateScale(8),
+                  backgroundColor: 'rgba(255,255,255,0.08)',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text
+                  style={{ color: '#F3A31A', fontSize: moderateScale(18), fontWeight: '700' }}
+                >
+                  ♫
+                </Text>
+              </View>
+
+              <View style={{ flex: 1, maxWidth: '80%', gap: moderateScale(2) }}>
+                <Text
+                  style={{
+                    color: '#F3A31A',
+                    fontSize: moderateScale(12),
+                    fontWeight: '800',
+                    letterSpacing: moderateScale(1.2),
+                    marginBottom: moderateScale(2),
+                  }}
+                >
+                  UP NEXT
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: ColorList.white,
+                    fontSize: moderateScale(16),
+                    fontWeight: '700',
+                  }}
+                >
+                  {nextSong?.name
+                    ? `${nextSong?.name?.replaceAll?.('&quot;', '"')} • ${
+                        nextSong?.album?.name
+                      }`
+                    : 'Open queue'}
+                </Text>
+              </View>
+            </View>
+          </Pressable>
+        }
+        contentContainerStyle={{
+          gap: moderateScale(16),
+          paddingBottom: insets.bottom + 16,
+        }}
+        renderItem={({ item, index }) => {
+          const isCurrent = isCurrentPlaying(item.id, index);
+          return (
+            <View
+              style={{
+                flexDirection: 'row',
+                paddingHorizontal: moderateScale(16),
+                gap: moderateScale(8),
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderWidth: isCurrent ? 1 : 0,
+                borderColor: 'pink',
+                borderRadius: moderateScale(10),
+                padding: isCurrent ? 8 : 0,
+                marginHorizontal: isCurrent ? 16 : 0,
+              }}
+            >
               <View
                 style={{
                   flexDirection: 'row',
+                  gap: moderateScale(5),
                   flex: 1,
-                  paddingHorizontal: 16,
-                  gap: 8,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  borderWidth: isCurrent ? 1 : 0,
-                  borderColor: 'pink',
-                  borderRadius: 10,
-                  padding: isCurrent ? 8 : 0,
-                  marginHorizontal: isCurrent ? 16 : 0,
                 }}
               >
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    gap: 5,
-                    flex: 1,
-                  }}
-                >
-                  <FastImage
-                    source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
-                    style={styles.songImage}
-                    resizeMode="contain"
-                  />
-                  <View style={styles.songTextContainer}>
-                    <Text numberOfLines={1} style={styles.songName}>
-                      {item?.name?.replaceAll?.('&quot;', '"')}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={{
-                        color: ColorList.white,
-                        fontSize: 14,
-                        opacity: 0.7,
-                        width: '95%',
-                      }}
-                    >
-                      {item.artists.primary
-                        .map(singer => singer.name)
-                        .join(', ')}
-                    </Text>
-                  </View>
+                <FastImage
+                  source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
+                  style={styles.songImage}
+                  resizeMode="contain"
+                />
+                <View style={styles.songTextContainer}>
+                  <Text numberOfLines={1} style={styles.songName}>
+                    {item?.name?.replaceAll?.('&quot;', '"')}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      color: ColorList.white,
+                      fontSize: moderateScale(14),
+                      opacity: 0.7,
+                      width: '95%',
+                    }}
+                  >
+                    {item.artists.primary.map(singer => singer.name).join(', ')}
+                  </Text>
                 </View>
+              </View>
 
-                {isCurrent ? (
-                  isPlaying ? (
-                    <Pressable
-                      onPress={async () => {
-                        await TrackPlayer.pause();
-                      }}
-                      style={({ pressed }) => [
-                        { transform: [{ scale: pressed ? 0.97 : 1 }] },
-                      ]}
-                    >
-                      <FastImage
-                        source={require('../assets/gifs/sound_wave.gif')}
-                        style={{
-                          width: 30,
-                          height: 30,
-                        }}
-                      />
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      onPress={async () => {
-                        await TrackPlayer.play();
-                      }}
-                      style={({ pressed }) => [
-                        { transform: [{ scale: pressed ? 0.97 : 1 }] },
-                      ]}
-                    >
-                      <PlayCircleIcon size={26} color={ColorList.gray4} />
-                    </Pressable>
-                  )
-                ) : (
+              {isCurrent ? (
+                isPlaying ? (
                   <Pressable
-                    onPress={() => {
-                      handlePlaySelectedSong(item.id);
+                    onPress={async () => {
+                      await TrackPlayer.pause();
                     }}
                     style={({ pressed }) => [
                       { transform: [{ scale: pressed ? 0.97 : 1 }] },
                     ]}
                   >
-                    <PlayCircleIcon size={26} color={ColorList.gray4} />
+                    <FastImage
+                      source={require('../assets/gifs/sound_wave.gif')}
+                      style={styles.songImage}
+                    />
                   </Pressable>
-                )}
+                ) : (
+                  <Pressable
+                    onPress={async () => {
+                      await TrackPlayer.play();
+                    }}
+                    style={({ pressed }) => [
+                      { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                    ]}
+                  >
+                    <PlayCircleIcon size={moderateScale(26)} color={ColorList.gray4} />
+                  </Pressable>
+                )
+              ) : (
+                <Pressable
+                  onPress={() => {
+                    handlePlaySelectedSong(item.id);
+                  }}
+                  style={({ pressed }) => [
+                    { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                  ]}
+                >
+                  <PlayCircleIcon size={moderateScale(26)} color={ColorList.gray4} />
+                </Pressable>
+              )}
 
-                <Bars3Icon size={26} color={ColorList.gray4} />
-              </View>
-            );
-          }}
-          style={{}}
-        />
-      </View>
-    </RBSheet>
+              <Bars3Icon size={moderateScale(26)} color={ColorList.gray4} />
+            </View>
+          );
+        }}
+      />
+    </BottomSheet>
   );
 };
 

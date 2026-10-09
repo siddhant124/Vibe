@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React from 'react';
 import { View } from 'react-native';
 import {
@@ -54,7 +55,7 @@ export const buildSongOptions = ({
   {
     id: 'share',
     title: 'Share',
-    icon: <ArrowTopRightOnSquareIcon color={ColorList.white} size={20} />,
+    icon: <ArrowTopRightOnSquareIcon color={ColorList.white} size={moderateScale(20)} />,
     onPress: () => handleshareSongClick(item?.name ?? '', item?.album?.name ?? "", item?.id ?? ''),
   },
   {

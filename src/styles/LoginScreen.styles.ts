@@ -11,28 +11,28 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   header: {
-    gap: 16,
+    gap: moderateScale(16),
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: moderateScale(12),
   },
   appIcon: {
-    height: 50,
-    width: 50,
+    height: moderateScale(50),
+    width: moderateScale(50),
     borderRadius: 999,
   },
   appName: {
-    fontSize: moderateScale(26),
+    fontSize: moderateScale(24),
     color: ColorList.white,
     fontWeight: 'bold',
   },
   title: {
-    fontSize: moderateScale(45),
+    fontSize: moderateScale(43),
     color: ColorList.white,
     fontWeight: 'bold',
-    letterSpacing: 2,
+    letterSpacing: moderateScale(2),
   },
   blobImage: {
     width: moderateScale(120),

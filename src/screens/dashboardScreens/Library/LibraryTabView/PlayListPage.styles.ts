@@ -5,7 +5,6 @@ import { moderateScale } from 'react-native-size-matters';
 export const styles = StyleSheet.create({
   page: {
     flex: 1,
-    marginTop: moderateScale(20),
     paddingHorizontal: moderateScale(12),
   },
   contentContainer: {
@@ -30,9 +29,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   decorativeBlob: {
-    borderRadius: 15,
+    borderRadius: moderateScale(15),
     borderWidth: 1,
-    padding: 12,
+    padding: moderateScale(12),
     borderColor: ColorList.gray2,
   },
   coverImage: {
@@ -43,7 +42,7 @@ export const styles = StyleSheet.create({
     borderColor: ColorList.gray2,
   },
   coverFallback: {
-    fontSize: moderateScale(24),
+    fontSize: moderateScale(22),
     color: ColorList.white,
   },
   cardBody: {
@@ -52,7 +51,7 @@ export const styles = StyleSheet.create({
   },
   playlistTitle: {
     color: ColorList.white,
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(14),
     fontWeight: '700',
     width: '80%',
   },
@@ -70,11 +69,11 @@ export const styles = StyleSheet.create({
   },
   trackBadgeText: {
     color: '#A1A1AA',
-    fontSize: moderateScale(12),
+    fontSize: moderateScale(10),
   },
   metaText: {
     color: '#71717A',
-    fontSize: moderateScale(13),
+    fontSize: moderateScale(11),
   },
   actionRow: {
     flexDirection: 'row',

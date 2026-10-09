@@ -1,0 +1,17 @@
+diff --git a/node_modules/react-native/Libraries/Components/TextInput/TextInput.js b/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
+index 0000000..0000000 100644
+--- a/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
++++ b/node_modules/react-native/Libraries/Components/TextInput/TextInput.js
+@@ -911,1 +911,1 @@
+-  allowFontScaling = true,
++  allowFontScaling = false,
+@@ -930,1 +930,1 @@
+-      allowFontScaling={allowFontScaling}
++      allowFontScaling={false}
+diff --git a/node_modules/react-native/Libraries/Text/Text.js b/node_modules/react-native/Libraries/Text/Text.js
+index 0000000..0000000 100644
+--- a/node_modules/react-native/Libraries/Text/Text.js
++++ b/node_modules/react-native/Libraries/Text/Text.js
+@@ -292,1 +292,1 @@
+-  processedProps.allowFontScaling = allowFontScaling !== false;
++  processedProps.allowFontScaling = false;

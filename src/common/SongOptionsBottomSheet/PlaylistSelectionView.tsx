@@ -39,7 +39,7 @@ const PlaylistSelectionView = ({
           onPress={onBack}
           style={styles.circleButton}
         >
-          <ArrowLongLeftIcon size={24} color={ColorList.white} />
+          <ArrowLongLeftIcon size={moderateScale(24)} color={ColorList.white} />
         </TouchableOpacity>
 
         <Text style={styles.playlistTitle}>Select Playlist</Text>
@@ -54,7 +54,7 @@ const PlaylistSelectionView = ({
           onPress={onCreatePress}
           style={styles.createButtonRow}
         >
-          <PlusIcon size={18} color={ColorList.white} />
+          <PlusIcon size={moderateScale(18)} color={ColorList.white} />
         </TouchableOpacity>
       </View>
 

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import { View, Text } from 'react-native';
 import React from 'react';
 import FastImage from '@d11/react-native-fast-image';
@@ -15,8 +16,8 @@ const NoSongsScreenComponent = () => {
       <FastImage
         source={require('../assets/images/app_icon.png')}
         style={{
-          width: 60,
-          height: 60,
+          width: moderateScale(60),
+          height: moderateScale(60),
           opacity: 0.7,
         }}
       />
@@ -24,7 +25,7 @@ const NoSongsScreenComponent = () => {
         style={{
           color: ColorList.white,
           fontWeight: 'semibold',
-          fontSize: 14,
+          fontSize: moderateScale(14),
         }}
       >
         Vibe hai

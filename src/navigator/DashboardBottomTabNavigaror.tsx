@@ -1,21 +1,16 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react/no-unstable-nested-components */
 /* eslint-disable react-native/no-inline-styles */
 import React, { useEffect, useState } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import {
-  HomeIcon,
-  MagnifyingGlassIcon,
-  UserIcon,
-} from 'react-native-heroicons/outline';
+import { HomeIcon, MagnifyingGlassIcon } from 'react-native-heroicons/outline';
 import {
   MagnifyingGlassIcon as MagnifyingGlassIconSolid,
   HomeIcon as HomeIconSolid,
-  UserIcon as UserIconSolid,
 } from 'react-native-heroicons/solid';
 import { ScreenNames } from '../common/ScreenNames';
 import SearchSongScreen from '../screens/dashboardScreens/SearchSongs/SearchSongScreen';
-import ProfileScreen from '../screens/dashboardScreens/Profile/ProfileScreen';
 import { ColorList } from '../constants/colors';
 import { usePlayerStore } from '../zustand/playerStore';
 import { CustomTabBar } from '../screens/dashboardScreens/CustomTabBar';
@@ -61,10 +56,6 @@ const ICONS = {
     solid: MusicLibraryIcon,
     outline: MusicLibraryIcon,
   },
-  [ScreenNames.ProfileScreen]: {
-    solid: UserIconSolid,
-    outline: UserIcon,
-  },
 };
 
 const renderTabBarIcon = (
@@ -77,7 +68,7 @@ const renderTabBarIcon = (
     return null;
   }
   const IconComponent = focused ? iconSet.solid : iconSet.outline;
-  return <IconComponent color={color} size={22} />;
+  return <IconComponent color={color} size={moderateScale(22)} />;
 };
 
 const DashboardBottomTabNavigaror = () => {
@@ -192,8 +183,6 @@ const DashboardBottomTabNavigaror = () => {
                 return 'Search';
               case ScreenNames.LibraryScreen:
                 return 'Library';
-              case ScreenNames.ProfileScreen:
-                return 'Me';
               default:
                 return route.name;
             }
@@ -202,28 +191,12 @@ const DashboardBottomTabNavigaror = () => {
       >
         <Tab.Screen name={ScreenNames.HomeScreen} component={HomeScreen} />
         <Tab.Screen
-          name={ScreenNames.SearchSongScreen}
-          component={SearchSongScreen}
-        />
-        <Tab.Screen
           name={ScreenNames.LibraryScreen}
           component={LibraryScreen}
         />
         <Tab.Screen
-          name={ScreenNames.ProfileScreen}
-          component={ProfileScreen}
-          // options={({ route }) => {
-          //   const routeName = getFocusedRouteNameFromRoute(route);
-
-          //   // Hide tab bar on 'Details' screen
-          //   if (routeName === ScreenNames.SettingsScreen) {
-          //     return {
-          //       tabBarStyle: { display: 'none' },
-          //     };
-          //   }
-
-          //   return {};
-          // }}
+          name={ScreenNames.SearchSongScreen}
+          component={SearchSongScreen}
         />
       </Tab.Navigator>
 
@@ -252,12 +225,12 @@ const DashboardBottomTabNavigaror = () => {
           <View
             style={{
               backgroundColor: '#151515',
-              marginTop: 90,
+              marginTop: moderateScale(90),
               borderWidth: 1,
               borderColor: '#2A2A2A',
-              paddingHorizontal: 22,
-              paddingVertical: 18,
-              borderRadius: 18,
+              paddingHorizontal: moderateScale(22),
+              paddingVertical: moderateScale(18),
+              borderRadius: moderateScale(18),
             }}
           >
             <ActivityIndicator size="large" color={ColorList.white} />

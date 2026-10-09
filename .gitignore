@@ -59,6 +59,8 @@ yarn-error.log
 # Ruby / CocoaPods
 **/Pods/
 /vendor/bundle/
+Podfile.lock
+ios/Podfile.lock
 
 # Temporary files created by Metro to check the health of the file watcher
 .metro-health-check*
@@ -78,4 +80,12 @@ yarn-error.log
 .env.uat
 .env.prod
 package-lock.json
-Podfile.lock
+yarn.lock
+
+# Build logs
+*.log
+build.log
+ios/build.log
+
+# Backup files
+*.bak

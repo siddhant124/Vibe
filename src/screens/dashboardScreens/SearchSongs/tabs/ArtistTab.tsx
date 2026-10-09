@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import { Text, FlatList, Pressable, View, StyleSheet } from 'react-native';
 import React from 'react';
 import { GlobalSearchArtistType } from '../../../../type/GlobalSearchRespType';
@@ -52,10 +53,10 @@ export default ArtistTab;
 
 const style = StyleSheet.create({
   flatListContent: {
-    gap: 14,
+    gap: moderateScale(14),
   },
   flatList: {
-    paddingHorizontal: 16,
+    paddingHorizontal: moderateScale(16),
   },
   pressableBase: {
     transform: [{ scale: 1 }],
@@ -65,11 +66,11 @@ const style = StyleSheet.create({
   },
   artistRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: moderateScale(10),
   },
   artistImage: {
-    width: 50,
-    height: 50,
+    width: moderateScale(50),
+    height: moderateScale(50),
     borderRadius: 999,
   },
   textContainer: {
@@ -84,11 +85,11 @@ const style = StyleSheet.create({
   },
   artistTitle: {
     color: ColorList.white,
-    fontSize: 14,
+    fontSize: moderateScale(14),
     fontWeight: '600',
-    marginBottom: 4,
+    marginBottom: moderateScale(4),
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: { width: 0, height: moderateScale(1) },
     textShadowRadius: 2,
   },
   artistDescription: {

@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
     height: moderateScale(120),
     borderRadius: moderateScale(14),
     shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: moderateScale(4) },
     shadowOpacity: 0.4,
     shadowRadius: moderateScale(16),
   },
@@ -139,9 +139,9 @@ export const styles = StyleSheet.create({
     backgroundColor: '#2a2a2a',
   },
   decorativeBlob: {
-    borderRadius: 15,
+    borderRadius: moderateScale(15),
     borderWidth: 1,
-    padding: 12,
+    padding: moderateScale(12),
     borderColor: ColorList.gray2,
   },
   coverFallback: {

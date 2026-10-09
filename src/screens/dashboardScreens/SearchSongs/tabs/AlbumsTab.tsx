@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import { Text, FlatList, Pressable, View, StyleSheet } from 'react-native';
 import React from 'react';
 import { GlobalSearchAlbumType } from '../../../../type/GlobalSearchRespType';
@@ -67,21 +68,21 @@ export default AlbumsTab;
 
 const styles = StyleSheet.create({
   listContainer: {
-    paddingBottom: 24,
-    paddingHorizontal: 16,
+    paddingBottom: moderateScale(24),
+    paddingHorizontal: moderateScale(16),
   },
   columnWrapper: {
-    gap: 12,
+    gap: moderateScale(12),
     justifyContent: 'space-between',
   },
   albumCard: {
     width: '48%',
     backgroundColor: '#1a1a1a',
-    borderRadius: 16,
+    borderRadius: moderateScale(16),
     overflow: 'hidden',
-    marginBottom: 12,
+    marginBottom: moderateScale(12),
     shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: moderateScale(4) },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 6,
@@ -109,38 +110,38 @@ const styles = StyleSheet.create({
     height: '50%',
   },
   infoContainer: {
-    padding: 12,
-    paddingTop: 8,
+    padding: moderateScale(12),
+    paddingTop: moderateScale(8),
     flex: 1,
     justifyContent: 'space-between',
   },
   albumTitle: {
-    fontSize: 15,
+    fontSize: moderateScale(15),
     fontWeight: '700',
     color: ColorList.white,
-    marginBottom: 4,
-    lineHeight: 20,
+    marginBottom: moderateScale(4),
+    lineHeight: moderateScale(20),
   },
   albumDescription: {
-    fontSize: 13,
+    fontSize: moderateScale(13),
     color: 'rgba(255, 255, 255, 0.6)',
-    marginBottom: 8,
-    lineHeight: 18,
+    marginBottom: moderateScale(8),
+    lineHeight: moderateScale(18),
   },
   languageBadge: {
     backgroundColor: 'rgba(99, 102, 241, 0.15)',
     borderColor: 'rgba(99, 102, 241, 0.3)',
     borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    paddingHorizontal: moderateScale(8),
+    paddingVertical: moderateScale(3),
+    borderRadius: moderateScale(6),
     alignSelf: 'flex-end',
-    marginTop: 4,
+    marginTop: moderateScale(4),
   },
   languageText: {
     color: '#a5b4fc',
-    fontSize: 10,
+    fontSize: moderateScale(10),
     fontWeight: '600',
-    letterSpacing: 0.8,
+    letterSpacing: moderateScale(0.8),
   },
 });

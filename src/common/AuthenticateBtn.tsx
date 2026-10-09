@@ -8,6 +8,7 @@ import {
 import React from 'react';
 import { ColorList } from '../constants/colors';
 import { LoadingDataFor } from '../type/authentication/authTypes';
+import { moderateScale } from 'react-native-size-matters';
 
 export const AuthenticateBtn = ({
   Icon,
@@ -41,7 +42,7 @@ export const AuthenticateBtn = ({
         },
       ]}
     >
-      <Icon size={20} color={ColorList.black} />
+      <Icon size={moderateScale(20)} color={ColorList.black} />
       <View style={styles.container}>
         {shouldShowLoader ? (
           <ActivityIndicator size="small" color={ColorList.black} />
@@ -57,18 +58,18 @@ const styles = StyleSheet.create({
   pressableBtnStyle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    borderRadius: 10,
+    gap: moderateScale(10),
+    borderRadius: moderateScale(10),
     width: '100%',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingVertical: moderateScale(12),
+    paddingHorizontal: moderateScale(20),
   },
   container: {
     flex: 1,
-    marginRight: 30,
+    marginRight: moderateScale(30),
   },
   text: {
-    fontSize: 14,
+    fontSize: moderateScale(12),
     flex: 1,
     color: ColorList.black,
     fontWeight: '600',

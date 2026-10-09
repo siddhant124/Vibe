@@ -12,6 +12,7 @@ import { PauseIcon, PlayIcon } from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import useTrackPlayer from '../../hooks/useTrackPlayer';
 import { decodeHtmlEntities } from '../../utils/Utility';
+import { moderateScale } from 'react-native-size-matters';
 
 export const CollapsedMusicPlayer = () => {
   const { expand, activeTrack } = usePlayerStore();
@@ -41,11 +42,11 @@ export const CollapsedMusicPlayer = () => {
             marqueeDelay={1000}
             style={styles.songTitle}
           >
-            {decodeHtmlEntities(activeTrack?.title ?? "")}
+            {decodeHtmlEntities(activeTrack?.title ?? '')}
           </TextTicker>
 
           <Text numberOfLines={1} style={styles.artistName}>
-            {decodeHtmlEntities(activeTrack?.artist ?? "")}
+            {decodeHtmlEntities(activeTrack?.artist ?? '')}
           </Text>
         </View>
         <TouchableOpacity activeOpacity={0.65} onPress={togglePlayPause}>
@@ -62,38 +63,44 @@ export const CollapsedMusicPlayer = () => {
 
 const styles = StyleSheet.create({
   container: {
-    height: 60,
-    backgroundColor: ColorList.black,
+    height: moderateScale(58),
+    backgroundColor: ColorList.surface,
     justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderWidth: 0.4,
-    borderTopColor: ColorList.gray2,
+    paddingHorizontal: moderateScale(8),
+    borderWidth: 0.6,
+    borderColor: ColorList.borderSubtle,
+    borderRadius: moderateScale(29),
+    shadowColor: ColorList.black,
+    shadowOffset: { width: 0, height: moderateScale(5) },
+    shadowOpacity: 0.45,
+    shadowRadius: 7,
+    elevation: 8,
   },
   songContainer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: moderateScale(8),
     alignItems: 'center',
   },
   albumArt: {
-    width: 45,
-    height: 45,
+    width: moderateScale(35),
+    height: moderateScale(35),
     borderWidth: 1,
     borderColor: ColorList.gray4,
-    borderRadius: 8,
+    borderRadius: moderateScale(99),
   },
   textContainer: {
     flex: 1,
-    gap: 2,
   },
   songTitle: {
     color: ColorList.white,
     fontWeight: 'bold',
+    fontSize: moderateScale(12)
   },
   artistName: {
     color: ColorList.gray4,
     fontWeight: 'thin',
     width: '95%',
-    fontSize: 12,
+    fontSize: moderateScale(10),
   },
   text: {
     color: ColorList.white,

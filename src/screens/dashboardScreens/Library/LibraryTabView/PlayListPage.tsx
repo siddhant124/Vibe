@@ -1,7 +1,9 @@
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { moderateScale } from "react-native-size-matters";
+import { BackHandler, FlatList, Pressable, Text, View } from 'react-native';
 import React, { useCallback, useRef, useState } from 'react';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import NoSongFoundView from '../../../../common/NoSongFoundView';
-import { RBSheetRef } from '../../../../type/commonType';
 import PlaylistSongsBottomSheet from '../../../../common/playlist/PlaylistSongsBottomSheet';
 import PlaylistCard from './PlaylistCard';
 import { styles } from './PlayListPage.styles';
@@ -35,16 +37,55 @@ const PlayListPage = () => {
 
   const [enableDeletePlaylist, setEnableDeletePlaylist] = useState(false);
   const [deletePlaylistItems, setDeletePlaylistItems] = useState<string[]>([]);
-  const playlistSongListBSRef = useRef<RBSheetRef>(null);
+  const [isLoadingPlaylistSongs, setIsLoadingPlaylistSongs] = useState(false);
+  const playlistSongListBSRef = useRef<BottomSheetModal>(null);
+  const playlistLoadRequest = useRef(0);
+  const isPlaylistSheetOpen = useRef(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          if (!isPlaylistSheetOpen.current) return false;
+
+          playlistSongListBSRef.current?.dismiss();
+          return true;
+        },
+      );
+
+      return () => subscription.remove();
+    }, []),
+  );
 
   const handlePlaylistSelect = async (playlist: PlayListState) => {
-    if (!playlist.isHydrated) {
-      const songs = await fbFetchPlaylistSongs(playlist.id);
-      hydratePlaylistSongs(playlist.id, songs);
+    const requestId = ++playlistLoadRequest.current;
+    isPlaylistSheetOpen.current = true;
+    setSelectedPlaylist(playlist);
+    setIsLoadingPlaylistSongs(!playlist.isHydrated);
+    playlistSongListBSRef.current?.present();
+
+    if (playlist.isHydrated) {
+      requestAnimationFrame(() => {
+        playlistSongListBSRef.current?.snapToIndex(1);
+      });
+      return;
     }
 
-    setSelectedPlaylist(playlist);
-    playlistSongListBSRef.current?.open();
+    try {
+      const songs = await fbFetchPlaylistSongs(playlist.id);
+      hydratePlaylistSongs(playlist.id, songs);
+    } catch (error) {
+      console.error('Failed to load playlist songs', error);
+    } finally {
+      if (
+        requestId === playlistLoadRequest.current &&
+        isPlaylistSheetOpen.current
+      ) {
+        setIsLoadingPlaylistSongs(false);
+        playlistSongListBSRef.current?.snapToIndex(1);
+      }
+    }
   };
 
   const playOrShuffelPlaylist = useCallback(
@@ -107,7 +148,7 @@ const PlayListPage = () => {
     <View
       style={{
         flex: 1,
-        marginTop: 16,
+        marginTop: moderateScale(16),
       }}
     >
       {enableDeletePlaylist && (
@@ -115,13 +156,13 @@ const PlayListPage = () => {
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
-            marginHorizontal: 10,
+            marginHorizontal: moderateScale(10),
           }}
         >
           <View
             style={{
               flexDirection: 'row',
-              gap: 8,
+              gap: moderateScale(8),
             }}
           >
             <ChevronLeftIcon
@@ -132,7 +173,7 @@ const PlayListPage = () => {
             <Text
               style={{
                 color: ColorList.white,
-                fontSize: 18,
+                fontSize: moderateScale(18),
                 fontWeight: '700',
               }}
             >
@@ -176,6 +217,10 @@ const PlayListPage = () => {
       <PlaylistSongsBottomSheet
         playlistSongListBSRef={playlistSongListBSRef}
         playListData={selectedPlaylist}
+        isLoadingSongs={isLoadingPlaylistSongs}
+        onSheetChange={index => {
+          isPlaylistSheetOpen.current = index !== -1;
+        }}
       />
     </View>
   );

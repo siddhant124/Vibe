@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import { View } from 'react-native';
 import React, { useRef, useState } from 'react';
@@ -92,11 +93,11 @@ const HistoryPage = () => {
 
   const fabItems: FabItemsType[] = [
     {
-      icon: <ArrowPathRoundedSquareIcon color="#22C55E" size={22} />,
+      icon: <ArrowPathRoundedSquareIcon color="#22C55E" size={moderateScale(22)} />,
       onPress: handleRefreshClicked,
     },
     // {
-    //   icon: <PlayIcon color="#22C55E" size={22} />,
+    //   icon: <PlayIcon color="#22C55E" size={moderateScale(22)} />,
     //   onPress: handlePlayAllClicked,
     // },
     // {
@@ -104,7 +105,7 @@ const HistoryPage = () => {
     //   onPress: handleShuffleAllClicked,
     // },
     {
-      icon: <TrashIcon size={22} color="#EF4444" />,
+      icon: <TrashIcon size={moderateScale(22)} color="#EF4444" />,
       onPress: handleDeleteFabItemClicked,
     },
   ];

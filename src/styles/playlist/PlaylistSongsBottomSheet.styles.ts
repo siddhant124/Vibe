@@ -1,49 +1,62 @@
 import { StyleSheet } from 'react-native';
 import { ColorList } from '../../constants/colors';
+import { moderateScale } from 'react-native-size-matters';
 
 export const styles = StyleSheet.create({
   sheetHeader: {
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 16,
+    flex: 1,
+    paddingHorizontal: moderateScale(16),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sheetHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingBottom: moderateScale(10)
   },
   sheetTitle: {
     color: ColorList.white,
-    fontSize: 18,
+    fontSize: moderateScale(18),
     fontWeight: '700',
   },
   sheetSubtitle: {
-    color: ColorList.gray4,
-    fontSize: 13,
-    marginTop: 6,
+    padding: moderateScale(3),
+    backgroundColor: '#27272A',
+    paddingHorizontal: moderateScale(10),
+    paddingVertical: moderateScale(5),
+    borderRadius: moderateScale(12),
+    color: '#A1A1AA',
+    fontSize: moderateScale(10),
   },
   contentWrapper: {
-    paddingVertical: 8,
+    paddingVertical: moderateScale(8),
   },
-  rbSheetWrapper: {
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  },
-  rbSheetContainer: {
+  bottomSheetBackground: {
     backgroundColor: '#1a1a1a',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    overflow: 'visible',
+    borderTopLeftRadius: moderateScale(20),
+    borderTopRightRadius: moderateScale(20),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
-  rbSheetDraggableIcon: {
+  bottomSheetHandle: {
     backgroundColor: '#666',
-    width: 40,
-    height: 4,
+    width: moderateScale(40),
+    height: moderateScale(4),
   },
-  closeButtonContainer: {
-    position: 'absolute',
-    top: -50,
-    alignSelf: 'flex-end',
-    right: 16,
-    gap: 10,
+  bottomSheet: {
+    zIndex: 100,
+    elevation: 100,
+  },
+  loadingContainer: {
+    flex: 1,
+    minHeight: moderateScale(100),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   closeButton: {
-    padding: 8,
-    alignSelf: 'center',
+    padding: moderateScale(8),
+    marginRight: moderateScale(16),
     borderRadius: 999,
     backgroundColor: ColorList.gray3,
   },

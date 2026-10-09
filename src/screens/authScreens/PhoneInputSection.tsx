@@ -1,4 +1,4 @@
-import { View, Text, TextInput, Pressable } from 'react-native';
+import { View, Text, TextInput, Pressable, Keyboard } from 'react-native';
 import { ColorList } from '../../constants/colors';
 import { styles } from '../../styles/PhoneLoginScreen.styles';
 
@@ -14,10 +14,15 @@ export const PhoneInputSection = ({
       <Text style={styles.countryCodeText}>+91 | </Text>
       <TextInput
         value={phone}
-        onChangeText={onChange}
+        onChangeText={(text: string) => {
+          if(text.length === 10){
+            Keyboard.dismiss();
+          }
+          onChange(text)
+        }}
         style={styles.phoneInput}
         keyboardType="phone-pad"
-        maxLength={11}
+        maxLength={10}
         autoFocus={true}
         placeholder="95XXX XXXXX"
         placeholderTextColor={ColorList.gray2}

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import { View, Text, Image } from 'react-native';
 import React from 'react';
@@ -10,14 +11,14 @@ const NoSongFoundView = ({ title }: { title: string }) => {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        gap: 8,
+        gap: moderateScale(8),
       }}
     >
       <Image
         source={require('../assets/images/app_icon.png')}
         style={{
-          width: 40,
-          height: 40,
+          width: moderateScale(40),
+          height: moderateScale(40),
         }}
       />
       <Text style={{ color: ColorList.white }}>{title}</Text>

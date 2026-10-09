@@ -5,6 +5,7 @@ import { styles } from '../styles/ArtistLangBS.styles';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import { ListFooter } from './ArtistLanguageBS';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
 import SongItem from './components/SongItem';
 
@@ -62,11 +63,13 @@ const SongsListComponent = ({
   totalSongs = 0,
   page = 1,
   isLoading = false,
+  hasMore,
   showCheckBox = false,
   deleteSongsIndexList = [],
   setDeleteSongIndexList = () => {},
   handleLongPress,
-  isLogPressAllowed = false
+  isLogPressAllowed = false,
+  useBottomSheetScrollable = false,
 }: {
   songList: SongResponseType[];
   showHeader?: boolean;
@@ -76,11 +79,13 @@ const SongsListComponent = ({
   totalSongs?: number;
   page?: number;
   isLoading?: boolean;
+  hasMore?: boolean;
   showCheckBox?: boolean;
   deleteSongsIndexList?: string[];
   setDeleteSongIndexList?: Dispatch<SetStateAction<string[]>>;
   handleLongPress?: (selectedSongId: string) => void;
   isLogPressAllowed?: boolean;
+  useBottomSheetScrollable?: boolean;
 }) => {
   const renderItem = useCallback(
     ({ item }: { item: SongResponseType }) => (
@@ -127,7 +132,7 @@ const SongsListComponent = ({
   );
 
   const headerComponent = useMemo(() => {
-    if (!showHeader) return null;
+    if (!showHeader) return <></>;
 
     return (
       <SongListHeader
@@ -139,7 +144,7 @@ const SongsListComponent = ({
   }, [showHeader, topThree, handleSongSelection, songList.length]);
 
   const footerComponent = useMemo(() => {
-    if (!showFooter) return null;
+    if (!showFooter) return <></>;
 
     return (
       <ListFooter
@@ -147,12 +152,17 @@ const SongsListComponent = ({
         totalPages={Math.ceil(totalSongs / 3)}
         currentPage={page}
         isLoading={isLoading}
+        hasMore={hasMore}
       />
     );
-  }, [showFooter, loadMore, totalSongs, page, isLoading]);
+  }, [showFooter, loadMore, totalSongs, page, isLoading, hasMore]);
+
+  const ListComponent = useBottomSheetScrollable
+    ? BottomSheetFlatList
+    : FlatList;
 
   return (
-    <FlatList
+    <ListComponent
       data={restSongs}
       renderItem={renderItem}
       keyExtractor={keyExtractor}

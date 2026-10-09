@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import { View, Text, TouchableOpacity } from 'react-native';
 import React, { Dispatch, SetStateAction } from 'react';
 import FastImage from '@d11/react-native-fast-image';
@@ -42,12 +43,12 @@ const PlaylistCard = ({
     >
       {enableDeletePlaylist && (
         <View
-          style={{ width: 36, justifyContent: 'center', alignItems: 'center' }}
+          style={{ width: moderateScale(36), justifyContent: 'center', alignItems: 'center' }}
         >
           <BouncyCheckbox
             isChecked={deletePlaylistItems.includes(playlist.id)}
             iconImageStyle={{ tintColor: 'black' }}
-            size={20}
+            size={moderateScale(20)}
             fillColor="#FFF"
             unFillColor="#000"
             iconStyle={{ borderColor: 'red' }}

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import { View, Text } from 'react-native';
 import React from 'react';
@@ -15,8 +16,8 @@ const UserProfileInfo = ({
       <Text
         style={{
           opacity: 0.8,
-          marginTop: 10,
-          fontSize: 16,
+          marginTop: moderateScale(10),
+          fontSize: moderateScale(16),
           color: ColorList.white,
         }}
       >
@@ -24,7 +25,7 @@ const UserProfileInfo = ({
       </Text>
       <Text
         style={{
-          fontSize: 16,
+          fontSize: moderateScale(16),
           color: ColorList.white,
           fontWeight: 'bold',
         }}

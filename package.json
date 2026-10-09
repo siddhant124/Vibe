@@ -2,6 +2,7 @@
   "name": "vibe",
   "version": "0.0.1",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@d11/react-native-fast-image": "^8.13.0",
+    "@gorhom/bottom-sheet": "^5.2.14",
     "@react-native-async-storage/async-storage": "^1.24.0",
     "@react-native-community/slider": "^5.1.2",
     "@react-native-firebase/app": "^24.1.1",
@@ -31,10 +33,13 @@
     "@react-navigation/native": "^7.1.26",
     "@react-navigation/native-stack": "^7.9.0",
     "axios": "^1.13.2",
+    "i": "^0.3.7",
+    "npm": "^12.1.0",
     "react": "^19.1.1",
     "react-native": "0.87.1",
     "react-native-bouncy-checkbox": "^4.1.4",
     "react-native-config": "^1.6.1",
+    "react-native-gesture-handler": "^3.3.0",
     "react-native-heroicons": "4.0.0",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-pager-view": "^8.0.0",
@@ -49,9 +54,9 @@
     "react-native-tab-view": "^4.2.2",
     "react-native-text-ticker": "^1.15.0",
     "react-native-toast-notifications": "^3.4.0",
-    "react-native-track-player": "^5.0.0-alpha0-nightly-359af5a12d712d3b685530aed9b9625865a25d74",
+    "react-native-track-player": "5.0.0-alpha0-nightly-359af5a12d712d3b685530aed9b9625865a25d74",
     "react-native-worklets": "0.13.0",
-    "rn-snap-carousel-sg": "^1.0.1",
+    "rn-snap-carousel-sg": "1.2.0",
     "zustand": "^5.0.9"
   },
   "devDependencies": {

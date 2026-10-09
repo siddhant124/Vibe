@@ -1,13 +1,15 @@
-import { View, TouchableOpacity } from 'react-native';
-import React, { RefObject, useCallback, useRef, useState } from 'react';
-import RBSheet from 'react-native-raw-bottom-sheet';
+import { ActivityIndicator } from 'react-native';
+import React, { RefObject, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  BottomSheetBackdrop,
+  BottomSheetModal,
+  BottomSheetView,
+} from '@gorhom/bottom-sheet';
 import { RBSheetRef } from '../../type/commonType';
 import { styles } from '../../styles/playlist/PlaylistSongsBottomSheet.styles';
 import SongsListComponent from '../SongsListComponent';
 import SheetHeader from '../components/SheetHeader';
 import DeleteToolbar from '../components/DeleteToolbar';
-import { HEIGHT } from '../../constants/constantValues';
-import { XMarkIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../../constants/colors';
 import SongOptionsBottomSheet from '../SongOptionsBottomSheet';
 import { SongResponseType } from '../../type/SearchSongByQueryType';
@@ -17,10 +19,15 @@ import { fbRemoveSongsFromPlaylist } from '../../services/firebasePlaylistServic
 const PlaylistSongsBottomSheet = ({
   playlistSongListBSRef,
   playListData,
+  isLoadingSongs,
+  onSheetChange,
 }: {
-  playlistSongListBSRef: RefObject<RBSheetRef | null>;
+  playlistSongListBSRef: RefObject<BottomSheetModal | null>;
   playListData: PlayListState | null;
+  isLoadingSongs: boolean;
+  onSheetChange: (index: number) => void;
 }) => {
+  const snapPoints = useMemo(() => ['50%', '80%'], []);
   const playlistSongOptionBSRef = useRef<RBSheetRef>(null);
   const [selectedItemFrmPlaylist, setSelectedItemFrmPlaylist] =
     useState<SongResponseType>();
@@ -51,73 +58,79 @@ const PlaylistSongsBottomSheet = ({
     }
   };
 
-  return (
-    <RBSheet
-      ref={playlistSongListBSRef}
-      useNativeDriver={false}
-      height={HEIGHT * 0.85}
-      openDuration={250}
-      closeDuration={200}
-      closeOnPressMask={true}
-      closeOnPressBack={true}
-      customStyles={{
-        wrapper: styles.rbSheetWrapper,
-        container: styles.rbSheetContainer,
-        draggableIcon: styles.rbSheetDraggableIcon,
-      }}
-      customModalProps={{
-        animationType: 'fade',
-        statusBarTranslucent: true,
-      }}
-      customAvoidingViewProps={{
-        enabled: false,
-      }}
-    >
-      <View style={styles.closeButtonContainer}>
-        <TouchableOpacity
-          onPress={() => {
-            playlistSongListBSRef.current?.close();
-            handleCanclePress();
-          }}
-          style={styles.closeButton}
-        >
-          <XMarkIcon size={22} color={ColorList.white} />
-        </TouchableOpacity>
-      </View>
-
-      {!showDeleteSongFromPl && (
-        <SheetHeader
-          playListData={playListData}
-          total={currentPlaylist?.songList.length}
-        />
-      )}
-
-      {showDeleteSongFromPl && (
-        <DeleteToolbar
-          count={selectedSongIdforDelete.length}
-          onCancel={handleCanclePress}
-          onDelete={handleDeleteSelectedPlSongs}
-        />
-      )}
-
-      <SongsListComponent
-        songList={currentPlaylist?.songList ?? playListData?.songList ?? []}
-        handleSongSelection={item => {
-          if (showDeleteSongFromPl) {
-            handleDeleteSelectedPlSongs();
-          } else {
-            setSelectedItemFrmPlaylist(item);
-            playlistSongOptionBSRef.current?.open();
-          }
-        }}
-        showHeader={false}
-        showFooter={false}
-        showCheckBox={showDeleteSongFromPl}
-        handleLongPress={handleLongPressSongFromPl}
-        deleteSongsIndexList={selectedSongIdforDelete}
-        setDeleteSongIndexList={setSelectedSongIdforDelete}
-        isLogPressAllowed={true}
+  const renderBackdrop = useCallback(
+    (props: any) => (
+      <BottomSheetBackdrop
+        {...props}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        pressBehavior="close"
       />
+    ),
+    [],
+  );
+
+  return (
+    <BottomSheetModal
+      ref={playlistSongListBSRef}
+      index={0}
+      snapPoints={snapPoints}
+      enableDynamicSizing={false}
+      enablePanDownToClose
+      enableDismissOnClose
+      backdropComponent={renderBackdrop}
+      onChange={onSheetChange}
+      onDismiss={() => onSheetChange(-1)}
+      backgroundStyle={styles.bottomSheetBackground}
+      handleIndicatorStyle={styles.bottomSheetHandle}
+      style={styles.bottomSheet}
+    >
+      {isLoadingSongs ? (
+        <BottomSheetView style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={ColorList.white} />
+        </BottomSheetView>
+      ) : (
+        <>
+          {!showDeleteSongFromPl && (
+            <SheetHeader
+              playListData={playListData}
+              total={currentPlaylist?.songList.length}
+              onClose={() => {
+                playlistSongListBSRef.current?.close();
+                handleCanclePress();
+              }}
+            />
+          )}
+
+          {showDeleteSongFromPl && (
+            <DeleteToolbar
+              count={selectedSongIdforDelete.length}
+              onCancel={handleCanclePress}
+              onDelete={handleDeleteSelectedPlSongs}
+            />
+          )}
+
+          <SongsListComponent
+            songList={currentPlaylist?.songList ?? playListData?.songList ?? []}
+            handleSongSelection={item => {
+              if (showDeleteSongFromPl) {
+                handleDeleteSelectedPlSongs();
+              } else {
+                setSelectedItemFrmPlaylist(item);
+                playlistSongOptionBSRef.current?.open();
+              }
+            }}
+            showHeader={false}
+            showFooter={false}
+            showCheckBox={showDeleteSongFromPl}
+            handleLongPress={handleLongPressSongFromPl}
+            deleteSongsIndexList={selectedSongIdforDelete}
+            setDeleteSongIndexList={setSelectedSongIdforDelete}
+            isLogPressAllowed={true}
+            useBottomSheetScrollable
+          />
+        </>
+      )}
 
       <SongOptionsBottomSheet
         refRBSheet={playlistSongOptionBSRef}
@@ -126,7 +139,7 @@ const PlaylistSongsBottomSheet = ({
           playlistSongListBSRef.current?.close();
         }}
       />
-    </RBSheet>
+    </BottomSheetModal>
   );
 };
 

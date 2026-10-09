@@ -4,11 +4,11 @@ import { ColorList } from '../constants/colors';
 
 export const styles = StyleSheet.create({
   headerTitle: {
-    fontSize: 24,
+    fontSize: moderateScale(22),
     fontWeight: '700',
     color: ColorList.white,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: moderateScale(16),
+    paddingVertical: moderateScale(12),
   },
   topGrid: {
     flexDirection: 'row',
@@ -22,21 +22,21 @@ export const styles = StyleSheet.create({
   },
   songTitle: {
     color: ColorList.white,
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
     fontWeight: '600',
     marginTop: moderateScale(6),
     textAlign: 'center',
   },
   sectionTitle: {
-    marginTop: 28,
-    marginBottom: 12,
-    fontSize: 18,
+    marginTop: moderateScale(28),
+    marginBottom: moderateScale(12),
+    fontSize: moderateScale(16),
     fontWeight: 'bold',
     color: ColorList.white,
   },
   listItem: {
     flexDirection: 'row',
-    padding: 12,
+    padding: moderateScale(12),
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: ColorList.gray1,
@@ -44,17 +44,17 @@ export const styles = StyleSheet.create({
   listImage: {
     width: moderateScale(60),
     height: moderateScale(60),
-    borderRadius: 12,
+    borderRadius: moderateScale(12),
   },
   listTitle: {
     color: ColorList.white,
-    fontSize: 16,
+    fontSize: moderateScale(14),
     fontWeight: '600',
   },
   listLang: {
     color: ColorList.gray8,
-    fontSize: 12,
-    marginTop: 4,
+    fontSize: moderateScale(10),
+    marginTop: moderateScale(4),
   },
   loadingContainer: {
     alignItems: 'center',
@@ -63,26 +63,27 @@ export const styles = StyleSheet.create({
   loadMoreButton: {
     alignContent: 'center',
     justifyContent: 'center',
-    padding: 8,
+    padding: moderateScale(8),
     backgroundColor: ColorList.black,
     borderColor: ColorList.white,
     borderWidth: 1,
     alignSelf: 'center',
-    borderRadius: 16,
-    marginBottom: 20,
+    borderRadius: moderateScale(16),
+    marginBottom: moderateScale(20),
   },
   loadMoreText: {
     color: ColorList.white,
     textAlign: 'center',
     fontWeight: 'bold',
+    fontSize: moderateScale(10)
   },
   mainContainer: {
     flex: 1,
   },
   artistImageContainer: {
     flexDirection: 'row',
-    paddingBottom: 20,
-    paddingHorizontal: 16,
+    paddingBottom: moderateScale(20),
+    paddingHorizontal: moderateScale(16),
     alignItems: 'center',
   },
   artistImage: {
@@ -99,10 +100,10 @@ export const styles = StyleSheet.create({
     color: ColorList.white,
     marginLeft: moderateScale(10),
     textAlign: 'center',
-    fontSize: moderateScale(20),
+    fontSize: moderateScale(18),
   },
   languageTitle: {
-    fontSize: moderateScale(20),
+    fontSize: moderateScale(18),
     fontWeight: '700',
     paddingHorizontal: moderateScale(8),
     color: ColorList.white,
@@ -110,10 +111,10 @@ export const styles = StyleSheet.create({
   },
   flatListContent: {
     gap: moderateScale(20),
-    paddingBottom: moderateScale(16),
+    paddingBottom: moderateScale(90),
   },
   headerContainer: {
-    paddingHorizontal: 16,
+    paddingHorizontal: moderateScale(16),
   },
   songItemContainer: {
     flexDirection: 'row',
@@ -123,7 +124,7 @@ export const styles = StyleSheet.create({
   songImageBanner: {
     width: '100%',
     aspectRatio: 1,
-    borderRadius: 14,
+    borderRadius: moderateScale(14),
     borderColor: ColorList.white,
     borderWidth: 1,
   },
@@ -135,19 +136,23 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: ColorList.gray2,
   },
+  queueLoader: {
+    width: moderateScale(30),
+    height: moderateScale(30),
+  },
   songTextContainer: {
     flex: 1,
     gap: moderateScale(2),
   },
   songName: {
     color: ColorList.white,
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(14),
     fontWeight: '500',
     width: '95%',
   },
   songArtist: {
     color: ColorList.white,
-    fontSize: moderateScale(14),
+    fontSize: moderateScale(12),
     opacity: 0.7,
     width: '90%',
   },

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -45,12 +46,12 @@ const SongItem = ({
     >
       {showCheckBox && (
         <View
-          style={{ width: 36, justifyContent: 'center', alignItems: 'center' }}
+          style={{ width: moderateScale(36), justifyContent: 'center', alignItems: 'center' }}
         >
           <BouncyCheckbox
             isChecked={isChecked}
             iconImageStyle={{ tintColor: 'black' }}
-            size={20}
+            size={moderateScale(20)}
             fillColor="#ffffffc4"
             unFillColor="#000"
             iconStyle={{ borderColor: 'red' }}

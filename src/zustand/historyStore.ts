@@ -2,12 +2,12 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SongResponseType } from '../type/SearchSongByQueryType';
-import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+import { QueryDocumentSnapshot } from '@react-native-firebase/firestore';
 
 type SongHistoryState = {
   list: SongResponseType[];
   total: number;
-  lastDoc: FirebaseFirestoreTypes.QueryDocumentSnapshot | null;
+  lastDoc: QueryDocumentSnapshot | null;
 };
 
 type HistoryStore = {
@@ -16,7 +16,7 @@ type HistoryStore = {
   appendSongHistory: (
     data: SongResponseType[],
     total: number,
-    lastDoc: FirebaseFirestoreTypes.QueryDocumentSnapshot | null,
+    lastDoc: QueryDocumentSnapshot | null
   ) => void;
   clearSongHistory: () => void;
 };

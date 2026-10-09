@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
 import SplashScreen from 'react-native-splash-screen';
 import MainStackNavigator from './src/navigator/MainStackNavigator';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +15,14 @@ import {
 import { ToastProvider } from 'react-native-toast-notifications';
 import { Linking } from 'react-native';
 import { useDeepLinkStore } from './src/zustand/deepLinkStore';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
 
 const App = () => {
   const auth = getAuth();
@@ -69,17 +78,21 @@ const App = () => {
   };
 
   return (
-    <ToastProvider
-      duration={1500}
-      animationType="slide-in"
-      style={{ borderRadius: 99 }}
-    >
-      <SafeAreaProvider>
-        <NavigationContainer theme={MyDarkTheme}>
-          <MainStackNavigator user={user} />
-        </NavigationContainer>
-      </SafeAreaProvider>
-    </ToastProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <BottomSheetModalProvider>
+        <ToastProvider
+          duration={1500}
+          animationType="slide-in"
+          style={{ borderRadius: 99 }}
+        >
+          <SafeAreaProvider>
+            <NavigationContainer theme={MyDarkTheme}>
+              <MainStackNavigator user={user} />
+            </NavigationContainer>
+          </SafeAreaProvider>
+        </ToastProvider>
+      </BottomSheetModalProvider>
+    </GestureHandlerRootView>
   );
 };
 

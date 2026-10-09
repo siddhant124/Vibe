@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
@@ -28,7 +29,7 @@ const HistoryDeleteToolbar = ({
         <BouncyCheckbox
           isChecked={selectedCount === totalCount}
           iconImageStyle={styles.checkboxImage}
-          size={20}
+          size={moderateScale(20)}
           fillColor="#ffffffc4"
           unFillColor="#000"
           iconStyle={styles.checkboxIcon}
@@ -41,7 +42,7 @@ const HistoryDeleteToolbar = ({
 
       {selectedCount > 0 && (
         <Pressable onPress={onDeleteSelected} style={styles.pressableIcon}>
-          <TrashIcon color="#EF4444" size={20} />
+          <TrashIcon color="#EF4444" size={moderateScale(20)} />
         </Pressable>
       )}
     </View>

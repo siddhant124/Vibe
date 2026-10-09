@@ -37,7 +37,10 @@ export const usePlayerStore = create<PlayerState>()(
     {
       name: 'player-storage',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: state => ({ activeTrack: state.activeTrack, loadedTrackId: state.loadedTrackId, isExpanded: state.isExpanded }),
+      partialize: state => ({
+        activeTrack: state.activeTrack,
+        loadedTrackId: state.loadedTrackId,
+      }),
     },
   ),
 );

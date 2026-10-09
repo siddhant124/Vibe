@@ -1,15 +1,15 @@
 import { StyleSheet } from 'react-native';
 import { ColorList } from '../../../../constants/colors';
+import { moderateScale } from 'react-native-size-matters';
 
 export const styles = StyleSheet.create({
   pageContainer: {
     flex: 1,
-    marginTop: 20,
   },
   deleteToolbar: {
-    marginBottom: 20,
-    paddingHorizontal: 16,
-    paddingLeft: 10,
+    marginBottom: moderateScale(20),
+    paddingHorizontal: moderateScale(16),
+    paddingLeft: moderateScale(10),
     flexDirection: 'row',
     width: '100%',
     alignItems: 'center',
@@ -17,16 +17,16 @@ export const styles = StyleSheet.create({
   deleteToolbarLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: moderateScale(12),
     flex: 1,
   },
   deleteCountText: {
     color: ColorList.white,
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: moderateScale(12),
   },
   deleteIconContainer: {
-    marginLeft: 12,
+    marginLeft: moderateScale(12),
   },
   pressableIcon: {
     justifyContent: 'center',
@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
   },
   checkboxIcon: {
     borderColor: 'red',
-    marginLeft: 8,
+    marginLeft: moderateScale(8),
   },
   checkboxInnerIcon: {
     borderWidth: 2,

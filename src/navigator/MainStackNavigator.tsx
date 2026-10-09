@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { ColorList } from '../constants/colors';
 import PhoneLoginScreen from '../screens/authScreens/PhoneLoginScreen';
 import DashboardBottomTabNavigaror from './DashboardBottomTabNavigaror';
+import ProfileScreen from '../screens/dashboardScreens/Profile/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -30,6 +31,10 @@ const MainStackNavigator = ({ user }: { user: any }) => {
       <Stack.Screen
         name={ScreenNames.DashboardBottomTabNavigaror}
         component={DashboardBottomTabNavigaror}
+      />
+      <Stack.Screen
+        name={ScreenNames.ProfileScreen}
+        component={ProfileScreen}
       />
     </Stack.Navigator>
   );

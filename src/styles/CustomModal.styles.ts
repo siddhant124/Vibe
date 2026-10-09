@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
     padding: moderateScale(24),
     alignItems: 'center',
     shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: 10 },
+    shadowOffset: { width: 0, height: moderateScale(10) },
     shadowOpacity: 0.3,
     shadowRadius: 20,
     elevation: 20,

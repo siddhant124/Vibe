@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import {
   View,
@@ -8,9 +9,11 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import React, { useRef, useState } from 'react';
+import LinearGradient from 'react-native-linear-gradient';
+import { ChevronRightIcon } from 'react-native-heroicons/outline';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { globalSearch } from '../../../services/searchService';
-import { LanguagesData, WIDTH } from '../../../constants/constantValues';
+import { LanguagesData } from '../../../constants/constantValues';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import ArtistBlock from './ArtistBlock';
 import ArtistLanguageBS from '../../../common/ArtistLanguageBS';
@@ -27,12 +30,10 @@ import {
 } from '../../../type/GlobalSearchRespType';
 import { RBSheetRef } from '../../../type/commonType';
 
-export const GAP = 12;
-const HORIZONTAL_PADDING = 32;
+export const GAP = moderateScale(12);
+const HORIZONTAL_PADDING = moderateScale(40);
 
-const NUM_COLUMNS = 3;
-const ITEM_SIZE =
-  (WIDTH - HORIZONTAL_PADDING - GAP * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
+const NUM_COLUMNS = 2;
 
 const routes = [
   { key: 'Songs', title: 'Songs' },
@@ -57,6 +58,9 @@ const SearchSongScreen = () => {
 
   const [index, setIndex] = useState(0);
   const layout = useWindowDimensions();
+  const itemSize =
+    (layout.width - HORIZONTAL_PADDING - GAP * (NUM_COLUMNS - 1)) /
+    NUM_COLUMNS;
 
   const [albums, setAlbums] = useState<GlobalSearchAlbumType[]>([]);
   const [artists, setArtists] = useState<GlobalSearchArtistType[]>([]);
@@ -108,6 +112,13 @@ const SearchSongScreen = () => {
 
         {showSearchedSongScreen && (
           <View style={styles.flexOne}>
+            <View style={styles.resultsHeading}>
+              <Text style={styles.resultsEyebrow}>RESULTS FOR</Text>
+              <Text style={styles.resultsQuery} numberOfLines={1}>
+                {searchFor}
+              </Text>
+            </View>
+
             <View>
               <ScrollView
                 horizontal
@@ -159,8 +170,8 @@ const SearchSongScreen = () => {
               `language_${item.name}_${itemIndex}`
             }
             numColumns={NUM_COLUMNS}
-            columnWrapperStyle={{ gap: GAP, paddingHorizontal: 16 }}
-            contentContainerStyle={styles.flcontainerStyle}
+            columnWrapperStyle={styles.languageRow}
+            contentContainerStyle={styles.languageGridContent}
             showsVerticalScrollIndicator={false}
             ListHeaderComponent={
               <ArtistBlock
@@ -175,12 +186,12 @@ const SearchSongScreen = () => {
                 style={({ pressed }) => [
                   styles.languageCard,
                   {
-                    backgroundColor: item.color,
-                    width: ITEM_SIZE,
-                    height: ITEM_SIZE,
+                    width: itemSize,
                     transform: [{ scale: pressed ? 0.97 : 1 }],
                   },
                 ]}
+                accessibilityRole="button"
+                accessibilityLabel={`Browse ${item.name} songs`}
                 onPress={() => {
                   setSelectedLang(`Top ${item.name} Songs`);
                   setBottomSheettitle(`${item.name} Songs`);
@@ -188,8 +199,23 @@ const SearchSongScreen = () => {
                   refTrendingSongsBSheet.current?.open();
                 }}
               >
-                <Text style={styles.languageChar}>{item.char}</Text>
-                <Text style={styles.languageName}>{item.name}</Text>
+                <LinearGradient
+                  colors={[item.color, item.darkColor]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.languageCardGradient}
+                >
+                  <View style={styles.languageCardHeading}>
+                    <Text style={styles.languageName}>{item.name}</Text>
+                    <View style={styles.languageArrow}>
+                      <ChevronRightIcon
+                        size={moderateScale(15)}
+                        color="#FFFFFF"
+                      />
+                    </View>
+                  </View>
+                  <Text style={styles.languageChar}>{item.char}</Text>
+                </LinearGradient>
               </Pressable>
             )}
           />

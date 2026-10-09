@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import {
   View,
@@ -126,6 +127,8 @@ const SongOptionsBottomSheet = ({
       return;
     }
     const newCurrentTrack: Track = mapZustandSongRespToTrackPlayer([item])[0];
+    console.log("song playing ID: ", item)
+    console.log("song playing ID current trcxk: ", newCurrentTrack)
     clearSongQueue();
     setShouldAutoPlay(true);
     insertSongsInQueue(item);
@@ -297,7 +300,7 @@ const SongOptionsBottomSheet = ({
     <RBSheet
       ref={refRBSheet}
       useNativeDriver={false}
-      height={390}
+      height={moderateScale(390)}
       openDuration={250}
       closeDuration={200}
       closeOnPressMask={true}
@@ -309,14 +312,14 @@ const SongOptionsBottomSheet = ({
         },
         container: {
           backgroundColor: '#1a1a1a',
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
+          borderTopLeftRadius: moderateScale(20),
+          borderTopRightRadius: moderateScale(20),
           overflow: 'visible',
         },
         draggableIcon: {
           backgroundColor: '#666',
-          width: 40,
-          height: 4,
+          width: moderateScale(40),
+          height: moderateScale(4),
         },
       }}
       customModalProps={{
@@ -334,7 +337,7 @@ const SongOptionsBottomSheet = ({
           onPress={closeSheet}
           style={styles.closeButton}
         >
-          <XMarkIcon size={22} color={ColorList.white} />
+          <XMarkIcon size={moderateScale(22)} color={ColorList.white} />
         </TouchableOpacity>
       </View>
 
@@ -388,7 +391,7 @@ const SongOptionsBottomSheet = ({
           <ScrollView
             showsVerticalScrollIndicator={false}
             style={styles.optionsWrapper}
-            contentContainerStyle={{ paddingBottom: 20 }}
+            contentContainerStyle={{ paddingBottom: moderateScale(20) }}
           >
             <View style={styles.optionsColumn}>
               {songOptions.map(option => (

@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-hooks/exhaustive-deps */
 import {
   View,
@@ -71,71 +72,90 @@ const SearchHeader = ({
 
   return (
     <View>
-      <View style={styles.headerContainer}>
-        <View style={styles.searchContainer}>
-          <MagnifyingGlassIcon size={18} color={ColorList.textSecondary} />
-          <TextInput
-            value={searchedSong}
-            onChangeText={setSearchedSong}
-            placeholder="Search Music, Artist, Albums"
-            placeholderTextColor={ColorList.textSecondary}
-            style={styles.textInput}
-            returnKeyType="search"
-            autoCorrect={false}
-            onSubmitEditing={({ nativeEvent }) => {
-              const query = nativeEvent.text.trim();
-              if (query) {
-                updateSearchHistory(query);
-              }
-            }}
-          />
+      <View style={styles.searchHeaderContainer}>
+        <View style={styles.searchHeadingBlock}>
+          <Text style={styles.searchEyebrow}>VIBE / DISCOVER</Text>
+          <Text style={styles.searchHeading}>Search</Text>
+        </View>
+
+        <View style={styles.searchRow}>
+          <View style={styles.searchContainer}>
+            <MagnifyingGlassIcon
+              size={moderateScale(18)}
+              color={ColorList.textSecondary}
+            />
+            <TextInput
+              value={searchedSong}
+              onChangeText={setSearchedSong}
+              placeholder="Songs, artists, albums"
+              placeholderTextColor={ColorList.textSecondary}
+              style={styles.textInput}
+              returnKeyType="search"
+              autoCorrect={false}
+              onSubmitEditing={({ nativeEvent }) => {
+                const query = nativeEvent.text.trim();
+                if (query) updateSearchHistory(query);
+              }}
+            />
+            {searchedSong.length > 0 && (
+              <Pressable
+                onPress={() => {
+                  setSearchedSong('');
+                  setShowSearchedSongScreen(false);
+                  setIndex(0);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                hitSlop={8}
+              >
+                <XMarkIcon
+                  size={moderateScale(18)}
+                  color={ColorList.textSecondary}
+                />
+              </Pressable>
+            )}
+          </View>
+
           {searchedSong.length > 0 && (
             <Pressable
-              onPress={() => {
-                setSearchedSong('');
-                setShowSearchedSongScreen(false);
-                setIndex(0);
-              }}
+              onPress={() => updateSearchHistory(searchedSong)}
+              style={styles.searchSubmitButton}
+              accessibilityRole="button"
+              accessibilityLabel="Search"
+              hitSlop={6}
             >
-              <XMarkIcon size={18} color={ColorList.textSecondary} />
+              <ArrowRightIcon
+                size={moderateScale(20)}
+                color={ColorList.black}
+              />
             </Pressable>
           )}
         </View>
-
-        {searchedSong.length > 0 && (
-          <ArrowRightIcon
-            size={20}
-            color={ColorList.white}
-            onPress={() => {
-              updateSearchHistory(searchedSong);
-            }}
-          />
-        )}
       </View>
 
-      {/* Recent Searches */}
       {searchedHistory.length > 0 && !showSearchedSongScreen && (
         <View style={styles.recentSearchesContainer}>
+          <Text style={styles.recentSearchesLabel}>RECENT SEARCHES</Text>
           <FlatList
+            horizontal
             data={searchedHistory}
             keyExtractor={(item, index) => `${item}_${index.toString()}`}
+            showsHorizontalScrollIndicator={false}
             renderItem={({ item }) => (
               <Pressable
-                onPress={() => {
-                  updateSearchHistory(item);
-                }}
+                onPress={() => updateSearchHistory(item)}
                 style={({ pressed }) => [
                   styles.recentSearchItem,
-                  { transform: [{ scale: pressed ? 0.97 : 1 }] },
+                  pressed && { opacity: 0.7 },
                 ]}
               >
-                <Text style={styles.recentSearchText}>{item}</Text>
+                <Text style={styles.recentSearchText} numberOfLines={1}>
+                  {item}
+                </Text>
               </Pressable>
             )}
-            contentContainerStyle={styles.flatListContent}
-            style={styles.flatList}
+            contentContainerStyle={styles.recentSearchListContent}
           />
-          <View style={styles.separator} />
         </View>
       )}
     </View>

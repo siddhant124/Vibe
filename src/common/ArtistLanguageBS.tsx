@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 /* eslint-disable react-hooks/exhaustive-deps */
 import {
@@ -24,19 +25,22 @@ import { ColorList } from '../constants/colors';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import SongOptionsBottomSheet from './SongOptionsBottomSheet';
 import SongsListComponent from './SongsListComponent';
+import { getNewReleaseSongs } from '../services/searchService';
 
 export const ListFooter = ({
   loadMoreSongs,
   totalPages,
   currentPage,
   isLoading,
+  hasMore,
 }: {
   loadMoreSongs: () => void;
   totalPages: number;
   currentPage: number;
   isLoading: boolean;
+  hasMore?: boolean;
 }) => {
-  if (currentPage === totalPages) {
+  if (hasMore === false || (hasMore === undefined && currentPage === totalPages)) {
     return;
   }
   if (isLoading) {
@@ -67,6 +71,7 @@ const ArtistLanguageBS = ({
   startPage = 1,
   callAPI = true,
   setMoreBtnClickedFromHome = () => false,
+  preloadedSongs,
 }: {
   bsref: React.RefObject<RBSheetRef | null>;
   isArtist?: boolean;
@@ -76,22 +81,55 @@ const ArtistLanguageBS = ({
   startPage?: number;
   callAPI?: boolean;
   setMoreBtnClickedFromHome?: Dispatch<SetStateAction<boolean>>;
+  preloadedSongs?: SongResponseType[];
 }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
   const [selectedSong, setSelectedSong] = useState<SongResponseType>();
 
   const [page, setPage] = useState(startPage);
+  const [releaseSongs, setReleaseSongs] = useState<SongResponseType[]>([]);
+  const [releasePage, setReleasePage] = useState(1);
+  const [releaseLoading, setReleaseLoading] = useState(false);
+  const [hasMoreReleases, setHasMoreReleases] = useState(false);
   const { songResponse, isLoading, totalSongs, fetchSongs } =
     useFetchSongs(searchFor);
+  const isNewReleaseList = preloadedSongs !== undefined;
+  const songsToDisplay = isNewReleaseList ? releaseSongs : songResponse;
+
+  useEffect(() => {
+    if (preloadedSongs === undefined) return;
+    setReleaseSongs(preloadedSongs);
+    setReleasePage(1);
+    setHasMoreReleases(preloadedSongs.length >= 10);
+  }, [preloadedSongs]);
 
   // initial fetch + refetch when query changes
   useEffect(() => {
     if (callAPI) searchFor.length > 0 && fetchSongs(startPage);
   }, [searchFor, callAPI]);
 
-  const loadMore = () => {
-    if (isLoading) return;
-    if (songResponse.length >= totalSongs) return;
+  const loadMore = async () => {
+    if (isNewReleaseList) {
+      if (releaseLoading || !hasMoreReleases) return;
+      const nextPage = releasePage + 1;
+      setReleaseLoading(true);
+      try {
+        const result = await getNewReleaseSongs(nextPage, 10);
+        if (result.success) {
+          const nextSongs = result.data ?? [];
+          setReleaseSongs(previousSongs => [...previousSongs, ...nextSongs]);
+          setReleasePage(nextPage);
+          setHasMoreReleases(nextSongs.length === 10);
+        }
+      } catch (error) {
+        console.error('Failed to load more new releases:', error);
+      } finally {
+        setReleaseLoading(false);
+      }
+      return;
+    }
+
+    if (isLoading || songResponse.length >= totalSongs) return;
     setPage(prev => prev + 1);
     fetchSongs(page + 1);
   };
@@ -123,13 +161,13 @@ const ArtistLanguageBS = ({
         wrapper: { backgroundColor: 'rgba(0, 0, 0, 0.7)' },
         container: {
           backgroundColor: '#1c1c1c',
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
+          borderTopLeftRadius: moderateScale(20),
+          borderTopRightRadius: moderateScale(20),
           borderWidth: 0.3,
           borderTopColor: ColorList.gray2,
           borderLeftColor: ColorList.gray2,
         },
-        draggableIcon: { backgroundColor: '#666', width: 40, height: 4 },
+        draggableIcon: { backgroundColor: '#666', width: moderateScale(40), height: moderateScale(4) },
       }}
       customModalProps={{ animationType: 'fade', statusBarTranslucent: true }}
       customAvoidingViewProps={{ enabled: false }}
@@ -139,7 +177,7 @@ const ArtistLanguageBS = ({
         {isArtist ? (
           <View style={styles.artistImageContainer}>
             <ArrowLeftIcon
-              size={20}
+              size={moderateScale(20)}
               color={ColorList.white}
               onPress={() => {
                 bsref.current?.close();
@@ -156,7 +194,7 @@ const ArtistLanguageBS = ({
         ) : (
           <View style={[styles.artistImageContainer, { paddingBottom: 0 }]}>
             <ArrowLeftIcon
-              size={20}
+              size={moderateScale(20)}
               color={ColorList.white}
               onPress={() => {
                 bsref.current?.close();
@@ -168,12 +206,13 @@ const ArtistLanguageBS = ({
         )}
 
         <SongsListComponent
-          songList={songResponse}
+          songList={songsToDisplay}
           handleSongSelection={handleSongSelection}
           loadMore={loadMore}
-          totalSongs={totalSongs}
-          page={page}
-          isLoading={isLoading}          
+          totalSongs={isNewReleaseList ? releaseSongs.length : totalSongs}
+          page={isNewReleaseList ? releasePage : page}
+          isLoading={isNewReleaseList ? releaseLoading : isLoading}
+          hasMore={isNewReleaseList ? hasMoreReleases : undefined}
         />
 
       </View>

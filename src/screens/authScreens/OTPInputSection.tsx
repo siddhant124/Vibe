@@ -1,4 +1,4 @@
-import { Pressable, Text, TextInput } from 'react-native';
+import { Keyboard, Pressable, Text, TextInput } from 'react-native';
 import { ColorList } from '../../constants/colors';
 import { styles } from '../../styles/PhoneLoginScreen.styles';
 
@@ -18,7 +18,12 @@ export const OTPInputSection = ({
 
     <TextInput
       value={code}
-      onChangeText={setCode}
+      onChangeText={(text: string) => {
+        if (text.length === 6) {
+          Keyboard.dismiss();
+        }
+        setCode(text);
+      }}
       style={styles.otpInput}
       keyboardType="number-pad"
       maxLength={6}

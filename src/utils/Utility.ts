@@ -101,6 +101,7 @@ export const mapZustandSongRespToTrackPlayer = (
     artist: getArtistsName(item.artists),
     artwork: item.image[2].url,
     duration: item.duration,
+    albumId: item.album.id,
     album: item.album.name,
   }));
 

@@ -1,4 +1,3 @@
-/* eslint-disable react-native/no-inline-styles */
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -10,13 +9,14 @@ import {
   StyleSheet,
   BackHandler,
   Easing,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import BottomSheet from '@gorhom/bottom-sheet';
 import FastImage from '@d11/react-native-fast-image';
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
-import { ChevronLeftIcon } from 'react-native-heroicons/outline';
-import { ChevronDoubleUpIcon } from 'react-native-heroicons/solid';
+import { ChevronLeftIcon, HeartIcon } from 'react-native-heroicons/outline';
 import TextTicker from 'react-native-text-ticker';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
 import { decodeHtmlEntities, getArtistsImageUrl } from '../../utils/Utility';
@@ -29,6 +29,8 @@ import LikeShareDownloadComponent from '../../common/components/LikeShareDownloa
 import { SongResponseType } from '../../type/SearchSongByQueryType';
 import SongOptionsBottomSheet from '../../common/SongOptionsBottomSheet';
 import { getSongById } from '../../services/songsService';
+import LinearGradient from 'react-native-linear-gradient';
+import { moderateScale } from 'react-native-size-matters';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -57,41 +59,62 @@ export const sizes = {
 export const ExpandedMusicPlayer = () => {
   const collapse = usePlayerStore(s => s.collapse);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
-  const translateYUpNextArrow = useRef(new Animated.Value(0)).current;
+  const artworkRotation = useRef(new Animated.Value(0)).current;
 
   const insets = useSafeAreaInsets();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const { activeTrack } = usePlayerStore();
   const { songsQueue } = useQueueStore();
+  const queuePeekHeight = windowHeight * 0.11;
+  const contentHeight = Math.max(
+    0,
+    windowHeight -
+      insets.top -
+      insets.bottom -
+      moderateScale(58) -
+      queuePeekHeight -
+      spacing.sm * 2,
+  );
+  const artworkSize = Math.min(
+    windowWidth * 0.72,
+    contentHeight * 0.5,
+    windowWidth - spacing.md * 2,
+    360,
+  );
 
   console.log('active track is: ', JSON.stringify(activeTrack));
   console.log('rendering...');
   const artistBSref = useRef<RBSheetRef>(null);
-  const songsBSRef = useRef<RBSheetRef>(null);
+  const songsBSRef = useRef<BottomSheet>(null);
   const playlistBSRef = useRef<RBSheetRef>(null);
 
   const [selectedArtistUrl, setSelectedArtistUrl] = useState('');
   const [selectedArtistName, setSelectedArtistName] = useState('');
 
+  const songsBSIndexRef = useRef(0);
   const [currentSongForPl, setCurrentSongForPl] = useState<SongResponseType>();
 
   useEffect(() => {
-    Animated.loop(
+    const animation = Animated.loop(
       Animated.sequence([
-        Animated.timing(translateYUpNextArrow, {
-          toValue: -5, // move up
-          duration: 600,
-          easing: Easing.inOut(Easing.quad),
+        Animated.timing(artworkRotation, {
+          toValue: 1,
+          duration: 4200,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
-        Animated.timing(translateYUpNextArrow, {
-          toValue: 0, // move down
-          duration: 600,
-          easing: Easing.inOut(Easing.quad),
+        Animated.timing(artworkRotation, {
+          toValue: 0,
+          duration: 4200,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
       ]),
-    ).start();
-  }, [translateYUpNextArrow]);
+    );
+    animation.start();
+
+    return () => animation.stop();
+  }, [artworkRotation]);
 
   useEffect(() => {
     Animated.timing(translateY, {
@@ -114,7 +137,11 @@ export const ExpandedMusicPlayer = () => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
-        handleCollapse();
+        if (songsBSIndexRef.current > 0) {
+          songsBSRef.current?.snapToIndex(0);
+        } else {
+          handleCollapse();
+        }
         return true;
       },
     );
@@ -126,11 +153,8 @@ export const ExpandedMusicPlayer = () => {
     ? getArtistsImageUrl(activeTrack.artistFromAPI)
     : null;
 
-  const handleShowSongsQueue = () => {
-    songsBSRef.current?.open();
-  };
-
   const handleAddPlaylistClicked = async () => {
+    console.log("calleddddddd add ti ")
     const songDetails: SongResponseType[] = await getSongById(
       activeTrack?.id ?? '',
     );
@@ -143,44 +167,115 @@ export const ExpandedMusicPlayer = () => {
       <Animated.View
         style={[styles.container, { transform: [{ translateY }] }]}
       >
+        <LinearGradient
+          colors={['#302016', '#151116', '#070708']}
+          locations={[0, 0.4, 1]}
+          style={styles.backgroundGradient}
+          pointerEvents="none"
+        />
+
         {/* Header */}
-        <View style={{ paddingTop: insets.top }}>
-          <Pressable onPress={handleCollapse} style={styles.close}>
-            <ChevronLeftIcon color={ColorList.white} />
-          </Pressable>
+        <View style={[styles.header, { paddingTop: insets.top }]}>
+          <View style={styles.headerRow}>
+            <Pressable onPress={handleCollapse} style={styles.headerAction}>
+              <ChevronLeftIcon color={ColorList.white} />
+            </Pressable>
+            <View style={styles.headerCopy}>
+              <Text numberOfLines={1} ellipsizeMode='tail' style={styles.headerEyebrow}>PLAYING FROM ALBUM</Text>
+              <Text style={styles.headerAlbum} numberOfLines={1}>
+                {decodeHtmlEntities(activeTrack?.album ?? 'Your library')}
+              </Text>
+            </View>
+            <Pressable
+              style={styles.headerAction}
+              accessibilityRole="button"
+              accessibilityLabel="Like Button"
+            >
+              <HeartIcon size={moderateScale(22)} color={ColorList.white} />
+            </Pressable>
+          </View>
         </View>
 
         {/* Main content */}
-        <View style={styles.content}>
+        <View
+          style={[
+            styles.content,
+            {
+              gap: Math.max(spacing.sm, Math.min(windowHeight * 0.025, spacing.xxl)),
+              paddingBottom:
+                queuePeekHeight + insets.bottom + spacing.sm,
+            },
+          ]}
+        >
           {/* Top Section: Artwork + Actions */}
-          <View
-            style={{
-              gap: spacing.xxl,
-              marginTop: spacing.sm,
-            }}
-          >
-            <FastImage
-              source={{
-                uri: activeTrack?.artwork ?? '',
-              }}
-              style={styles.artwork}
-            />
+          <View style={styles.topSection}>
+            {/* <View style={[styles.artworkStage, { width: artworkSize, height: artworkSize }]}>
+              <FastImage
+                source={{ uri: activeTrack?.artwork ?? '' }}
+                style={styles.artworkReflection}
+              />
+              <Animated.View
+                style={{
+                  width: artworkSize,
+                  height: artworkSize,
+                  transform: [
+                    { perspective: 900 },
+                    {
+                      rotateY: artworkRotation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['-4deg', '4deg'],
+                      }),
+                    },
+                    {
+                      rotateX: artworkRotation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['1deg', '-1deg'],
+                      }),
+                    },
+                  ],
+                }}
+              >
+                <FastImage
+                  source={{
+                    uri: activeTrack?.artwork ?? '',
+                  }}
+                  style={styles.artwork}
+                />
+              </Animated.View>
+            </View> */}
+            <View
+              style={[
+                styles.artworkStage,
+                { width: artworkSize, height: artworkSize },
+              ]}
+            >
+              <FastImage
+                source={{
+                  uri: activeTrack?.artwork ?? '',
+                }}
+                resizeMode='cover'
+                style={styles.artwork}
+              />
+            </View>
 
+            {/* <View style={styles.glassPanel}> */}
             <LikeShareDownloadComponent
               songName={activeTrack?.title ?? ''}
               songId={activeTrack?.id ?? ''}
               album={activeTrack?.album ?? ''}
               handleAddPlaylistClicked={handleAddPlaylistClicked}
             />
+            {/* </View> */}
           </View>
 
           {/* Bottom Section: Metadata + Controls + Queue */}
-          <View style={{ marginTop: 10 }}>
+          <View style={styles.playerSection}>
             {/* Song Info */}
             <View style={styles.meta}>
               <TextTicker
-                duration={15000}
+                scroll
                 loop
+                duration={15000}
                 bounce={false}
                 repeatSpacer={50}
                 marqueeDelay={1000}
@@ -190,23 +285,15 @@ export const ExpandedMusicPlayer = () => {
               </TextTicker>
 
               {artistData?.type === 'images' ? (
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    gap: 6,
-                    alignSelf: 'center',
-                    paddingHorizontal: 16,
-                  }}
-                >
+                <View style={styles.artistRow}>
                   {artistData.urls.map((uri, index) => {
                     const artistName = artistData.name[index];
                     return (
                       <Pressable
                         key={uri}
                         style={({ pressed }) => [
-                          {
-                            transform: [{ scale: pressed ? 0.97 : 1 }],
-                          },
+                          styles.artistButton,
+                          { transform: [{ scale: pressed ? 0.97 : 1 }] },
                         ]}
                         onPress={() => {
                           setSelectedArtistUrl(uri);
@@ -219,13 +306,7 @@ export const ExpandedMusicPlayer = () => {
                         <FastImage
                           key={index}
                           source={{ uri }}
-                          style={{
-                            width: 33,
-                            height: 33,
-                            borderRadius: 999,
-                            borderWidth: 1,
-                            borderColor: ColorList.gray2,
-                          }}
+                          style={styles.artistImage}
                         />
                       </Pressable>
                     );
@@ -242,41 +323,14 @@ export const ExpandedMusicPlayer = () => {
             <PlaybackControls />
 
             {/* Up Next Queue */}
-            {songsQueue.length > 0 && (
-              <Pressable
-                onPress={handleShowSongsQueue}
-                style={({ pressed }) => [
-                  {
-                    transform: [{ scale: pressed ? 0.97 : 1 }],
-                    alignSelf: 'center',
-                    marginTop: 14,
-                    alignItems: 'center',
-                    marginBottom: 8,
-                  },
-                ]}
-              >
-                <Animated.View
-                  style={{ transform: [{ translateY: translateYUpNextArrow }] }}
-                >
-                  <ChevronDoubleUpIcon size={18} color={'#FFF'} />
-                </Animated.View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    fontWeight: '600',
-                    color: '#FFF',
-                  }}
-                >
-                  Up Next
-                </Text>
-              </Pressable>
-            )}
           </View>
         </View>
 
         <SongsQueueBottomSheet
           songsList={songsQueue}
           songsQueueBSRef={songsBSRef}
+          topInset={insets.top + moderateScale(72)}
+          onIndexChange={index => { songsBSIndexRef.current = index; }}
         />
         <ArtistLanguageBS
           bsref={artistBSref}

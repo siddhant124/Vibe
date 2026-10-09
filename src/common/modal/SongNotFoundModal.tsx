@@ -1,3 +1,4 @@
+import { moderateScale } from "react-native-size-matters";
 import React, { Dispatch, SetStateAction } from 'react';
 import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import BrokenChain from '../../assets/vectorImages/BrokenChain';
@@ -97,13 +98,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.88)',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: moderateScale(24),
   },
   card: {
     width: '100%',
-    maxWidth: 360,
+    maxWidth: moderateScale(360),
     backgroundColor: CARD_BG,
-    borderRadius: 24,
+    borderRadius: moderateScale(24),
     borderWidth: 0.5,
     borderColor: '#2a2a30',
     overflow: 'hidden',
@@ -111,17 +112,17 @@ const styles = StyleSheet.create({
 
   // Accent bar — solid purple if no LinearGradient available
   accentBar: {
-    height: 2,
+    height: moderateScale(2),
     backgroundColor: TEAL,
   },
 
   closeBtn: {
     position: 'absolute',
-    top: 14,
-    right: 14,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    top: moderateScale(14),
+    right: moderateScale(14),
+    width: moderateScale(30),
+    height: moderateScale(30),
+    borderRadius: moderateScale(15),
     backgroundColor: '#1e1e22',
     borderWidth: 0.5,
     borderColor: '#303038',
@@ -131,22 +132,22 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     color: '#888',
-    fontSize: 13,
-    lineHeight: 14,
+    fontSize: moderateScale(13),
+    lineHeight: moderateScale(14),
   },
 
   body: {
-    paddingHorizontal: 24,
-    paddingTop: 28,
-    paddingBottom: 26,
+    paddingHorizontal: moderateScale(24),
+    paddingTop: moderateScale(28),
+    paddingBottom: moderateScale(26),
     alignItems: 'center',
   },
 
   // Icon
   iconRingOuter: {
-    width: 86,
-    height: 86,
-    borderRadius: 43,
+    width: moderateScale(86),
+    height: moderateScale(86),
+    borderRadius: moderateScale(43),
     borderWidth: 1,
     borderColor: PURPLE,
     opacity: 0.5,
@@ -154,9 +155,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconRing: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: moderateScale(80),
+    height: moderateScale(80),
+    borderRadius: moderateScale(40),
     backgroundColor: '#17171c',
     borderWidth: 0.5,
     borderColor: '#2e2e38',
@@ -166,40 +167,40 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   iconEmoji: {
-    fontSize: 30,
+    fontSize: moderateScale(30),
   },
 
   // Tag pill
   tag: {
-    marginTop: 18,
+    marginTop: moderateScale(18),
     backgroundColor: '#1e1e2a',
     borderWidth: 0.5,
     borderColor: '#3C3489',
-    borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 3,
+    borderRadius: moderateScale(20),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(3),
   },
   tagText: {
     color: '#AFA9EC',
-    fontSize: 10,
-    letterSpacing: 0.8,
+    fontSize: moderateScale(10),
+    letterSpacing: moderateScale(0.8),
   },
 
   // Text
   title: {
-    marginTop: 12,
+    marginTop: moderateScale(12),
     color: '#F0EEF8',
-    fontSize: 20,
+    fontSize: moderateScale(20),
     fontWeight: '500',
     textAlign: 'center',
   },
   subtitle: {
-    marginTop: 8,
+    marginTop: moderateScale(8),
     color: '#6b6b7e',
-    fontSize: 13,
+    fontSize: moderateScale(13),
     textAlign: 'center',
-    lineHeight: 20,
-    maxWidth: 260,
+    lineHeight: moderateScale(20),
+    maxWidth: moderateScale(260),
   },
 
   // Divider
@@ -207,27 +208,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    marginVertical: 22,
+    marginVertical: moderateScale(22),
   },
   dividerLine: {
     flex: 1,
-    height: 0.5,
+    height: moderateScale(0.5),
     backgroundColor: '#222228',
   },
   dividerLabelWrap: {
-    paddingHorizontal: 10,
+    paddingHorizontal: moderateScale(10),
     backgroundColor: CARD_BG,
   },
   dividerLabel: {
     color: '#4a4a58',
-    fontSize: 11,
+    fontSize: moderateScale(11),
   },
 
   // Buttons
   primaryBtn: {
     width: '100%',
-    paddingVertical: 13,
-    borderRadius: 14,
+    paddingVertical: moderateScale(13),
+    borderRadius: moderateScale(14),
     backgroundColor: PURPLE,
     alignItems: 'center',
   },
@@ -236,14 +237,14 @@ const styles = StyleSheet.create({
   },
   primaryBtnText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: moderateScale(14),
     fontWeight: '600',
   },
   secondaryBtn: {
-    marginTop: 10,
+    marginTop: moderateScale(10),
     width: '100%',
-    paddingVertical: 11,
-    borderRadius: 14,
+    paddingVertical: moderateScale(11),
+    borderRadius: moderateScale(14),
     borderWidth: 0.5,
     borderColor: '#2e2e3a',
     alignItems: 'center',
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
   },
   secondaryBtnText: {
     color: '#7878a0',
-    fontSize: 13,
+    fontSize: moderateScale(13),
   },
 });
 

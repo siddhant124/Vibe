@@ -7,14 +7,15 @@ import {
   ImageBackground,
   ScrollView,
   Pressable,
+  FlatList,
   ActivityIndicator,
 } from 'react-native';
+import { ChevronRightIcon, UserIcon } from 'react-native-heroicons/outline';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { useUserStore } from '../../../zustand/userData';
 import {
   formatDurationWithUnits,
   getArtistsName,
-  getGreeting,
   mapZustandSongRespToTrackPlayer,
 } from '../../../utils/Utility';
 import BasicCarousel from 'rn-snap-carousel-sg';
@@ -25,35 +26,38 @@ import {
   TOTAL_ITEMS,
 } from '../../../constants/constantValues';
 import { getSongSuggestionsFromAI } from '../../../services/HuggingFaceService';
-import { searchSongs } from '../../../services/searchService';
+import {
+  getNewReleaseSongs,
+  searchSongs,
+} from '../../../services/searchService';
 import { SongResponseType } from '../../../type/SearchSongByQueryType';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import DefaultSongsList from '../../../common/DefaultSongsList';
+import ArtistLanguageBS from '../../../common/ArtistLanguageBS';
 import { useMultipleSongCategories } from '../../../hooks/useMultipleSongCategories';
 import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
-import FastImage from '@d11/react-native-fast-image';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
-import TrackPlayer, { Capability, Track } from 'react-native-track-player';
+import TrackPlayer, { Capability } from 'react-native-track-player';
 import { usePlayerStore } from '../../../zustand/playerStore';
-import {
-  addSongHistoryToFirebase,
-  fetchFBSongHistory,
-} from '../../../services/addSongHistoryToFirebaseService';
+import { fetchFBSongHistory } from '../../../services/addSongHistoryToFirebaseService';
 import { useQueueStore } from '../../../zustand/queueStore';
 import { useHistoryStore } from '../../../zustand/historyStore';
-import { getSongById } from '../../../services/songsService';
-import { useSearchStore } from '../../../zustand/searchStore';
 import { fbFetchAllPlaylist } from '../../../services/firebasePlaylistService';
 import { usePlaylistStore } from '../../../zustand/playlistStore';
-import { useDeepLinkStore } from '../../../zustand/deepLinkStore';
 import { ScreenNames } from '../../../common/ScreenNames';
-import SongNotFoundModal from '../../../common/modal/SongNotFoundModal';
 import { ColorList } from '../../../constants/colors';
 import { moderateScale } from 'react-native-size-matters';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import FastImage from '@d11/react-native-fast-image';
+import {
+  mergeBannerSongResults,
+  parseTrendingSongsResponse,
+} from './homeScreenUtils';
 
 const HomeScreen = ({ navigation }: { navigation: any }) => {
+  const insets = useSafeAreaInsets();
   const refRBSheet = useRef<RBSheetRef>(null);
 
   const hasFetchedSongHistoryFromFb = useRef(false);
@@ -70,13 +74,34 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
 
   const { user } = useUserStore();
   const refTrendingSongsBSheet = useRef<RBSheetRef>(null);
+  const refNewReleasesBSheet = useRef<RBSheetRef>(null);
 
   const [topTrending, setTopTrending] = useState<string[]>([]);
   const [bannerSongs, setBannerSongs] = useState<(SongResponseType | null)[]>(
-    Array(TOTAL_ITEMS).fill(null),
+    () => Array(TOTAL_ITEMS).fill(null),
   );
 
+  const [newReleaseSongs, setNewReleaseSongs] = useState<SongResponseType[]>(
+    [],
+  );
+  const [isNewReleaseLoading, setIsNewReleaseLoading] = useState(true);
+
   const songSections = useMultipleSongCategories(SONG_CATEGORIES);
+
+  const fetchNewReleaseSongs = useCallback(async () => {
+    try {
+      const result = await getNewReleaseSongs(1, 10);
+      if (result.success) {
+        setNewReleaseSongs(result.data);
+      } else {
+        console.log('no data');
+      }
+    } catch (error) {
+      console.log('no data: ', error);
+    } finally {
+      setIsNewReleaseLoading(false);
+    }
+  }, []);
 
   /**
    * Step 1: Fetch song names from AI
@@ -84,6 +109,7 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
   useEffect(() => {
     setupPlayerOnce();
     fetchTrending();
+    fetchNewReleaseSongs();
   }, []);
 
   useEffect(() => {
@@ -110,7 +136,7 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
       });
   }, [user?.userID]);
 
-  const setupPlayerOnce = async () => {
+  const setupPlayerOnce = useCallback(async () => {
     try {
       await TrackPlayer.setupPlayer();
       await TrackPlayer.updateOptions({
@@ -129,14 +155,14 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
           Capability.SkipToPrevious,
           Capability.SeekTo,
         ],
-        progressUpdateEventInterval: 1, // update progress every 1 second
+        progressUpdateEventInterval: 1,
       });
       setPlayerReady(true);
       console.log('TrackPlayer ready');
     } catch (e) {
       console.error('TrackPlayer setup failed', e);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!playerReady) return;
@@ -146,188 +172,236 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
     setTrackQueueList();
   }, [playerReady]);
 
-  const setTrackQueueList = async () => {
+  const setTrackQueueList = useCallback(async () => {
     try {
       if (songsQueue && songsQueue.length > 0) {
         await TrackPlayer.setQueue(mapZustandSongRespToTrackPlayer(songsQueue));
-        // Now safe to skip to the right track
         if (activeTrack) {
           const index = songsQueue.findIndex(
             item => item.id === activeTrack.id,
           );
           if (index !== -1) {
             await TrackPlayer.skip(index);
-            // Don't auto-play on restore, let user press play
           }
         }
       }
     } catch (error) {
       console.error('Failed to set track queue', error);
     }
-  };
+  }, [activeTrack, songsQueue]);
 
-  const fetchTrending = async () => {
+  const fetchTrending = useCallback(async () => {
     try {
       const data = await getSongSuggestionsFromAI(topTenTrendingSongsPrompt);
-      const parsed = data.choices[0].message.content.startsWith('[')
-        ? JSON.parse(data.choices[0].message.content)
-        : defaultTrendingSongs;
-
-      setTopTrending(parsed.slice(0, TOTAL_ITEMS));
+      const content = data?.choices?.[0]?.message?.content ?? '';
+      setTopTrending(parseTrendingSongsResponse(content));
     } catch (err) {
       console.log('Trending fetch error:', err);
       setTopTrending(defaultTrendingSongs.slice(0, TOTAL_ITEMS));
     }
-  };
+  }, []);
 
   /**
    * Step 2: Fetch each song independently
    * Replace shimmer one-by-one
    */
 
+  const fetchSequentially = useCallback(async () => {
+    if (!topTrending.length) return;
+
+    const results = await Promise.all(
+      topTrending.map(async (songName, index) => {
+        try {
+          const resp = await searchSongs(songName, 1, 1);
+          const song = resp?.data?.results?.[0] ?? null;
+          return { index, song };
+        } catch (err) {
+          console.log(`Song fetch failed: ${songName}`, err);
+          return { index, song: null };
+        }
+      }),
+    );
+
+    setBannerSongs(prev => mergeBannerSongResults(prev, results));
+  }, [topTrending]);
+
   useEffect(() => {
     if (!topTrending.length) return;
 
-    let isCancelled = false;
-
-    fetchSequentially(isCancelled);
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [topTrending]);
-
-  const fetchSequentially = async (isCancelled: boolean) => {
-    for (let index = 0; index < topTrending.length; index++) {
-      const songName = topTrending[index];
-
-      try {
-        const resp = await searchSongs(songName, 1, 1);
-        if (isCancelled) return;
-
-        const song = resp?.data?.results?.[0];
-        if (!song) continue;
-
-        setBannerSongs(prev => {
-          const updated = [...prev];
-          updated[index] = song;
-          return updated;
-        });
-      } catch (err) {
-        console.log(`Song fetch failed: ${songName}`, err);
-      }
-    }
-  };
+    fetchSequentially();
+  }, [fetchSequentially]);
 
   /**
    * Render each carousel item (shimmer OR data)
    */
-  const renderItem = useCallback((item: SongResponseType | null) => {
-    if (!item) {
-      return (
-        <ShimmerPlaceholder
-          LinearGradient={LinearGradient}
-          shimmerStyle={styles.card}
-          shimmerColors={['#2A2A2A', '#3A3A3A', '#2A2A2A']}
-        />
-      );
-    }
+  const openSongSheet = useCallback((item: SongResponseType) => {
+    setSelectedSong(item);
+    requestAnimationFrame(() => {
+      refRBSheet.current?.open();
+    });
+  }, []);
 
-    return (
+  const renderItem = useCallback(
+    (item: SongResponseType | null) => {
+      if (!item) {
+        return (
+          <ShimmerPlaceholder
+            LinearGradient={LinearGradient}
+            shimmerStyle={styles.card}
+            shimmerColors={['#2A2A2A', '#3A3A3A', '#2A2A2A']}
+          />
+        );
+      }
+
+      return (
+        <Pressable
+          onPress={() => openSongSheet(item)}
+          style={({ pressed }) => [
+            styles.card,
+            {
+              transform: [{ scale: pressed ? 0.95 : 1 }],
+            },
+          ]}
+        >
+          <ImageBackground
+            source={{ uri: item.image?.[2]?.url }}
+            style={styles.image}
+            resizeMode="stretch"
+          >
+            {/* Bottom Info */}
+            <View style={styles.bottomContent}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.songTitle} numberOfLines={1}>
+                  {item.name.replaceAll('&quot;', '"')}
+                </Text>
+
+                {item.explicitContent && (
+                  <View style={styles.explicitBadge}>
+                    <Text style={styles.explicitText}>E</Text>
+                  </View>
+                )}
+              </View>
+
+              <Text style={styles.artistText} numberOfLines={1}>
+                {getArtistsName(item.artists).replaceAll('&quot;', '"')}
+              </Text>
+
+              <View style={styles.metaRow}>
+                <Text
+                  numberOfLines={1}
+                  style={{ ...styles.metaText, maxWidth: '40%' }}
+                >
+                  {item.album?.name.replaceAll('&quot;', '"')}
+                </Text>
+
+                <Text style={styles.metaDot}>•</Text>
+
+                <Text style={styles.metaText}>
+                  {item.year || item.releaseDate?.slice(0, 4)}
+                </Text>
+
+                <Text style={styles.metaDot}>•</Text>
+
+                <Text style={styles.metaText}>
+                  {formatDurationWithUnits(item.duration)}
+                </Text>
+              </View>
+            </View>
+          </ImageBackground>
+        </Pressable>
+      );
+    },
+    [openSongSheet],
+  );
+
+  const renderNewReleaseSong = useCallback(
+    (item: SongResponseType) => (
       <Pressable
-        onPress={() => {
-          setSelectedSong(item);
-          setTimeout(() => {
-            refRBSheet.current?.open();
-          }, 0);
-        }}
+        key={item.id}
+        onPress={() => openSongSheet(item)}
         style={({ pressed }) => [
-          styles.card,
-          {
-            transform: [{ scale: pressed ? 0.95 : 1 }],
-          },
+          styles.songCard,
+          { transform: [{ scale: pressed ? 0.96 : 1 }] },
         ]}
       >
-        <ImageBackground
-          source={{ uri: item.image?.[2]?.url }}
-          style={styles.image}
-          resizeMode="stretch"
-        >
-          {/* Bottom Info */}
-          <View style={styles.bottomContent}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.songTitle} numberOfLines={1}>
-                {item.name.replaceAll('&quot;', '"')}
-              </Text>
-
-              {item.explicitContent && (
-                <View style={styles.explicitBadge}>
-                  <Text style={styles.explicitText}>E</Text>
-                </View>
-              )}
-            </View>
-
-            <Text style={styles.artistText} numberOfLines={1}>
-              {getArtistsName(item.artists).replaceAll('&quot;', '"')}
-            </Text>
-
-            <View style={styles.metaRow}>
-              <Text
-                numberOfLines={1}
-                style={{ ...styles.metaText, maxWidth: '40%' }}
-              >
-                {item.album?.name.replaceAll('&quot;', '"')}
-              </Text>
-
-              <Text style={styles.metaDot}>•</Text>
-
-              <Text style={styles.metaText}>
-                {item.year || item.releaseDate?.slice(0, 4)}
-              </Text>
-
-              <Text style={styles.metaDot}>•</Text>
-
-              <Text style={styles.metaText}>
-                {formatDurationWithUnits(item.duration)}
-              </Text>
-            </View>
-          </View>
-        </ImageBackground>
+        <FastImage
+          source={{ uri: item.image?.[2]?.url ?? item.image?.[0]?.url }}
+          style={styles.albumArt}
+        />
+        <View style={{ gap: moderateScale(3), marginStart: moderateScale(4) }}>
+          <Text style={styles.songName} numberOfLines={1}>
+            {item.name.replaceAll('&quot;', '"')}
+          </Text>
+          <Text style={styles.songArtist} numberOfLines={1}>
+            {item.artists?.primary?.map(a => a.name).join(', ') ?? 'Unknown'}
+          </Text>
+        </View>
       </Pressable>
-    );
-  }, []);
+    ),
+    [openSongSheet],
+  );
 
   return (
     <LayoutScreen>
       <View style={styles.container}>
+        <LinearGradient
+          colors={['#24170F', '#120F12', '#0B0B0B']}
+          locations={[0, 0.42, 1]}
+          style={[
+            styles.heroGlow,
+            {
+              top: -insets.top,
+              height: moderateScale(260) + insets.top,
+            },
+          ]}
+          pointerEvents="none"
+        />
+
         {/* Greeting */}
         <View style={styles.greeting}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <Text style={styles.greetingSub}>{`${getGreeting()}`}</Text>
-            <FastImage
-              source={require('../../../assets/images/app_icon.png')}
-              style={{
-                opacity: 0.7,
-              }}
-            />
+          <View style={styles.greetingTopRow}>
+            <View style={styles.greetingCopy}>
+              <Text style={styles.greetingEyebrow}>YOUR SOUNDTRACK</Text>
+              <Text style={styles.greetingTitle}>
+                Hello, {user?.displayName?.split(' ')[0] || 'Viber'}
+              </Text>
+              <Text style={styles.greetingCaption}>
+                Find a little more feeling today.
+              </Text>
+            </View>
+            <Pressable
+              style={({ pressed }) => [
+                styles.profileButton,
+                { transform: [{ scale: pressed ? 0.94 : 1 }] },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+              onPress={() => navigation.navigate(ScreenNames.ProfileScreen)}
+              hitSlop={10}
+            >
+              <View pointerEvents="none" style={styles.profileHighlight} />
+              <UserIcon color={ColorList.white} size={moderateScale(22)} />
+            </Pressable>
           </View>
-          <Text style={styles.greetingMain}>
-            {user?.displayName?.split(' ')[0] || 'Viber'}
-          </Text>
         </View>
 
         <ScrollView
           style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             paddingBottom: moderateScale(20),
           }}
         >
           {/* Carousel */}
+          <View style={styles.featuredHeader}>
+            <View>
+              <Text style={styles.featuredEyebrow}>
+                LIVE FROM THE ALGORITHM
+              </Text>
+              <Text style={styles.featuredTitle}>Trending now</Text>
+            </View>
+            <Text style={styles.featuredCount}>10 PICKS</Text>
+          </View>
           <BasicCarousel
             autoScroll={selectedSong ? false : true}
             data={bannerSongs}
@@ -338,8 +412,40 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
             style={{
               marginTop: moderateScale(25),
               gap: moderateScale(25),
+              paddingBottom: moderateScale(90),
             }}
           >
+            <View style={styles.newReleaseSection}>
+              <View style={styles.newReleaseHeader}>
+                <View>
+                  <Text style={styles.newReleaseEyebrow}>FRESH DROPS</Text>
+                  <Text style={styles.newReleaseTitle}>New Releases</Text>
+                </View>
+              </View>
+
+              {isNewReleaseLoading ? (
+                <View style={styles.newReleaseLoading}>
+                  <ActivityIndicator color={ColorList.white} size="small" />
+                </View>
+              ) : (
+                <FlatList
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  data={newReleaseSongs}
+                  keyExtractor={item => item.id}
+                  renderItem={({ item }) => renderNewReleaseSong(item)}
+                  contentContainerStyle={styles.list}
+                />
+              )}
+            </View>
+            <ArtistLanguageBS
+              bsref={refNewReleasesBSheet}
+              searchFor=""
+              bottomSheettitle="New Releases"
+              callAPI={false}
+              preloadedSongs={newReleaseSongs}
+            />
+
             {SONG_CATEGORIES.map(cat => (
               <DefaultSongsList
                 key={cat.key}
@@ -348,12 +454,7 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
                 bollywoodHits={songSections[cat.key]?.songs}
                 isLoading={!songSections[cat.key]}
                 refTrendingSongsBSheet={refTrendingSongsBSheet}
-                onSongPress={(item: SongResponseType) => {
-                  setSelectedSong(item);
-                  setTimeout(() => {
-                    refRBSheet.current?.open();
-                  }, 0);
-                }}
+                onSongPress={(item: SongResponseType) => openSongSheet(item)}
               />
             ))}
           </View>

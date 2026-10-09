@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   tabBar: { height: 'auto', paddingBottom: moderateScale(15) },
   pager: { flex: 1 },
 
-  safeArea: { flex: 1, backgroundColor: ColorList.black },
+  safeArea: { flex: 1, backgroundColor: '#0B0B0B', marginTop: moderateScale(8) },
 
   // Common card
   card: {
@@ -82,45 +82,99 @@ export const styles = StyleSheet.create({
   },
 
   artistItem: {
-    width: moderateScale(85),
-    height: moderateScale(85),
+    width: moderateScale(72),
     alignItems: 'center',
   },
   artistImage: {
-    width: moderateScale(85),
-    height: moderateScale(85),
+    width: moderateScale(60),
+    height: moderateScale(60),
     borderRadius: 999,
-    marginBottom: moderateScale(6),
+    borderWidth: 1,
+    borderColor: '#414148',
+    marginBottom: moderateScale(7),
   },
   artistName: {
-    fontSize: moderateScale(12),
-    color: ColorList.white,
+    width: '100%',
+    fontSize: moderateScale(10),
+    color: '#D0D0D5',
     textAlign: 'center',
   },
 
   sectionTitle: {
-    fontSize: moderateScale(18),
+    fontSize: moderateScale(21),
     fontWeight: '700',
     color: ColorList.white,
-    marginHorizontal: moderateScale(16),
-    marginBottom: moderateScale(20),
+    marginTop: moderateScale(4),
   },
 
   languageCard: {
-    borderRadius: moderateScale(20),
+    height: moderateScale(112),
+    borderRadius: moderateScale(12),
+    overflow: 'hidden',
+  },
+  languageCardGradient: {
+    flex: 1,
     padding: moderateScale(14),
     justifyContent: 'space-between',
   },
+  languageCardHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   languageChar: {
-    fontSize: moderateScale(30),
-    color: ColorList.white,
+    fontSize: moderateScale(42),
+    lineHeight: moderateScale(48),
+    color: 'rgba(255,255,255,0.9)',
     fontWeight: 'bold',
+    alignSelf: 'flex-end',
   },
   languageName: {
     fontSize: moderateScale(14),
-    fontWeight: '600',
+    fontWeight: '700',
     color: ColorList.white,
-    textAlign: 'center',
+  },
+  languageArrow: {
+    width: moderateScale(28),
+    height: moderateScale(28),
+    borderRadius: moderateScale(14),
+    backgroundColor: 'rgba(0,0,0,0.18)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  languageGridContent: {
+    paddingHorizontal: moderateScale(20),
+    paddingBottom: moderateScale(100),
+    gap: moderateScale(12),
+  },
+  languageRow: {
+    gap: moderateScale(12),
+    justifyContent: 'space-between',
+  },
+  searchHeaderContainer: {
+    paddingHorizontal: moderateScale(20),
+    paddingTop: moderateScale(12),
+    paddingBottom: moderateScale(14),
+  },
+  searchHeadingBlock: {
+    marginBottom: moderateScale(16),
+  },
+  searchEyebrow: {
+    color: '#A3A3AA',
+    fontSize: moderateScale(10),
+    fontWeight: '700',
+    letterSpacing: moderateScale(1.4),
+    marginBottom: moderateScale(4),
+  },
+  searchHeading: {
+    color: ColorList.white,
+    fontSize: moderateScale(30),
+    fontWeight: '800',
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: moderateScale(10),
   },
   languageClmWrapperStyle: {
     gap: GAP,
@@ -128,7 +182,7 @@ export const styles = StyleSheet.create({
   },
   flcontainerStyle: {
     gap: GAP,
-    paddingBottom: moderateScale(20),
+    paddingBottom: moderateScale(90),
   },
   languageContainerStyle: {},
   //   Search header
@@ -142,23 +196,31 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: moderateScale(12),
-    borderRadius: moderateScale(12),
+    height: moderateScale(54),
+    borderRadius: moderateScale(14),
     borderWidth: 1,
-    borderColor: ColorList.gray7,
-    backgroundColor: ColorList.gray7,
-    paddingHorizontal: moderateScale(14),
+    borderColor: '#303036',
+    backgroundColor: '#17171B',
+    paddingHorizontal: moderateScale(16),
+  },
+  searchSubmitButton: {
+    width: moderateScale(54),
+    height: moderateScale(54),
+    borderRadius: moderateScale(14),
+    backgroundColor: '#F5C98B',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   textInput: {
     flex: 1,
     color: ColorList.white,
-    marginHorizontal: moderateScale(12),
+    marginLeft: moderateScale(12),
 
     letterSpacing: 0,
 
     paddingVertical: moderateScale(10),
 
-    fontSize: moderateScale(15),
+    fontSize: moderateScale(16),
     fontWeight: '500',
 
     // Android vertical alignment fix
@@ -166,18 +228,33 @@ export const styles = StyleSheet.create({
     textAlignVertical: 'center',
   },
   recentSearchesContainer: {
-    paddingHorizontal: moderateScale(16),
+    paddingHorizontal: moderateScale(20),
+    marginTop: moderateScale(2),
+    marginBottom: moderateScale(14),
+  },
+  recentSearchesLabel: {
+    color: '#92929A',
+    fontSize: moderateScale(10),
+    fontWeight: '700',
+    letterSpacing: moderateScale(1.2),
+    marginBottom: moderateScale(8),
   },
   recentSearchItem: {
-    backgroundColor: ColorList.black2,
-    paddingHorizontal: moderateScale(12),
-    paddingVertical: moderateScale(8),
-    borderRadius: moderateScale(16),
-    marginTop: moderateScale(8),
+    backgroundColor: '#17171B',
+    borderWidth: 1,
+    borderColor: '#303036',
+    paddingHorizontal: moderateScale(14),
+    paddingVertical: moderateScale(9),
+    borderRadius: 999,
+    marginRight: moderateScale(8),
   },
   recentSearchText: {
-    fontSize: 14,
-    color: ColorList.white,
+    fontSize: moderateScale(12),
+    color: '#D3D3D8',
+  },
+  recentSearchListContent: {
+    flexDirection: 'row',
+    paddingRight: moderateScale(16),
   },
   flatListContent: {
     flexDirection: 'row',
@@ -198,9 +275,24 @@ export const styles = StyleSheet.create({
   artistContainer: {
     paddingTop: moderateScale(4),
   },
+  sectionHeading: {
+    paddingHorizontal: moderateScale(20),
+    marginBottom: moderateScale(12),
+  },
+  sectionEyebrow: {
+    color: '#92929A',
+    fontSize: moderateScale(9),
+    fontWeight: '700',
+    letterSpacing: moderateScale(1.2),
+  },
+  languageSectionHeading: {
+    marginTop: moderateScale(24),
+    marginBottom: moderateScale(12),
+  },
   artistFlatList: {
-    paddingHorizontal: moderateScale(10),
-    gap: moderateScale(20),
+    paddingHorizontal: moderateScale(20),
+    gap: moderateScale(16),
+    paddingBottom: moderateScale(4),
   },
   browseTitle: {
     marginTop: moderateScale(24),
@@ -208,27 +300,49 @@ export const styles = StyleSheet.create({
   },
 
   tabContainer: {
-    marginBottom: moderateScale(20),
-    paddingHorizontal: moderateScale(12),
+    marginBottom: moderateScale(12),
+    paddingHorizontal: moderateScale(20),
+    gap: moderateScale(8),
   },
   tab: {
-    marginHorizontal: moderateScale(5),
-    padding: moderateScale(12),
-    borderRadius: moderateScale(12),
-    backgroundColor: ColorList.gray1,
+    paddingHorizontal: moderateScale(16),
+    paddingVertical: moderateScale(10),
+    borderRadius: 999,
+    backgroundColor: '#18181C',
+    borderWidth: 1,
+    borderColor: '#303036',
     justifyContent: 'center',
     alignItems: 'center',
   },
   activeTab: {
-    backgroundColor: ColorList.selectedTabBlue,
+    backgroundColor: '#F5C98B',
+    borderColor: '#F5C98B',
   },
   tabText: {
-    color: ColorList.gray6,
-    fontSize: 14,
+    color: '#A7A7AE',
+    fontSize: moderateScale(12),
+    fontWeight: '600',
   },
   activeTabText: {
-    color: ColorList.white,
+    color: '#171717',
     fontWeight: 'bold',
+  },
+  resultsHeading: {
+    paddingHorizontal: moderateScale(20),
+    paddingTop: moderateScale(6),
+    paddingBottom: moderateScale(14),
+  },
+  resultsEyebrow: {
+    color: '#92929A',
+    fontSize: moderateScale(10),
+    fontWeight: '700',
+    letterSpacing: moderateScale(1.2),
+  },
+  resultsQuery: {
+    color: ColorList.white,
+    fontSize: moderateScale(22),
+    fontWeight: '700',
+    marginTop: moderateScale(3),
   },
 
   pageScrollContent: {
