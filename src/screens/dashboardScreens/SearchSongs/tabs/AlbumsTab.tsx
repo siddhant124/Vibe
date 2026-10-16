@@ -6,25 +6,29 @@ import {
   View,
   Image,
   ListRenderItem,
+  ActivityIndicator,
 } from 'react-native';
-import React from 'react';
-import { GlobalSearchAlbumType } from '../../../../type/GlobalSearchRespType';
+import React, { useEffect } from 'react';
 import NoSongFoundView from '../../../../common/NoSongFoundView';
+import { ListFooter } from '../../../../common/ArtistLanguageBS';
 import { ColorList } from '../../../../constants/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import { MusicalNoteIcon } from 'react-native-heroicons/solid';
 import { albumsTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
+import useFetchAlbums from '../../../../hooks/useFetchAlbums';
+import { AllAlbums } from '../../../../type/SearchAlbumsRespType';
+import { getArtistsName } from '../../../../utils/Utility';
 
-const renderAlbumItem: ListRenderItem<GlobalSearchAlbumType> = ({ item }) => (
+const renderAlbumItem: ListRenderItem<AllAlbums> = ({ item }) => (
   <Pressable
     accessibilityRole="button"
-    accessibilityLabel={`Album: ${item.title} by ${item.artist}`}
+    accessibilityLabel={`Album: ${item.name} by ${item.artists}`}
     style={({ pressed }) => [
       styles.albumCard,
       pressed && styles.albumCardPressed,
     ]}
     onPress={() => {
-      console.log('Album pressed:', item.title);
+      console.log('Album pressed:', item.name);
     }}
   >
     <View style={styles.imageContainer}>
@@ -57,10 +61,10 @@ const renderAlbumItem: ListRenderItem<GlobalSearchAlbumType> = ({ item }) => (
     <View style={styles.infoContainer}>
       <View pointerEvents="none" style={styles.glassSurface} />
       <Text style={styles.albumTitle} numberOfLines={2}>
-        {item.title}
+        {item.name}
       </Text>
       <Text style={styles.albumArtist} numberOfLines={1}>
-        {item.artist || item.description}
+        {getArtistsName(item.artists) || item.description}
       </Text>
       {!!item.year && <Text style={styles.albumYear}>{item.year}</Text>}
     </View>
@@ -68,21 +72,56 @@ const renderAlbumItem: ListRenderItem<GlobalSearchAlbumType> = ({ item }) => (
   </Pressable>
 );
 
-const AlbumsTab = ({ data }: { data: GlobalSearchAlbumType[] }) => {
-  if (!data?.length) {
-    return <NoSongFoundView title="No Albums found" />;
+
+const AlbumsTab = ({ searchQuery }: { searchQuery: string }) => {
+
+  const { isLoading, totalSongs, albumResponse, fetchAlbums } = useFetchAlbums(searchQuery);
+
+  useEffect(() => {
+    fetchAlbums();
+  }, [searchQuery]);
+
+  const loadMore = () => {
+    if (isLoading) return;
+    if (albumResponse.length >= totalSongs) return;
+    console.log('current page', albumResponse.length / 10);
+    fetchAlbums(albumResponse.length / 10 + 1);
+  };
+
+  if (!isLoading && !albumResponse?.length) {
+    return (
+      <NoSongFoundView
+        title={`No Albums Found`}
+      />
+    );
+  }
+
+  if (isLoading && albumResponse.length === 0) {
+    return (
+      <View style={styles.initialLoader}>
+        <ActivityIndicator color={ColorList.white} size={'large'} />
+      </View>
+    );
   }
 
   return (
     <View style={styles.flexOne}>
       <FlatList
-        data={data}
+        data={albumResponse ?? []}
         keyExtractor={item => item.id.toString()}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}
         columnWrapperStyle={styles.columnWrapper}
         numColumns={2}
         renderItem={renderAlbumItem}
+        ListFooterComponent={() =>
+          ListFooter({
+            loadMoreSongs: loadMore,
+            totalPages: Math.ceil(totalSongs / 10),
+            currentPage: Math.ceil(albumResponse.length / 10),
+            isLoading,
+          })
+        }
       />
     </View>
   );

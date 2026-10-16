@@ -8,6 +8,9 @@ import {
   SONG_SEARCH,
 } from '../axios/endpoints';
 import { GlobalSearchRespType } from '../type/GlobalSearchRespType';
+import { PlaylistSearchResponse } from '../type/PlaylistSearchRespType';
+import { AlbumSearchResponse } from '../type/SearchAlbumsRespType';
+import { ArtistSearchResponse } from '../type/SearchArtistRespType';
 import { SearchSongByQueryType } from '../type/SearchSongByQueryType';
 
 /**
@@ -63,7 +66,7 @@ export const searchSongs = async (
  * @limit Number of search results per page default: "10"
  * @example curl 'https://saafy-api.vercel.app/api/search/albums?query=Evolve&page=0&limit=10'
  */
-export const searchAlbum = async (
+export const searchAllAlbums = async (
   query: string,
   page: number = 0,
   limit: number = 10,
@@ -77,7 +80,7 @@ export const searchAlbum = async (
       },
     });
 
-    return response.data;
+    return response.data as AlbumSearchResponse;
   } catch (error) {
     console.error('Failed to fetch:', error);
     throw error;
@@ -104,7 +107,7 @@ export const searchArtist = async (
         limit,
       },
     });
-    return response.data;
+    return response.data as ArtistSearchResponse;
   } catch (error) {
     console.error('Failed to fetch:', error);
     throw error;
@@ -131,7 +134,7 @@ export const searchPlaylist = async (
         limit,
       },
     });
-    return response.data;
+    return response.data as PlaylistSearchResponse;
   } catch (error) {
     console.error('Failed to fetch:', error);
     throw error;

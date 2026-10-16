@@ -8,8 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0493DD2DB5E8C62C997F79A1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
-		0833FF5DA7AF318F65131109 /* libPods-VibeApp-VibeProd.a in Frameworks */ = {isa = PBXBuildFile; fileRef = BA6FF959C6C49415FF03F245 /* libPods-VibeApp-VibeProd.a */; };
-		0D70E9A2323B65C03C256702 /* libPods-VibeApp-Vibe.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 39B3C30142CEA4C055CD4E2E /* libPods-VibeApp-Vibe.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		22321B462F00512100FDE213 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		22321B4A2F00512100FDE213 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -20,38 +18,40 @@
 		22321B5D2F00513E00FDE213 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		22321B5E2F00513E00FDE213 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		2236B7AF2F00907B00F643F3 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 2236B7AE2F00907B00F643F3 /* GoogleService-Info.plist */; };
-		60B806C4156CA4A53AA8FEAC /* libPods-VibeApp-VibeUat.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 973BC042378088986A4490EE /* libPods-VibeApp-VibeUat.a */; };
+		3E44C803DCEDDCBA5FE6C85B /* libPods-VibeApp-Vibe.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 500849626AE7C905F1DCE399 /* libPods-VibeApp-Vibe.a */; };
+		44035A2B387DDEAF1B25583E /* libPods-VibeApp-VibeUat.a in Frameworks */ = {isa = PBXBuildFile; fileRef = A27C77266D9F78C76DF20CEF /* libPods-VibeApp-VibeUat.a */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		861397BA4C91459695988DD1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401182EDC17841968D9E07DA /* SceneDelegate.swift */; };
+		ACE4600CB0CB051CBF3B322B /* libPods-VibeApp-VibeProd.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 850DC869F9B19F4854962DFB /* libPods-VibeApp-VibeProd.a */; };
 		CC02F47F11EE436CB7EB9462 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401182EDC17841968D9E07DA /* SceneDelegate.swift */; };
 		D7F2F0C28DD54471AA09E75C /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 401182EDC17841968D9E07DA /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0C1DD80D2C5E8657E411FBD0 /* Pods-VibeApp-Vibe.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-Vibe.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe.release.xcconfig"; sourceTree = "<group>"; };
+		115AF790850120AE406FA7AF /* Pods-VibeApp-Vibe.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-Vibe.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe.debug.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Vibe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vibe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Vibe/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Vibe/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Vibe/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1EBFC5D58D971D4210686F5D /* Pods-VibeApp-VibeProd.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeProd.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd.release.xcconfig"; sourceTree = "<group>"; };
 		22321B532F00512100FDE213 /* VibeUat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeUat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		22321B542F00512100FDE213 /* VibeUat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "VibeUat-Info.plist"; path = "/Users/siddhantgoyal/ReactNative/Vibe/ios/VibeUat-Info.plist"; sourceTree = "<absolute>"; };
 		22321B652F00513E00FDE213 /* VibeProd.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VibeProd.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		22321B662F00513E00FDE213 /* VibeProd-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "VibeProd-Info.plist"; path = "/Users/siddhantgoyal/ReactNative/Vibe/ios/VibeProd-Info.plist"; sourceTree = "<absolute>"; };
 		2236B7AE2F00907B00F643F3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		22ACEB762F00689B00422CC8 /* Vibe-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Vibe-Bridging-Header.h"; sourceTree = "<group>"; };
-		36C910062772BBC0C1A76A73 /* Pods-VibeApp-VibeProd.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeProd.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd.debug.xcconfig"; sourceTree = "<group>"; };
-		38413F942157663F196D0AF3 /* Pods-VibeApp-VibeProd.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeProd.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd.release.xcconfig"; sourceTree = "<group>"; };
-		39B3C30142CEA4C055CD4E2E /* libPods-VibeApp-Vibe.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-Vibe.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		401182EDC17841968D9E07DA /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Vibe/SceneDelegate.swift; sourceTree = "<group>"; };
+		500849626AE7C905F1DCE399 /* libPods-VibeApp-Vibe.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-Vibe.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Vibe/AppDelegate.swift; sourceTree = "<group>"; };
+		7B23AB1C4824BD1DF78F647A /* Pods-VibeApp-VibeProd.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeProd.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd.debug.xcconfig"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Vibe/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		90B38B145D1BBA852B7BF926 /* Pods-VibeApp-Vibe.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-Vibe.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe.debug.xcconfig"; sourceTree = "<group>"; };
-		932508594DB82ABE819A73A3 /* Pods-VibeApp-VibeUat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeUat.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat.release.xcconfig"; sourceTree = "<group>"; };
-		973BC042378088986A4490EE /* libPods-VibeApp-VibeUat.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-VibeUat.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		BA6FF959C6C49415FF03F245 /* libPods-VibeApp-VibeProd.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-VibeProd.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		850DC869F9B19F4854962DFB /* libPods-VibeApp-VibeProd.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-VibeProd.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A27C77266D9F78C76DF20CEF /* libPods-VibeApp-VibeUat.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VibeApp-VibeUat.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFCABC26C8FD4C104B398D88 /* Pods-VibeApp-Vibe.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-Vibe.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe.release.xcconfig"; sourceTree = "<group>"; };
+		DE61A45494CA044314FAEC64 /* Pods-VibeApp-VibeUat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeUat.release.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat.release.xcconfig"; sourceTree = "<group>"; };
+		E59C2B7C9A5AEB7E58EC2CB7 /* Pods-VibeApp-VibeUat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeUat.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		FF6CB609938E878D4A5A82B8 /* Pods-VibeApp-VibeUat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VibeApp-VibeUat.debug.xcconfig"; path = "Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,7 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0D70E9A2323B65C03C256702 /* libPods-VibeApp-Vibe.a in Frameworks */,
+				3E44C803DCEDDCBA5FE6C85B /* libPods-VibeApp-Vibe.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,7 +67,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				60B806C4156CA4A53AA8FEAC /* libPods-VibeApp-VibeUat.a in Frameworks */,
+				44035A2B387DDEAF1B25583E /* libPods-VibeApp-VibeUat.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,7 +75,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0833FF5DA7AF318F65131109 /* libPods-VibeApp-VibeProd.a in Frameworks */,
+				ACE4600CB0CB051CBF3B322B /* libPods-VibeApp-VibeProd.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -101,9 +101,9 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				39B3C30142CEA4C055CD4E2E /* libPods-VibeApp-Vibe.a */,
-				BA6FF959C6C49415FF03F245 /* libPods-VibeApp-VibeProd.a */,
-				973BC042378088986A4490EE /* libPods-VibeApp-VibeUat.a */,
+				500849626AE7C905F1DCE399 /* libPods-VibeApp-Vibe.a */,
+				850DC869F9B19F4854962DFB /* libPods-VibeApp-VibeProd.a */,
+				A27C77266D9F78C76DF20CEF /* libPods-VibeApp-VibeUat.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -144,12 +144,12 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				90B38B145D1BBA852B7BF926 /* Pods-VibeApp-Vibe.debug.xcconfig */,
-				0C1DD80D2C5E8657E411FBD0 /* Pods-VibeApp-Vibe.release.xcconfig */,
-				36C910062772BBC0C1A76A73 /* Pods-VibeApp-VibeProd.debug.xcconfig */,
-				38413F942157663F196D0AF3 /* Pods-VibeApp-VibeProd.release.xcconfig */,
-				FF6CB609938E878D4A5A82B8 /* Pods-VibeApp-VibeUat.debug.xcconfig */,
-				932508594DB82ABE819A73A3 /* Pods-VibeApp-VibeUat.release.xcconfig */,
+				115AF790850120AE406FA7AF /* Pods-VibeApp-Vibe.debug.xcconfig */,
+				CFCABC26C8FD4C104B398D88 /* Pods-VibeApp-Vibe.release.xcconfig */,
+				7B23AB1C4824BD1DF78F647A /* Pods-VibeApp-VibeProd.debug.xcconfig */,
+				1EBFC5D58D971D4210686F5D /* Pods-VibeApp-VibeProd.release.xcconfig */,
+				E59C2B7C9A5AEB7E58EC2CB7 /* Pods-VibeApp-VibeUat.debug.xcconfig */,
+				DE61A45494CA044314FAEC64 /* Pods-VibeApp-VibeUat.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -161,13 +161,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Vibe" */;
 			buildPhases = (
-				25870800EA06D363506EF1AF /* [CP] Check Pods Manifest.lock */,
+				3272E2E56667E08678E870CC /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				ABF4DCF7B15234FE6D91D270 /* [CP] Embed Pods Frameworks */,
-				BB59D3D382AEF586300DAFF7 /* [CP] Copy Pods Resources */,
+				1A0EF961A1003EC28D40D366 /* [CP] Embed Pods Frameworks */,
+				92CB340AF139CD15224214FE /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -182,13 +182,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 22321B502F00512100FDE213 /* Build configuration list for PBXNativeTarget "VibeUat" */;
 			buildPhases = (
-				105ABC5560C6D4A20F9E088D /* [CP] Check Pods Manifest.lock */,
+				87E6BC1DEF106529A053DF56 /* [CP] Check Pods Manifest.lock */,
 				22321B452F00512100FDE213 /* Sources */,
 				22321B472F00512100FDE213 /* Frameworks */,
 				22321B492F00512100FDE213 /* Resources */,
 				22321B4D2F00512100FDE213 /* Bundle React Native code and images */,
-				AF6731D7BD57CD6117D0DBC4 /* [CP] Embed Pods Frameworks */,
-				0D8ED7BBF03124FE24E3E9A3 /* [CP] Copy Pods Resources */,
+				7A9B5ECE9EFCCF4CEEAB3746 /* [CP] Embed Pods Frameworks */,
+				76F7B6444200B38D10CDAF55 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -203,13 +203,13 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 22321B622F00513E00FDE213 /* Build configuration list for PBXNativeTarget "VibeProd" */;
 			buildPhases = (
-				D3C1DED25BC3D77FD2B8064D /* [CP] Check Pods Manifest.lock */,
+				A2F35BFD31365ECAFC223FD3 /* [CP] Check Pods Manifest.lock */,
 				22321B572F00513E00FDE213 /* Sources */,
 				22321B592F00513E00FDE213 /* Frameworks */,
 				22321B5B2F00513E00FDE213 /* Resources */,
 				22321B5F2F00513E00FDE213 /* Bundle React Native code and images */,
-				97A40C6987A8F0C2464C75C2 /* [CP] Embed Pods Frameworks */,
-				18925F6795CE48B730DDC854 /* [CP] Copy Pods Resources */,
+				F7A2220E1A457FEC6A87D766 /* [CP] Embed Pods Frameworks */,
+				7F2A6E4F9BC8F165CFAD0254 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -304,60 +304,21 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
 		};
-		0D8ED7BBF03124FE24E3E9A3 /* [CP] Copy Pods Resources */ = {
+		1A0EF961A1003EC28D40D366 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Copy Pods Resources";
+			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		105ABC5560C6D4A20F9E088D /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-VibeApp-VibeUat-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		18925F6795CE48B730DDC854 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		22321B4D2F00512100FDE213 /* Bundle React Native code and images */ = {
@@ -392,7 +353,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
 		};
-		25870800EA06D363506EF1AF /* [CP] Check Pods Manifest.lock */ = {
+		3272E2E56667E08678E870CC /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -414,41 +375,24 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		97A40C6987A8F0C2464C75C2 /* [CP] Embed Pods Frameworks */ = {
+		76F7B6444200B38D10CDAF55 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		ABF4DCF7B15234FE6D91D270 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		AF6731D7BD57CD6117D0DBC4 /* [CP] Embed Pods Frameworks */ = {
+		7A9B5ECE9EFCCF4CEEAB3746 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -465,7 +409,46 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeUat/Pods-VibeApp-VibeUat-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		BB59D3D382AEF586300DAFF7 /* [CP] Copy Pods Resources */ = {
+		7F2A6E4F9BC8F165CFAD0254 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		87E6BC1DEF106529A053DF56 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-VibeApp-VibeUat-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		92CB340AF139CD15224214FE /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -482,7 +465,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-Vibe/Pods-VibeApp-Vibe-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		D3C1DED25BC3D77FD2B8064D /* [CP] Check Pods Manifest.lock */ = {
+		A2F35BFD31365ECAFC223FD3 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -502,6 +485,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F7A2220E1A457FEC6A87D766 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VibeApp-VibeProd/Pods-VibeApp-VibeProd-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -539,7 +539,7 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 90B38B145D1BBA852B7BF926 /* Pods-VibeApp-Vibe.debug.xcconfig */;
+			baseConfigurationReference = 115AF790850120AE406FA7AF /* Pods-VibeApp-Vibe.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -570,7 +570,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 0C1DD80D2C5E8657E411FBD0 /* Pods-VibeApp-Vibe.release.xcconfig */;
+			baseConfigurationReference = CFCABC26C8FD4C104B398D88 /* Pods-VibeApp-Vibe.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -599,7 +599,7 @@
 		};
 		22321B512F00512100FDE213 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FF6CB609938E878D4A5A82B8 /* Pods-VibeApp-VibeUat.debug.xcconfig */;
+			baseConfigurationReference = E59C2B7C9A5AEB7E58EC2CB7 /* Pods-VibeApp-VibeUat.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -632,7 +632,7 @@
 		};
 		22321B522F00512100FDE213 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 932508594DB82ABE819A73A3 /* Pods-VibeApp-VibeUat.release.xcconfig */;
+			baseConfigurationReference = DE61A45494CA044314FAEC64 /* Pods-VibeApp-VibeUat.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -663,7 +663,7 @@
 		};
 		22321B632F00513E00FDE213 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 36C910062772BBC0C1A76A73 /* Pods-VibeApp-VibeProd.debug.xcconfig */;
+			baseConfigurationReference = 7B23AB1C4824BD1DF78F647A /* Pods-VibeApp-VibeProd.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -693,7 +693,7 @@
 		};
 		22321B642F00513E00FDE213 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 38413F942157663F196D0AF3 /* Pods-VibeApp-VibeProd.release.xcconfig */;
+			baseConfigurationReference = 1EBFC5D58D971D4210686F5D /* Pods-VibeApp-VibeProd.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;

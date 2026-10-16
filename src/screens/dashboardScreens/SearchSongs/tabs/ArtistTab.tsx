@@ -1,53 +1,120 @@
-import { Text, FlatList, Pressable, View, ListRenderItem } from 'react-native';
-import React from 'react';
-import { GlobalSearchArtistType } from '../../../../type/GlobalSearchRespType';
+import {
+  Text,
+  FlatList,
+  Pressable,
+  View,
+  ListRenderItem,
+  ActivityIndicator,
+} from 'react-native';
+import React, { useEffect } from 'react';
 import NoSongFoundView from '../../../../common/NoSongFoundView';
 import FastImage from '@d11/react-native-fast-image';
 import { ChevronRightIcon } from 'react-native-heroicons/solid';
+import { UserIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../../../../constants/colors';
 import { artistTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
+import useFetchArtist from '../../../../hooks/useFetchArtist';
+import { ArtisDataType } from '../../../../type/SearchSongByQueryType';
+import { ListFooter } from '../../../../common/ArtistLanguageBS';
+import { decodeHtmlEntities } from '../../../../utils/Utility';
 
-const renderArtistItem: ListRenderItem<GlobalSearchArtistType> = ({ item }) => (
-  <Pressable
-    style={({ pressed }) => [
-      styles.pressableBase,
-      pressed && styles.pressed,
-    ]}
-    onPress={() => {
-      console.log('Song pressed:', item.title);
-    }}
-  >
-    <View style={styles.artistRow}>
-      <FastImage
-        source={{ uri: item.image[2].url }}
-        style={styles.artistImage}
-      />
-      <View style={styles.textContainer}>
-        <View style={styles.textWrapper}>
-          <Text numberOfLines={1} style={styles.artistTitle}>
-            {item.title}
-          </Text>
-          <Text style={styles.artistDescription}>{item.description}</Text>
+const renderArtistItem: ListRenderItem<ArtisDataType> = ({ item }) => {
+  const name = decodeHtmlEntities(item.name);
+  const imageUrl = item.image[2]?.url ?? item.image[0]?.url;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}${item.role ? `, ${item.role}` : ''}`}
+      style={({ pressed }) => [
+        styles.artistCard,
+        pressed && styles.artistCardPressed,
+      ]}
+      onPress={() => {
+        console.log('Artist pressed:', item.name);
+      }}
+    >
+      <View style={styles.artistRow}>
+        <View style={styles.artistImageFrame}>
+          {imageUrl ? (
+            <FastImage
+              source={{ uri: imageUrl }}
+              resizeMode="cover"
+              style={styles.artistImage}
+            />
+          ) : (
+            <View style={styles.artistImagePlaceholder}>
+              <UserIcon size={26} color="#A7A7B0" />
+            </View>
+          )}
         </View>
-        <ChevronRightIcon color={ColorList.white} />
+        <View style={styles.artistDetails}>
+          <Text numberOfLines={1} style={styles.artistTitle}>
+            {name}
+          </Text>
+          <View style={styles.artistMetadata}>
+            {!!item.type && (
+              <View style={styles.artistTypeBadge}>
+                <Text style={styles.artistTypeText}>{item.type}</Text>
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={styles.artistChevron}>
+          <ChevronRightIcon size={18} color={ColorList.white} />
+        </View>
       </View>
-    </View>
-  </Pressable>
-);
+    </Pressable>
+  );
+};
 
-const ArtistTab = ({ data }: { data: GlobalSearchArtistType[] }) => {
-  if (!data?.length) {
-    return <NoSongFoundView title={'No Artist Found'} />;
+const ArtistTab = ({ searchQuery }: { searchQuery: string }) => {
+  const {
+    artistResponse,
+    isLoading,
+    totalSongs,
+    fetchArtist,
+  } = useFetchArtist(searchQuery);
+
+  useEffect(() => {
+    fetchArtist();
+  }, [searchQuery]);
+
+  const loadMore = () => {
+    if (isLoading) return;
+    if (artistResponse.length >= totalSongs) return;
+    console.log('current page', artistResponse.length / 10);
+    fetchArtist(artistResponse.length / 10 + 1);
+  };
+
+  if (!isLoading && !artistResponse?.length) {
+    return <NoSongFoundView title="No Artists Found" />;
+  }
+
+  if (isLoading && artistResponse.length === 0) {
+    return (
+      <View style={styles.initialLoader}>
+        <ActivityIndicator color={ColorList.white} size={'large'} />
+      </View>
+    );
   }
 
   return (
     <View style={styles.flexOne}>
       <FlatList
         nestedScrollEnabled
-        data={data}
+        data={artistResponse ?? []}
         contentContainerStyle={styles.flatListContent}
         style={styles.flatList}
         renderItem={renderArtistItem}
+        ListFooterComponent={() =>
+          ListFooter({
+            loadMoreSongs: loadMore,
+            totalPages: Math.ceil(totalSongs / 10),
+            currentPage: Math.ceil(artistResponse.length / 10),
+            isLoading,
+          })
+        }
       />
     </View>
   );

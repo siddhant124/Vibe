@@ -732,7 +732,7 @@ export const styles = StyleSheet.create({
   },
   resultsQuery: {
     color: ColorList.white,
-    fontSize: moderateScale(22),
+    fontSize: moderateScale(18),
     fontWeight: '700',
     marginTop: moderateScale(3),
   },

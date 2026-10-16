@@ -19,12 +19,6 @@ import {
 import { TabView } from 'react-native-tab-view';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { ColorList } from '../../../constants/colors';
-import { globalSearch } from '../../../services/searchService';
-import {
-  GlobalSearchAlbumType,
-  GlobalSearchArtistType,
-  GlobalSearchPlaylistType,
-} from '../../../type/GlobalSearchRespType';
 import { useSearchStore } from '../../../zustand/searchStore';
 import { styles } from '../../../styles/SearchSongsScreeen.styles';
 import SearchResultTabs, { SEARCH_ROUTES, SearchRoute } from './SearchResultTabs';
@@ -49,16 +43,11 @@ const SearchExploreScreen = () => {
   const searchedHistory = useSearchStore(state => state.searchedHistory);
   const setSearchedHistory = useSearchStore(state => state.setSearchedHistory);
   const { width: windowWidth } = useWindowDimensions();
-  const [searchText, setSearchText] = useState('');
   const [searchFor, setSearchFor] = useState('');
   const [showResults, setShowResults] = useState(false);
   const [index, setIndex] = useState(0);
-  const [albums, setAlbums] = useState<GlobalSearchAlbumType[]>([]);
-  const [artists, setArtists] = useState<GlobalSearchArtistType[]>([]);
-  const [playlists, setPlaylists] = useState<GlobalSearchPlaylistType[]>([]);
 
   const clearSearch = useCallback(() => {
-    setSearchText('');
     setSearchFor('');
     setShowResults(false);
     setIndex(0);
@@ -96,7 +85,6 @@ const SearchExploreScreen = () => {
       const query = value.trim();
       if (!query) return;
 
-      setSearchText(query);
       setSearchFor(query);
       setIndex(0);
       setShowResults(true);
@@ -106,15 +94,6 @@ const SearchExploreScreen = () => {
           item => item.toLowerCase() !== query.toLowerCase(),
         ),
       ]);
-
-      try {
-        const response = await globalSearch(query);
-        setAlbums(response.data.albums.results);
-        setArtists(response.data.artists.results);
-        setPlaylists(response.data.playlists.results);
-      } catch (error) {
-        console.error('globalSearch:', error);
-      }
     },
     [searchedHistory, setSearchedHistory],
   );
@@ -149,14 +128,14 @@ const SearchExploreScreen = () => {
         case 'Songs':
           return <SongsTab searchQuery={searchFor} />;
         case 'Albums':
-          return <AlbumsTab data={albums} />;
+          return <AlbumsTab searchQuery={searchFor} />;
         case 'Artist':
-          return <ArtistTab data={artists} />;
+          return <ArtistTab searchQuery={searchFor}  />;
         case 'Playlist':
-          return <PlaylistTab data={playlists} />;
+          return <PlaylistTab searchQuery={searchFor} />;
       }
     },
-    [albums, artists, playlists, searchFor],
+    [searchFor],
   );
 
   const renderSuggestion = useCallback(
@@ -212,8 +191,8 @@ const SearchExploreScreen = () => {
               color={ColorList.gray6}
             />
             <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
+              value={searchFor}
+              onChangeText={setSearchFor}
               onSubmitEditing={({ nativeEvent }) =>
                 handleSearch(nativeEvent.text)
               }
@@ -225,7 +204,7 @@ const SearchExploreScreen = () => {
               autoCorrect={false}
               autoCapitalize="none"
             />
-            {searchText.length > 0 && (
+            {searchFor.length > 0 && (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"

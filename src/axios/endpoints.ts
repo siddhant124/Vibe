@@ -24,7 +24,7 @@ export const GLOBAL_SEARCH = '/api/search';
 export const SONG_SEARCH = '/api/search/songs';
 export const ALBUM_SEARCH = '/api/search/albums';
 export const ARTIST_SEARCH = '/api/search/artists';
-export const PLAYLIST_SEARCH = '/api/search/artists';
+export const PLAYLIST_SEARCH = '/api/search/playlists';
 
 /**
  * @SongService
