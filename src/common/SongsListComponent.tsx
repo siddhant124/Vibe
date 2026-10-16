@@ -1,4 +1,11 @@
-import { View, Text, FlatList, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
 import React, { Dispatch, SetStateAction, useCallback, useMemo, useEffect } from 'react';
 import FastImage from '@d11/react-native-fast-image';
 import { styles } from '../styles/ArtistLangBS.styles';
@@ -70,6 +77,7 @@ const SongsListComponent = ({
   handleLongPress,
   isLogPressAllowed = false,
   useBottomSheetScrollable = false,
+  onScroll,
 }: {
   songList: SongResponseType[];
   showHeader?: boolean;
@@ -86,6 +94,7 @@ const SongsListComponent = ({
   handleLongPress?: (selectedSongId: string) => void;
   isLogPressAllowed?: boolean;
   useBottomSheetScrollable?: boolean;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) => {
   const renderItem = useCallback(
     ({ item }: { item: SongResponseType }) => (
@@ -172,6 +181,8 @@ const SongsListComponent = ({
       maxToRenderPerBatch={10}
       windowSize={25}
       removeClippedSubviews={true}
+      onScroll={onScroll}
+      scrollEventThrottle={onScroll ? 16 : undefined}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.flatListContent}
     />

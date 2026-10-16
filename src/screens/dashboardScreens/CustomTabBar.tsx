@@ -6,13 +6,17 @@ import { usePlayerStore } from '../../zustand/playerStore';
 import { CollapsedMusicPlayer } from './CollapsedMusicPlayer';
 import { useQueueStore } from '../../zustand/queueStore';
 import { ColorList } from '../../constants/colors';
+import { useTabBarStore } from '../../zustand/tabBarStore';
 
 export const CustomTabBar = (props: any) => {
   const { isExpanded, activeTrack } = usePlayerStore();
   const { songsQueue } = useQueueStore();
+  const isHidden = useTabBarStore(state => state.isHidden);
+  const setHidden = useTabBarStore(state => state.setHidden);
   const { state, descriptors, navigation } = props;
   const [homeRoute, libraryRoute, searchRoute] = state.routes;
   const activeTabAnimation = useRef(new Animated.Value(1)).current;
+  const visibilityAnimation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     activeTabAnimation.setValue(0.92);
@@ -24,6 +28,18 @@ export const CustomTabBar = (props: any) => {
       useNativeDriver: true,
     }).start();
   }, [activeTabAnimation, state.index]);
+
+  useEffect(() => {
+    setHidden(false);
+  }, [setHidden, state.index]);
+
+  useEffect(() => {
+    Animated.timing(visibilityAnimation, {
+      toValue: isHidden || isExpanded ? 1 : 0,
+      duration: 180,
+      useNativeDriver: true,
+    }).start();
+  }, [isExpanded, isHidden, visibilityAnimation]);
 
   const renderTab = (
     route: any,
@@ -111,15 +127,26 @@ export const CustomTabBar = (props: any) => {
   };
 
   return (
-    <View
-      pointerEvents={isExpanded ? 'none' : 'auto'}
+    <Animated.View
+      pointerEvents={isExpanded || isHidden ? 'none' : 'auto'}
       style={{
         position: 'absolute',
         left: 0,
         right: 0,
-        bottom: moderateScale(10),
+        bottom: moderateScale(12),
         backgroundColor: 'transparent',
-        opacity: isExpanded ? 0 : 1,
+        opacity: visibilityAnimation.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 0],
+        }),
+        transform: [
+          {
+            translateY: visibilityAnimation.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0, moderateScale(90)],
+            }),
+          },
+        ],
       }}
     >
       <View
@@ -154,6 +181,6 @@ export const CustomTabBar = (props: any) => {
           {renderTab(searchRoute, false)}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 };

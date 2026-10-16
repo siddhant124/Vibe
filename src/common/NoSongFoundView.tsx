@@ -15,10 +15,10 @@ const NoSongFoundView = ({ title }: { title: string }) => {
       }}
     >
       <Image
-        source={require('../assets/images/app_icon.png')}
+        source={require('../assets/images/app_icon_no_bg.png')}
         style={{
-          width: moderateScale(40),
-          height: moderateScale(40),
+          width: moderateScale(50),
+          height: moderateScale(50),
         }}
       />
       <Text style={{ color: ColorList.white }}>{title}</Text>

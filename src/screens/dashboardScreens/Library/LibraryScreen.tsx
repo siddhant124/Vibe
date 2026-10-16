@@ -1,13 +1,12 @@
 import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-native/no-inline-styles */
 import {
-  Animated,
   View,
   Text,
   useWindowDimensions,
   Pressable,
 } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowDownTrayIcon,
   ChevronLeftIcon,
@@ -29,6 +28,8 @@ import { styles } from '../../../styles/LibraryScreen.styles';
 import PlayListPage from './LibraryTabView/PlayListPage';
 import { useHistoryStore } from '../../../zustand/historyStore';
 import { usePlaylistStore } from '../../../zustand/playlistStore';
+import LinearGradient from "react-native-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const renderScene = SceneMap({
   liked: LikedSongsPage,
@@ -58,44 +59,99 @@ const menuIcons = [
 ];
 
 const LibraryScreen = () => {
+  const insets = useSafeAreaInsets();
   const layout = useWindowDimensions();
   const [index, setIndex] = useState(1);
-  const [menuCollapsed, setMenuCollapsed] = useState(false);
-  const menuAnimation = useRef(new Animated.Value(0)).current;
   const historyCount = useHistoryStore(state => state.songHistory.list.length);
   const playlistCount = usePlaylistStore(state => state.playlists.length);
   const selectedRoute = routes[index];
   const itemCounts = [0, playlistCount, historyCount, 0, 0, 0];
-  const railOpacity = menuAnimation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0],
-  });
-  const railOffset = menuAnimation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 18],
-  });
-  const toggleOffset = menuAnimation.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-60, 0],
-  });
-
-  const toggleMenu = () => {
-    const nextCollapsed = !menuCollapsed;
-    setMenuCollapsed(nextCollapsed);
-    Animated.timing(menuAnimation, {
-      toValue: nextCollapsed ? 1 : 0,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
-  };
+  const firstVisibleIndex = Math.max(
+    0,
+    Math.min(index - 1, routes.length - 3),
+  );
+  const visibleRoutes = routes.slice(firstVisibleIndex, firstVisibleIndex + 3);
 
   return (
     <LayoutScreen>
       <View style={styles.flexOne}>
+        <LinearGradient
+          colors={['#24170F', '#120F12', '#0B0B0B']}
+          locations={[0, 0.42, 1]}
+          style={[
+            styles.heroGlow,
+            {
+              top: -insets.top,
+              height: '110%',
+            },
+          ]}
+          pointerEvents="none"
+        />
         <View style={styles.screenHeader}>
-          <Text style={styles.screenTitle}>
-            {selectedRoute.title} ({itemCounts[index]})
-          </Text>
+          <View style={styles.headerContent}>
+            <Text numberOfLines={1} style={styles.screenTitle}>
+              {selectedRoute.title} {itemCounts[index] > 0 ? `(${itemCounts[index]})` : ''}
+            </Text>
+            <View style={styles.tabControls}>
+              <Pressable
+                onPress={() => setIndex(Math.max(0, index - 1))}
+                disabled={index === 0}
+                accessibilityRole="button"
+                accessibilityLabel="Previous library tabs"
+                accessibilityState={{ disabled: index === 0 }}
+                hitSlop={8}
+                style={styles.tabArrow}
+              >
+                <ChevronLeftIcon
+                  size={moderateScale(18)}
+                  color={index === 0 ? '#55555B' : '#F5C98B'}
+                />
+              </Pressable>
+              <View style={styles.tabIconGroup}>
+                {visibleRoutes.map((route, offset) => {
+                  const routeIndex = firstVisibleIndex + offset;
+                  const MenuIcon = menuIcons[routeIndex];
+                  const isSelected = index === routeIndex;
+
+                  return (
+                    <Pressable
+                      key={route.key}
+                      onPress={() => setIndex(routeIndex)}
+                      accessibilityRole="button"
+                      accessibilityLabel={route.title}
+                      accessibilityState={{ selected: isSelected }}
+                      hitSlop={4}
+                      style={[
+                        styles.tabIconButton,
+                        isSelected && styles.activeTabIconButton,
+                      ]}
+                    >
+                      <MenuIcon
+                        size={moderateScale(18)}
+                        color={isSelected ? '#111111' : '#B6B6BB'}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Pressable
+                onPress={() => setIndex(Math.min(routes.length - 1, index + 1))}
+                disabled={index === routes.length - 1}
+                accessibilityRole="button"
+                accessibilityLabel="Next library tabs"
+                accessibilityState={{
+                  disabled: index === routes.length - 1,
+                }}
+                hitSlop={8}
+                style={styles.tabArrow}
+              >
+                <ChevronRightIcon
+                  size={moderateScale(18)}
+                  color={index === routes.length - 1 ? '#55555B' : '#F5C98B'}
+                />
+              </Pressable>
+            </View>
+          </View>
         </View>
 
         <View style={styles.libraryContent}>
@@ -111,66 +167,6 @@ const LibraryScreen = () => {
             renderLazyPlaceholder={() => <View />}
             renderTabBar={() => null}
           />
-
-          <View pointerEvents="box-none" style={styles.floatingMenu}>
-            <Animated.View
-              pointerEvents={menuCollapsed ? 'none' : 'auto'}
-              style={{
-                ...styles.menuRail,
-                opacity: railOpacity,
-                transform: [{ translateX: railOffset }],
-              }}
-            >
-              {routes.map((route, i) => {
-                const MenuIcon = menuIcons[i];
-
-                return (
-                  <Pressable
-                    key={route.key}
-                    style={({ pressed }) => [
-                      styles.menuButton,
-                      index === i && styles.activeMenuButton,
-                      { transform: [{ scale: pressed ? 0.97 : 1 }] },
-                    ]}
-                    onPress={() => setIndex(i)}
-                    accessibilityRole="button"
-                    accessibilityLabel={route.title}
-                    accessibilityState={{ selected: index === i }}
-                  >
-                    <MenuIcon
-                      size={moderateScale(20)}
-                      color={index === i ? '#111111' : '#B6B6BB'}
-                    />
-                  </Pressable>
-                );
-              })}
-            </Animated.View>
-
-            <Animated.View
-              style={[
-                styles.menuTogglePosition,
-                { transform: [{ translateX: toggleOffset }] },
-              ]}
-            >
-              <Pressable
-                onPress={toggleMenu}
-                style={[
-                  styles.menuToggle,
-                  menuCollapsed && styles.menuToggleCollapsed,
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={menuCollapsed ? 'Expand tabs' : 'Collapse tabs'}
-                accessibilityState={{ expanded: !menuCollapsed }}
-                hitSlop={8}
-              >
-                {menuCollapsed ? (
-                  <ChevronLeftIcon size={moderateScale(18)} color="#F5C98B" />
-                ) : (
-                  <ChevronRightIcon size={moderateScale(18)} color="#F5C98B" />
-                )}
-              </Pressable>
-            </Animated.View>
-          </View>
         </View>
       </View>
     </LayoutScreen>

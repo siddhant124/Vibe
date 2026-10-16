@@ -1,17 +1,18 @@
 import { Platform } from 'react-native';
 
 // export const BASE_URL = 'https://saavn.sumit.co';
-// export const BASE_URL = 'https://jiosaavn-api-orcin-chi.vercel.app';
+export const BASE_URL = 'https://jiosaavn-api-orcin-chi.vercel.app';
+// export const BASE_URL = 'http://localhost:3000';
 const IS_EMULATOR = true;
 
-export const BASE_URL = __DEV__
-  ? Platform.select({
-      ios: 'http://localhost:3000',
-      android: IS_EMULATOR
-        ? 'http://192.168.1.35:3000'
-        : 'http://192.168.1.35:3000',
-    })
-  : 'https://jiosaavn-api-orcin-chi.vercel.app/';
+// export const BASE_URL = __DEV__
+//   ? Platform.select({
+//       ios: 'http://localhost:3000',
+//       android: IS_EMULATOR
+//         ? 'http://192.168.1.35:3000'
+//         : 'http://192.168.1.35:3000',
+//     })
+//   : 'https://jiosaavn-api-orcin-chi.vercel.app/';
 
 export const HUGGING_FACE_API =
   'https://router.huggingface.co/v1/chat/completions';

@@ -19,7 +19,7 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
         <View style={styles.header}>
           <View style={styles.headerRow}>
             <FastImage
-              source={require('../../assets/images/app_icon.png')}
+              source={require('../../assets/images/app_icon_no_bg.png')}
               style={styles.appIcon}
             />
             <Text style={styles.appName}>Vibe</Text>

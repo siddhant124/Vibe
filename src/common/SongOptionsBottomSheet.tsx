@@ -1,5 +1,4 @@
 import { moderateScale } from "react-native-size-matters";
-/* eslint-disable react-native/no-inline-styles */
 import {
   View,
   TouchableOpacity,
@@ -300,7 +299,7 @@ const SongOptionsBottomSheet = ({
     <RBSheet
       ref={refRBSheet}
       useNativeDriver={false}
-      height={moderateScale(390)}
+      height={moderateScale(420)}
       openDuration={250}
       closeDuration={200}
       closeOnPressMask={true}
@@ -367,33 +366,37 @@ const SongOptionsBottomSheet = ({
           />
         </Animated.View>
       ) : (
-        <>
+        <View style={styles.optionsSheetContent}>
           <View style={styles.floatingImageWrapper}>
             <FastImage
-              source={{ uri: item?.image[2]?.url ?? item?.image[0]?.url }}
+              source={{ uri: item?.image?.[2]?.url ?? item?.image?.[0]?.url }}
               resizeMode="cover"
               style={styles.floatingImage}
             />
           </View>
-
-          <View style={styles.sheetHeaderContainer}>
-            <Text numberOfLines={1} style={styles.sheetTitle}>
-              {songTitle}
-            </Text>
-
-            <Text numberOfLines={2} style={styles.sheetSubtitle}>
-              {`${item?.language} - ${item?.album.name} - ${
-                item && getArtistsName(item.artists).replaceAll('&quot;', '"')
-              }`}
-            </Text>
+          <View style={styles.songIdentity}>
+            <View style={styles.songIdentityText}>
+              <Text style={styles.sheetEyebrow}>SONG OPTIONS</Text>
+              <Text numberOfLines={1} style={styles.sheetTitle}>
+                {songTitle}
+              </Text>
+              <Text numberOfLines={1} style={styles.sheetSubtitle}>
+                {item
+                  ? getArtistsName(item.artists).replaceAll('&quot;', '"')
+                  : ''}
+              </Text>
+              <Text numberOfLines={1} style={styles.sheetAlbum}>
+                {item?.album?.name?.replaceAll('&quot;', '"') ?? ''}
+              </Text>
+            </View>
           </View>
 
           <ScrollView
             showsVerticalScrollIndicator={false}
             style={styles.optionsWrapper}
-            contentContainerStyle={{ paddingBottom: moderateScale(20) }}
+            contentContainerStyle={styles.optionsScrollContent}
           >
-            <View style={styles.optionsColumn}>
+            <View style={styles.optionsGrid}>
               {songOptions.map(option => (
                 <SongOptionsView
                   key={option.id}
@@ -404,7 +407,7 @@ const SongOptionsBottomSheet = ({
               ))}
             </View>
           </ScrollView>
-        </>
+        </View>
       )}
 
       <Toast

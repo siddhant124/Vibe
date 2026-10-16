@@ -19,8 +19,10 @@ import {
 import HistoryDeleteToolbar from './HistoryDeleteToolbar';
 import { styles } from './HistoryPage.styles';
 import { useHistoryStore } from '../../../../zustand/historyStore';
+import { useTabBarScroll } from '../../../../hooks/useTabBarScroll';
 
 const HistoryPage = () => {
+  const onScroll = useTabBarScroll();
   const refRBSheet = useRef<RBSheetRef>(null);
   const bsref = useRef<RBSheetRef>(null);
 
@@ -135,6 +137,7 @@ const HistoryPage = () => {
         handleSongSelection={handleSongSelection}
         loadMore={loadMore}
         totalSongs={songHistory.total}
+        onScroll={onScroll}
         showCheckBox={isDeleteClicked}
         deleteSongsIndexList={deleteSongsIndexList}
         setDeleteSongIndexList={setDeleteSongsIndexList}

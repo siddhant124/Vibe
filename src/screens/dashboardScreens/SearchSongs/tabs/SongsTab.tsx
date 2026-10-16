@@ -5,8 +5,8 @@ import {
   FlatList,
   Pressable,
   View,
-  StyleSheet,
   ActivityIndicator,
+  ListRenderItem,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import FastImage from '@d11/react-native-fast-image';
@@ -18,6 +18,8 @@ import { RBSheetRef } from '../../../../type/commonType';
 import SongOptionsBottomSheet from '../../../../common/SongOptionsBottomSheet';
 import { SongResponseType } from '../../../../type/SearchSongByQueryType';
 import { decodeHtmlEntities } from '../../../../utils/Utility';
+import { ChevronRightIcon } from 'react-native-heroicons/outline';
+import { songsTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
 
 const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
@@ -61,9 +63,56 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
     setSelectedSong(item);
   };
 
-  const handleAddPlaylistClicked = () => {
-    console.log('clicked add playlist from Songs Tab');
+  const formatDuration = (duration: number) => {
+    const minutes = Math.floor(duration / 60);
+    const seconds = duration % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
+
+  const renderSongItem: ListRenderItem<SongResponseType> = ({ item }) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Song options for ${decodeHtmlEntities(item.name)}`}
+      style={({ pressed }) => [
+        styles.card,
+        pressed && styles.cardPressed,
+      ]}
+      onPress={() => handleOpenBottomSheet(item)}
+    >
+      <View pointerEvents="none" style={styles.glassSurface} />
+      <View pointerEvents="none" style={styles.glassHighlight} />
+      <FastImage
+        source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
+        style={styles.image}
+      />
+      <View style={styles.content}>
+        <Text style={styles.title} numberOfLines={1}>
+          {decodeHtmlEntities(item.name)}
+        </Text>
+        <Text style={styles.artist} numberOfLines={1}>
+          {item.artists.primary.map(singer => singer.name).join(', ')}
+        </Text>
+        <View style={styles.metadataRow}>
+          <View style={styles.metadataDetails}>
+            {item.language !== '' && (
+              <View style={styles.languageBadge}>
+                <Text style={styles.languageText}>{item.language}</Text>
+              </View>
+            )}
+            {!!item.album?.name && (
+              <Text style={styles.album} numberOfLines={1}>
+                {decodeHtmlEntities(item.album.name)}
+              </Text>
+            )}
+            <Text style={styles.duration}>{formatDuration(item.duration)}</Text>
+          </View>
+        </View>
+      </View>
+      <View style={styles.optionsIndicator}>
+        <ChevronRightIcon size={moderateScale(17)} color="#85858E" />
+      </View>
+    </Pressable>
+  );
 
   return (
     <View style={styles.flexOne}>
@@ -74,41 +123,7 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
         keyExtractor={(item, index) => `${item.id.toString()}_${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => (
-          <Pressable
-            style={({ pressed }) => [
-              styles.card,
-              pressed && styles.cardPressed,
-            ]}
-            onPress={() => {
-              handleOpenBottomSheet(item);
-            }}
-            // onPress={() => handleSongPress(item)}
-          >
-            <FastImage
-              source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
-              style={styles.image}
-            />
-
-            <View style={styles.content}>
-              <Text style={styles.title} numberOfLines={1}>
-                {decodeHtmlEntities(item.name)}
-              </Text>
-
-              <Text style={styles.artist} numberOfLines={1}>
-                {item.artists.primary.map(singer => singer.name).join(', ')}
-              </Text>
-
-              {item.language !== '' && (
-                <View style={styles.languageBadge}>
-                  <Text style={styles.languageText}>
-                    {item.language.toUpperCase()}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </Pressable>
-        )}
+        renderItem={renderSongItem}
         ListFooterComponent={() =>
           ListFooter({
             loadMoreSongs: loadMore,
@@ -124,96 +139,3 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
 };
 
 export default SongsTab;
-
-const styles = StyleSheet.create({
-  flexOne: { flex: 1 },
-  listContainer: {
-    paddingHorizontal: moderateScale(16),
-  },
-  listContent: {
-    gap: moderateScale(16),
-  },
-  card: {
-    backgroundColor: 'rgba(45, 45, 45, 0.95)',
-    borderRadius: moderateScale(20),
-    padding: moderateScale(12),
-    flexDirection: 'row',
-    alignItems: 'center',
-    shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: moderateScale(8) },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
-    elevation: 8,
-    borderWidth: 1,
-    borderColor: '#444',
-    transform: [{ scale: 1 }],
-  },
-  cardPressed: {
-    backgroundColor: '#333333',
-    transform: [{ scale: 0.95 }],
-  },
-  image: {
-    marginRight: moderateScale(16),
-    width: moderateScale(70),
-    height: moderateScale(70),
-    borderRadius: moderateScale(14),
-    resizeMode: 'cover',
-    shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: moderateScale(4) },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-  },
-  content: {
-    flex: 1,
-  },
-  title: {
-    color: ColorList.white,
-    fontSize: moderateScale(16),
-    fontWeight: '600',
-    marginBottom: moderateScale(4),
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: moderateScale(1) },
-    textShadowRadius: 2,
-  },
-  artist: {
-    color: '#C4C4C4',
-    fontSize: moderateScale(15),
-    fontWeight: '500',
-    marginBottom: moderateScale(2),
-    letterSpacing: moderateScale(0.2),
-  },
-  album: {
-    color: '#888888',
-    fontSize: moderateScale(13),
-    fontWeight: '400',
-    fontStyle: 'italic',
-    letterSpacing: moderateScale(0.1),
-  },
-  languageBadge: {
-    backgroundColor: 'rgba(103, 126, 234, 0.2)',
-    borderColor: 'rgba(103, 126, 234, 0.4)',
-    borderWidth: 1,
-    paddingHorizontal: moderateScale(10),
-    paddingVertical: moderateScale(4),
-
-    borderRadius: moderateScale(12),
-    alignSelf: 'flex-start',
-    shadowColor: '#667eea',
-    shadowOffset: { width: 0, height: moderateScale(2) },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 2,
-    marginTop: moderateScale(15),
-  },
-  languageText: {
-    color: '#A5B4FC',
-    fontSize: moderateScale(11),
-    fontWeight: '600',
-    letterSpacing: moderateScale(0.5),
-  },
-  initialLoader: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

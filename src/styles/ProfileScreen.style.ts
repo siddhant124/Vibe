@@ -4,6 +4,13 @@ import { ColorList } from '../constants/colors';
 
 export const styles = StyleSheet.create({
 
+    heroGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: moderateScale(260),
+  },
   // ── Header icons ─────────────────────────────────────────────────────────
   profileHeader: {
     paddingHorizontal: moderateScale(16),

@@ -1,8 +1,6 @@
-import { moderateScale } from "react-native-size-matters";
-/* eslint-disable react-native/no-inline-styles */
-import { Text, TouchableOpacity } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import React from 'react';
-import { ColorList } from '../constants/colors';
+import { styles } from '../styles/SongOptionsBottomSheet.styles';
 
 const SongOptionsView = ({
   icon,
@@ -16,29 +14,26 @@ const SongOptionsView = ({
   isDisabled?: boolean;
 }) => {
   return (
-    <TouchableOpacity
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
       onPress={handleOnItemPressed}
       disabled={isDisabled}
-      activeOpacity={0.65}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: moderateScale(14),
-        opacity: isDisabled ? 0.5 : 1
-      }}
+      style={({ pressed }) => [
+        styles.optionTile,
+        (pressed || isDisabled) && styles.optionTilePressed,
+      ]}
     >
-      {icon}
+      <View style={styles.optionIcon}>
+        {icon}
+      </View>
       <Text
-        style={{
-          color: ColorList.white,
-          textAlign: 'center',
-          fontWeight: 'semibold',
-          fontSize: moderateScale(16),
-        }}
+        numberOfLines={2}
+        style={styles.optionTitle}
       >
         {title}
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

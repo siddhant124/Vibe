@@ -10,7 +10,7 @@ import {
   FlatList,
   ActivityIndicator,
 } from 'react-native';
-import { ChevronRightIcon, UserIcon } from 'react-native-heroicons/outline';
+import { UserIcon } from 'react-native-heroicons/outline';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { useUserStore } from '../../../zustand/userData';
 import {
@@ -21,7 +21,7 @@ import {
 import BasicCarousel from 'rn-snap-carousel-sg';
 import {
   defaultTrendingSongs,
-  SONG_CATEGORIES,
+  selectRandomSongCategories,
   topTenTrendingSongsPrompt,
   TOTAL_ITEMS,
 } from '../../../constants/constantValues';
@@ -36,6 +36,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import DefaultSongsList from '../../../common/DefaultSongsList';
 import ArtistLanguageBS from '../../../common/ArtistLanguageBS';
 import { useMultipleSongCategories } from '../../../hooks/useMultipleSongCategories';
+import { useTabBarScroll } from '../../../hooks/useTabBarScroll';
 import { styles } from '../../../styles/HomeScreen.styles';
 import { RBSheetRef } from '../../../type/commonType';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
@@ -58,6 +59,7 @@ import {
 
 const HomeScreen = ({ navigation }: { navigation: any }) => {
   const insets = useSafeAreaInsets();
+  const onScroll = useTabBarScroll();
   const refRBSheet = useRef<RBSheetRef>(null);
 
   const hasFetchedSongHistoryFromFb = useRef(false);
@@ -86,7 +88,8 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
   );
   const [isNewReleaseLoading, setIsNewReleaseLoading] = useState(true);
 
-  const songSections = useMultipleSongCategories(SONG_CATEGORIES);
+  const [songCategories] = useState(selectRandomSongCategories);
+  const songSections = useMultipleSongCategories(songCategories);
 
   const fetchNewReleaseSongs = useCallback(async () => {
     try {
@@ -351,7 +354,7 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
             styles.heroGlow,
             {
               top: -insets.top,
-              height: moderateScale(260) + insets.top,
+              height: '110%',
             },
           ]}
           pointerEvents="none"
@@ -388,6 +391,8 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
         <ScrollView
           style={{ flex: 1 }}
           showsVerticalScrollIndicator={false}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           contentContainerStyle={{
             paddingBottom: moderateScale(20),
           }}
@@ -446,17 +451,26 @@ const HomeScreen = ({ navigation }: { navigation: any }) => {
               preloadedSongs={newReleaseSongs}
             />
 
-            {SONG_CATEGORIES.map(cat => (
-              <DefaultSongsList
-                key={cat.key}
-                title={cat.title}
-                query={cat.query}
-                bollywoodHits={songSections[cat.key]?.songs}
-                isLoading={!songSections[cat.key]}
-                refTrendingSongsBSheet={refTrendingSongsBSheet}
-                onSongPress={(item: SongResponseType) => openSongSheet(item)}
-              />
-            ))}
+            {songCategories.map(cat => {
+              const section = songSections[cat.key];
+              const songs = section?.songs ?? [];
+              const isLoading = section?.isLoading ?? true;
+
+              if (!isLoading && songs.length === 0) return null;
+
+              return (
+                <DefaultSongsList
+                  key={cat.key}
+                  title={cat.title}
+                  query={cat.query}
+                  bollywoodHits={songs}
+                  isLoading={isLoading}
+                  showSeeAll={songs.length >= 10}
+                  refTrendingSongsBSheet={refTrendingSongsBSheet}
+                  onSongPress={(item: SongResponseType) => openSongSheet(item)}
+                />
+              );
+            })}
           </View>
         </ScrollView>
         <SongOptionsBottomSheet refRBSheet={refRBSheet} item={selectedSong} />

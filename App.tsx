@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Appearance, StyleSheet } from 'react-native';
 import SplashScreen from 'react-native-splash-screen';
 import MainStackNavigator from './src/navigator/MainStackNavigator';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,9 +18,12 @@ import { useDeepLinkStore } from './src/zustand/deepLinkStore';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
+Appearance.setColorScheme('dark');
+
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    backgroundColor: ColorList.black,
   },
 });
 

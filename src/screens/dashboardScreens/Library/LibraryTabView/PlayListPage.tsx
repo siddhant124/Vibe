@@ -7,6 +7,7 @@ import NoSongFoundView from '../../../../common/NoSongFoundView';
 import PlaylistSongsBottomSheet from '../../../../common/playlist/PlaylistSongsBottomSheet';
 import PlaylistCard from './PlaylistCard';
 import { styles } from './PlayListPage.styles';
+import { useTabBarScroll } from '../../../../hooks/useTabBarScroll';
 import {
   mapZustandSongRespToTrackPlayer,
   shuffleArray,
@@ -25,6 +26,7 @@ import {
 } from '../../../../services/firebasePlaylistService';
 
 const PlayListPage = () => {
+  const onScroll = useTabBarScroll();
   const clearSongQueue = useQueueStore(state => state.clearSongQueue);
   const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
   const playlists = usePlaylistStore(state => state.playlists);
@@ -210,6 +212,8 @@ const PlayListPage = () => {
           />
         )}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         style={styles.page}
         contentContainerStyle={styles.contentContainer}
       />

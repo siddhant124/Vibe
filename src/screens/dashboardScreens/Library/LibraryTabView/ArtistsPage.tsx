@@ -10,7 +10,7 @@ const ArtistsPage = () => {
     <View style={styles.emptyCard}>
       <View style={styles.emptyIconWrap}>
         <FastImage
-          source={require('../../../../assets/images/app_icon.png')}
+          source={require('../../../../assets/images/app_icon_no_bg.png')}
           style={{ width: moderateScale(42), height: moderateScale(42), opacity: 0.9 } as any}
         />
       </View>

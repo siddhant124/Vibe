@@ -86,6 +86,7 @@ const DefaultSongsList = ({
   bollywoodHits = [],
   query,
   isLoading,
+  showSeeAll,
   containerStyle,
   refTrendingSongsBSheet,
   onSongPress,
@@ -94,6 +95,7 @@ const DefaultSongsList = ({
   bollywoodHits?: SongResponseType[];
   query: string;
   isLoading: boolean;
+  showSeeAll: boolean;
   containerStyle?: any;
   refTrendingSongsBSheet: React.RefObject<RBSheetRef | null>;
   onSongPress: (item: SongResponseType) => void;
@@ -118,18 +120,20 @@ const DefaultSongsList = ({
           <Text style={styles.sectionEyebrow}>EXPLORE</Text>
           <Text style={styles.sectionTitle}>{title}</Text>
         </View>
-        <Pressable
-          onPress={handleMorePressed}
-          accessibilityRole="button"
-          accessibilityLabel={`See all ${title}`}
-          style={({ pressed }) => [
-            styles.seeAll,
-            { opacity: pressed ? 0.6 : 1 },
-          ]}
-        >
-          <Text style={styles.sectionEyebrow}>SEE ALL</Text>
-          <ChevronRightIcon color="#8F8986" size={moderateScale(17)} />
-        </Pressable>
+        {showSeeAll && (
+          <Pressable
+            onPress={handleMorePressed}
+            accessibilityRole="button"
+            accessibilityLabel={`See all ${title}`}
+            style={({ pressed }) => [
+              styles.seeAll,
+              { opacity: pressed ? 0.6 : 1 },
+            ]}
+          >
+            <Text style={styles.sectionEyebrow}>SEE ALL</Text>
+            <ChevronRightIcon color="#8F8986" size={moderateScale(17)} />
+          </Pressable>
+        )}
       </View>
 
       {/* Loader */}

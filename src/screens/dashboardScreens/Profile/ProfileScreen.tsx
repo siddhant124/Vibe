@@ -30,6 +30,8 @@ import { ErrorModal } from '../../../common/CustomModal';
 import { ColorList } from '../../../constants/colors';
 import { moderateScale } from 'react-native-size-matters';
 import TrackPlayer from 'react-native-track-player';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
 
 const BAR_COLORS = [
   '#A259FF',
@@ -42,6 +44,8 @@ const BAR_COLORS = [
 const COLLAPSE_THRESHOLD = moderateScale(80);
 
 const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
+  const insets = useSafeAreaInsets();
+
   const auth = getAuth();
   const user = useUserStore(state => state.user);
   const clearUser = useUserStore(state => state.clearUser);
@@ -192,6 +196,18 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
   return (
     <LayoutScreen>
       <View style={{ flex: 1 }}>
+        <LinearGradient
+          colors={['#24170F', '#120F12', '#0B0B0B']}
+          locations={[0, 0.42, 1]}
+          style={[
+            styles.heroGlow,
+            {
+              top: -insets.top,
+              height: '110%',
+            },
+          ]}
+          pointerEvents="none"
+        />
         {/* ── Header icons ──────────────────────────────────────────────── */}
         <View style={styles.profileHeader}>
           <Pressable
@@ -402,23 +418,23 @@ const ProfileScreenFixed = ({ navigation }: { navigation: any }) => {
               <Text style={styles.chartTitle}>Regional Listening</Text>
               {languageStats.length > 0
                 ? languageStats.map((item, i) => (
-                    <View key={item.language} style={styles.barRow}>
-                      <Text style={styles.barLabel}>{item.language}</Text>
-                      <View style={styles.barTrack}>
-                        <View
-                          style={[
-                            styles.barFill,
-                            {
-                              width: `${item.percent}%` as any,
-                              backgroundColor:
-                                BAR_COLORS[i % BAR_COLORS.length],
-                            },
-                          ]}
-                        />
-                      </View>
-                      <Text style={styles.barPercent}>{item.percent}%</Text>
+                  <View key={item.language} style={styles.barRow}>
+                    <Text style={styles.barLabel}>{item.language}</Text>
+                    <View style={styles.barTrack}>
+                      <View
+                        style={[
+                          styles.barFill,
+                          {
+                            width: `${item.percent}%` as any,
+                            backgroundColor:
+                              BAR_COLORS[i % BAR_COLORS.length],
+                          },
+                        ]}
+                      />
                     </View>
-                  ))
+                    <Text style={styles.barPercent}>{item.percent}%</Text>
+                  </View>
+                ))
                 : null}
             </View>
 

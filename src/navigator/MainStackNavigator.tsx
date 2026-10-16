@@ -7,6 +7,8 @@ import { ColorList } from '../constants/colors';
 import PhoneLoginScreen from '../screens/authScreens/PhoneLoginScreen';
 import DashboardBottomTabNavigaror from './DashboardBottomTabNavigaror';
 import ProfileScreen from '../screens/dashboardScreens/Profile/ProfileScreen';
+import SearchExploreScreen from '../screens/dashboardScreens/SearchSongs/SearchExploreScreen';
+import ArtistsExploreScreen from '../screens/dashboardScreens/SearchSongs/ArtistsExploreScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -35,6 +37,14 @@ const MainStackNavigator = ({ user }: { user: any }) => {
       <Stack.Screen
         name={ScreenNames.ProfileScreen}
         component={ProfileScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.SearchExploreScreen}
+        component={SearchExploreScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.ArtistsExploreScreen}
+        component={ArtistsExploreScreen}
       />
     </Stack.Navigator>
   );
