@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { searchPlaylist } from '../services/searchService';
-import { ArtisDataType } from '../type/SearchSongByQueryType';
 import { Playlist } from '../type/PlaylistSearchRespType';
 
 const useFetchPlaylist = (searchFor: string) => {

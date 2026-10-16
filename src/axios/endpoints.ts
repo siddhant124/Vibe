@@ -34,19 +34,19 @@ export const GET_SONG = '/api/songs';
 /**
  * @AlbumService
  */
-export const GET_ALBUM_BY_ID_LINK = 'api/albums';
+export const GET_ALBUM_BY_ID_LINK = '/api/albums';
 
 /**
  * @ArtistService
  */
-export const GET_ARTIST = 'api/artists';
+export const GET_ARTIST = '/api/artists';
 
 /**
  * @PlaylistService
  */
-export const GET_PLAYLIST_BY_ID_LINK = 'api/artists';
+export const GET_PLAYLIST_BY_ID_LINK = '/api/playlists';
 
 /**
  * @GetNewReleaseSongs
  */
-export const GET_NEW_RELEASE_SONGS = 'api/new-releases';
+export const GET_NEW_RELEASE_SONGS = '/api/new-releases';

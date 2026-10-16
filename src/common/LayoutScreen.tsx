@@ -1,13 +1,19 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { ColorList } from '../constants/colors';
 import { StatusBar } from 'react-native';
 
-const LayoutScreen = ({ children }: { children: React.ReactNode }) => {
+const LayoutScreen = ({
+  children,
+  edges = ['top', 'left', 'right'],
+}: {
+  children: React.ReactNode;
+  edges?: Edge[];
+}) => {
   return (
     <SafeAreaView
-      edges={['top', 'left', 'right']}
+      edges={edges}
       style={{
         flex: 1,
         backgroundColor: ColorList.black,

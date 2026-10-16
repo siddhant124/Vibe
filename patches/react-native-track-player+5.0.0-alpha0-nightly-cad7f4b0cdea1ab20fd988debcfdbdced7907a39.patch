@@ -3142,7 +3142,7 @@ index 0000000..e6f56fb
 --- /dev/null
 +++ b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.s
 @@ -0,0 +1 @@
-+м2
++О©╫2
 \ No newline at end of file
 diff --git a/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
 new file mode 100644
@@ -3294,7 +3294,7 @@ index 0000000..73a6828
 --- /dev/null
 +++ b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.s
 @@ -0,0 +1 @@
-+А
++О©╫
 \ No newline at end of file
 diff --git a/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
 new file mode 100644
@@ -3362,7 +3362,7 @@ index 0000000..3f0a120
 --- /dev/null
 +++ b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.s
 @@ -0,0 +1 @@
-+г╔из
++г╔О©╫О©╫
 \ No newline at end of file
 diff --git a/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/react-native-track-player/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
 new file mode 100644
@@ -4302,7 +4302,7 @@ index 4535d4a..71b8f9f 100644
 +  url: string;
 +};
 +
-+type ArtisDataType = {
++type ArtistDataType = {
 +  id: string;
 +  name: string;
 +  role: string;
@@ -4312,9 +4312,9 @@ index 4535d4a..71b8f9f 100644
 +};
 +
 +type ArtistType = {
-+  primary: ArtisDataType[];
-+  featured: ArtisDataType[];
-+  all: ArtisDataType[];
++  primary: ArtistDataType[];
++  featured: ArtistDataType[];
++  all: ArtistDataType[];
 +};
 +
  export interface TrackMetadataBase {

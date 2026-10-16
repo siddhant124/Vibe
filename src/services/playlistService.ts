@@ -11,7 +11,7 @@ type QueryParams = Record<string, string | number | boolean>;
  * @limit Number of songs to retrieve per page
  * @example curl 'https://saafy-api.vercel.app/api/playlists?id=82914609&link=https%3A%2F%2Fwww.jiosaavn.com%2Ffeatured%2Fits-indie-english%2FAMoxtXyKHoU_&page=0&limit=10'
  */
-export const getAlbumByIdOrLink = async (
+export const getPlaylistByIdOrLink = async (
   id?: string,
   link?: string,
   page: number = 0,

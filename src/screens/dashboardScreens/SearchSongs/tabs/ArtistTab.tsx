@@ -3,7 +3,6 @@ import {
   FlatList,
   Pressable,
   View,
-  ListRenderItem,
   ActivityIndicator,
 } from 'react-native';
 import React, { useEffect } from 'react';
@@ -14,11 +13,14 @@ import { UserIcon } from 'react-native-heroicons/outline';
 import { ColorList } from '../../../../constants/colors';
 import { artistTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
 import useFetchArtist from '../../../../hooks/useFetchArtist';
-import { ArtisDataType } from '../../../../type/SearchSongByQueryType';
+import { ArtistDataType } from '../../../../type/SearchSongByQueryType';
 import { ListFooter } from '../../../../common/ArtistLanguageBS';
 import { decodeHtmlEntities } from '../../../../utils/Utility';
 
-const renderArtistItem: ListRenderItem<ArtisDataType> = ({ item }) => {
+const renderArtistItem = (
+  item: ArtistDataType,
+  handleAlbumPress: (artist: ArtistDataType) => () => void,
+) => {
   const name = decodeHtmlEntities(item.name);
   const imageUrl = item.image[2]?.url ?? item.image[0]?.url;
 
@@ -30,9 +32,7 @@ const renderArtistItem: ListRenderItem<ArtisDataType> = ({ item }) => {
         styles.artistCard,
         pressed && styles.artistCardPressed,
       ]}
-      onPress={() => {
-        console.log('Artist pressed:', item.name);
-      }}
+      onPress={handleAlbumPress(item)}
     >
       <View style={styles.artistRow}>
         <View style={styles.artistImageFrame}>
@@ -68,7 +68,7 @@ const renderArtistItem: ListRenderItem<ArtisDataType> = ({ item }) => {
   );
 };
 
-const ArtistTab = ({ searchQuery }: { searchQuery: string }) => {
+const ArtistTab = ({navigation, searchQuery }: { navigation: any; searchQuery: string }) => {
   const {
     artistResponse,
     isLoading,
@@ -79,6 +79,12 @@ const ArtistTab = ({ searchQuery }: { searchQuery: string }) => {
   useEffect(() => {
     fetchArtist();
   }, [searchQuery]);
+
+  const handleAlbumPress = (artist: ArtistDataType) => () => {
+    console.log('Artist pressed:', artist.id, 'Name:', artist.name);
+    // navigation.navigate('ArtistDetail', { artist });
+
+  };
 
   const loadMore = () => {
     if (isLoading) return;
@@ -106,7 +112,7 @@ const ArtistTab = ({ searchQuery }: { searchQuery: string }) => {
         data={artistResponse ?? []}
         contentContainerStyle={styles.flatListContent}
         style={styles.flatList}
-        renderItem={renderArtistItem}
+        renderItem={({ item }) => renderArtistItem(item, handleAlbumPress)}
         ListFooterComponent={() =>
           ListFooter({
             loadMoreSongs: loadMore,

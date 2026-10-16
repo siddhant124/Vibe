@@ -385,7 +385,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: moderateScale(16),
-    paddingBottom: moderateScale(16),
+    paddingVertical: moderateScale(10),
     gap: moderateScale(10),
   },
   exploreBackButton: {

@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { searchAllAlbums, searchArtist } from '../services/searchService';
-import { AllAlbums } from '../type/SearchAlbumsRespType';
-import { ArtisDataType } from '../type/SearchSongByQueryType';
+import { searchArtist } from '../services/searchService';
+import { ArtistDataType } from '../type/SearchSongByQueryType';
 
 const useFetchArtist = (searchFor: string) => {
-  const [artistResponse, setArtistResponse] = useState<ArtisDataType[]>([]);
+  const [artistResponse, setArtistResponse] = useState<ArtistDataType[]>([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [totalSongs, setTotalSongs] = useState(-1);

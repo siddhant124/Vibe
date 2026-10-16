@@ -1,4 +1,3 @@
-import { moderateScale } from "react-native-size-matters";
 /* eslint-disable react-hooks/exhaustive-deps */
 import {
   Text,
@@ -18,7 +17,6 @@ import { RBSheetRef } from '../../../../type/commonType';
 import SongOptionsBottomSheet from '../../../../common/SongOptionsBottomSheet';
 import { SongResponseType } from '../../../../type/SearchSongByQueryType';
 import { decodeHtmlEntities } from '../../../../utils/Utility';
-import { ChevronRightIcon } from 'react-native-heroicons/outline';
 import { songsTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
 
 const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
@@ -69,50 +67,45 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  const renderSongItem: ListRenderItem<SongResponseType> = ({ item }) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Song options for ${decodeHtmlEntities(item.name)}`}
-      style={({ pressed }) => [
-        styles.card,
-        pressed && styles.cardPressed,
-      ]}
-      onPress={() => handleOpenBottomSheet(item)}
-    >
-      <View pointerEvents="none" style={styles.glassSurface} />
-      <View pointerEvents="none" style={styles.glassHighlight} />
-      <FastImage
-        source={{ uri: item.image[2]?.url ?? item.image[0]?.url }}
-        style={styles.image}
-      />
-      <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={1}>
-          {decodeHtmlEntities(item.name)}
-        </Text>
-        <Text style={styles.artist} numberOfLines={1}>
-          {item.artists.primary.map(singer => singer.name).join(', ')}
-        </Text>
-        <View style={styles.metadataRow}>
-          <View style={styles.metadataDetails}>
-            {item.language !== '' && (
-              <View style={styles.languageBadge}>
-                <Text style={styles.languageText}>{item.language}</Text>
-              </View>
-            )}
-            {!!item.album?.name && (
-              <Text style={styles.album} numberOfLines={1}>
-                {decodeHtmlEntities(item.album.name)}
-              </Text>
-            )}
-            <Text style={styles.duration}>{formatDuration(item.duration)}</Text>
-          </View>
+  const renderSongItem: ListRenderItem<SongResponseType> = ({ item }) => {
+    const artistName = decodeHtmlEntities(
+      item.artists.primary.map(singer => singer.name).join(', '),
+    );
+
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Song options for ${decodeHtmlEntities(item.name)} by ${artistName}`}
+        android_ripple={{ color: 'rgba(255,255,255,0.07)' }}
+        style={({ pressed }) => [
+          styles.card,
+          pressed && styles.cardPressed,
+        ]}
+        onPress={() => handleOpenBottomSheet(item)}
+      >
+        <FastImage
+          source={{ uri: item.image[2]?.url ?? item.image[0]?.url ?? '' }}
+          style={styles.image}
+        />
+        <View style={styles.content}>
+          <Text style={styles.title} numberOfLines={1}>
+            {decodeHtmlEntities(item.name)}
+          </Text>
+          <Text style={styles.artist} numberOfLines={1}>
+            {artistName}
+          </Text>
         </View>
-      </View>
-      <View style={styles.optionsIndicator}>
-        <ChevronRightIcon size={moderateScale(17)} color="#85858E" />
-      </View>
-    </Pressable>
-  );
+        <View style={styles.trailingInfo}>
+          <Text style={styles.duration}>{formatDuration(item.duration)}</Text>
+          {item.explicitContent && (
+            <View style={styles.explicitBadge}>
+              <Text style={styles.explicitText}>E</Text>
+            </View>
+          )}
+        </View>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={styles.flexOne}>

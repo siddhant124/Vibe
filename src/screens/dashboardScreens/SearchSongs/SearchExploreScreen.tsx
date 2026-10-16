@@ -1,6 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
-  BackHandler,
   FlatList,
   Pressable,
   ScrollView,
@@ -9,7 +8,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { moderateScale } from 'react-native-size-matters';
 import {
   ChevronLeftIcon,
@@ -54,31 +53,8 @@ const SearchExploreScreen = () => {
   }, []);
 
   const handleBackPress = useCallback(() => {
-    if (showResults) {
-      clearSearch();
-      return;
-    }
-
     navigation.goBack();
-  }, [clearSearch, navigation, showResults]);
-
-  useFocusEffect(
-    useCallback(() => {
-      const backHandler = BackHandler.addEventListener(
-        'hardwareBackPress',
-        () => {
-          if (!showResults) {
-            return false;
-          }
-
-          clearSearch();
-          return true;
-        },
-      );
-
-      return () => backHandler.remove();
-    }, [clearSearch, showResults]),
-  );
+  }, [navigation]);
 
   const handleSearch = useCallback(
     async (value: string) => {
@@ -128,9 +104,9 @@ const SearchExploreScreen = () => {
         case 'Songs':
           return <SongsTab searchQuery={searchFor} />;
         case 'Albums':
-          return <AlbumsTab searchQuery={searchFor} />;
+          return <AlbumsTab navigation={navigation} searchQuery={searchFor} />;
         case 'Artist':
-          return <ArtistTab searchQuery={searchFor}  />;
+          return <ArtistTab navigation={navigation} searchQuery={searchFor} />;
         case 'Playlist':
           return <PlaylistTab searchQuery={searchFor} />;
       }

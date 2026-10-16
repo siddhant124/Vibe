@@ -1,5 +1,6 @@
 import api from '../axios/apiInterceptor';
 import { GET_ALBUM_BY_ID_LINK } from '../axios/endpoints';
+import { AlbumDetailsResponse } from '../type/AlbumDetailsRespType';
 
 /**
  * @description Retrieve an album by providing either an ID or a direct link to the album on JioSaavn.
@@ -20,7 +21,7 @@ export const getAlbumByIdOrLink = async (ids?: string, link?: string) => {
     }
 
     const response = await api.get(GET_ALBUM_BY_ID_LINK, { params });
-    return response.data;
+    return response.data as AlbumDetailsResponse;
   } catch (error) {
     console.error('Failed to fetch:', error);
     throw error;

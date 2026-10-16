@@ -1,13 +1,12 @@
-import { moderateScale } from 'react-native-size-matters';
 import {
   Text,
   FlatList,
   Pressable,
   View,
   Image,
-  ListRenderItem,
   ActivityIndicator,
 } from 'react-native';
+import { moderateScale } from 'react-native-size-matters';
 import React, { useEffect } from 'react';
 import NoSongFoundView from '../../../../common/NoSongFoundView';
 import { ListFooter } from '../../../../common/ArtistLanguageBS';
@@ -17,63 +16,80 @@ import { MusicalNoteIcon } from 'react-native-heroicons/solid';
 import { albumsTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
 import useFetchAlbums from '../../../../hooks/useFetchAlbums';
 import { AllAlbums } from '../../../../type/SearchAlbumsRespType';
-import { getArtistsName } from '../../../../utils/Utility';
+import { decodeHtmlEntities, getArtistsName } from '../../../../utils/Utility';
+import { ScreenNames } from '../../../../common/ScreenNames';
 
-const renderAlbumItem: ListRenderItem<AllAlbums> = ({ item }) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={`Album: ${item.name} by ${item.artists}`}
-    style={({ pressed }) => [
-      styles.albumCard,
-      pressed && styles.albumCardPressed,
-    ]}
-    onPress={() => {
-      console.log('Album pressed:', item.name);
-    }}
-  >
-    <View style={styles.imageContainer}>
-      <Image
-        source={{
-          uri: item.image[2]?.url ?? item.image[0]?.url,
-        }}
-        style={styles.albumImage}
-        resizeMode="cover"
-      />
-      <LinearGradient
-        colors={['rgba(0,0,0,0.02)', 'rgba(0,0,0,0.68)']}
-        locations={[0.45, 1]}
-        style={styles.imageGradient}
-        pointerEvents="none"
-      />
-      {!!item.language && (
-        <View style={styles.languageBadge}>
-          <Text style={styles.languageText}>{item.language}</Text>
-        </View>
-      )}
-      <View style={styles.coverType}>
-        <MusicalNoteIcon
-          size={moderateScale(12)}
-          color={ColorList.white}
+const formatPlayCount = (playCount: number) =>
+  `${new Intl.NumberFormat('en', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(playCount)} plays`;
+
+const renderAlbumItem = ({ item, handleAlbumPress }: { item: AllAlbums; handleAlbumPress: (album: AllAlbums) => void }) => {
+  const artistName = getArtistsName(item.artists) || item.description;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Album: ${decodeHtmlEntities(item.name)}${artistName ? ` by ${artistName}` : ''}`}
+      style={({ pressed }) => [
+        styles.albumCard,
+        pressed && styles.albumCardPressed,
+      ]}
+      onPress={() => handleAlbumPress(item)}
+    >
+      <View style={styles.albumCover}>
+        <Image
+          source={{
+            uri: item.image[2]?.url ?? item.image[0]?.url ?? '',
+          }}
+          style={styles.albumImage}
+          resizeMode="cover"
         />
-        <Text style={styles.coverTypeText}>{item.type || 'ALBUM'}</Text>
+        <LinearGradient
+          colors={['rgba(0,0,0,0.18)', 'transparent', 'rgba(0,0,0,0.52)']}
+          locations={[0, 0.45, 1]}
+          style={styles.coverOverlay}
+          pointerEvents="none"
+        />
+        <View style={styles.albumTypeBadge}>
+          <MusicalNoteIcon size={moderateScale(10)} color={ColorList.white} />
+          <Text style={styles.albumTypeText} numberOfLines={1}>
+            {item.language || ''}
+          </Text>
+        </View>
+        {item.explicitContent && (
+          <View style={styles.explicitBadge}>
+            <Text style={styles.explicitText}>E</Text>
+          </View>
+        )}
+        {item.playCount != null && (
+          <View style={styles.playCountBadge}>
+            <Text style={styles.playCountText}>
+              {formatPlayCount(item.playCount)}
+            </Text>
+          </View>
+        )}
       </View>
-    </View>
-    <View style={styles.infoContainer}>
-      <View pointerEvents="none" style={styles.glassSurface} />
-      <Text style={styles.albumTitle} numberOfLines={2}>
-        {item.name}
-      </Text>
-      <Text style={styles.albumArtist} numberOfLines={1}>
-        {getArtistsName(item.artists) || item.description}
-      </Text>
-      {!!item.year && <Text style={styles.albumYear}>{item.year}</Text>}
-    </View>
-    <View pointerEvents="none" style={styles.glassHighlight} />
-  </Pressable>
-);
+      <View style={styles.albumInfo}>
+        <Text style={styles.albumTitle} numberOfLines={2}>
+          {decodeHtmlEntities(item.name)}
+        </Text>
+        <Text style={styles.albumArtist} numberOfLines={1}>
+          {artistName || 'Various artists'}
+        </Text>
+        <View style={styles.albumMetadata}>
+          {!!item.year && (
+            <Text style={styles.albumMetadataText}>{item.year}</Text>
+          )}
+        </View>
+      </View>
+    </Pressable>
+  )
+};
 
 
-const AlbumsTab = ({ searchQuery }: { searchQuery: string }) => {
+const AlbumsTab = ({ navigation, searchQuery }: { navigation: any; searchQuery: string }) => {
 
   const { isLoading, totalSongs, albumResponse, fetchAlbums } = useFetchAlbums(searchQuery);
 
@@ -104,6 +120,10 @@ const AlbumsTab = ({ searchQuery }: { searchQuery: string }) => {
     );
   }
 
+  const handleAlbumPress = (album: AllAlbums) => {
+    navigation.navigate(ScreenNames.AlbumDetailsScreen, { albumId: album.id });
+  };
+
   return (
     <View style={styles.flexOne}>
       <FlatList
@@ -113,7 +133,7 @@ const AlbumsTab = ({ searchQuery }: { searchQuery: string }) => {
         contentContainerStyle={styles.listContainer}
         columnWrapperStyle={styles.columnWrapper}
         numColumns={2}
-        renderItem={renderAlbumItem}
+        renderItem={({ item }) => renderAlbumItem({ item, handleAlbumPress })}
         ListFooterComponent={() =>
           ListFooter({
             loadMoreSongs: loadMore,

@@ -16,7 +16,7 @@ export type SongResponseType = {
   duration: number;
   label: string;
   explicitContent: boolean;
-  playCount: null;
+  playCount: number | null;
   language: string;
   hasLyrics: boolean;
   lyricsId: string | null;
@@ -40,12 +40,12 @@ export type ImageType = {
 };
 
 export type ArtistType = {
-  primary: ArtisDataType[];
-  featured: ArtisDataType[];
-  all: ArtisDataType[];
+  primary: ArtistDataType[];
+  featured: ArtistDataType[];
+  all: ArtistDataType[];
 };
 
-export type ArtisDataType = {
+export type ArtistDataType = {
   id: string;
   name: string;
   role: string;

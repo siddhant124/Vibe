@@ -8,7 +8,6 @@ import {
   Dimensions,
   StyleSheet,
   BackHandler,
-  Easing,
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +15,10 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import FastImage from '@d11/react-native-fast-image';
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
-import { ChevronLeftIcon, HeartIcon } from 'react-native-heroicons/outline';
+import {
+  ChevronLeftIcon,
+  HeartIcon,
+} from 'react-native-heroicons/outline';
 import TextTicker from 'react-native-text-ticker';
 import { styles } from '../../styles/ExpandedMusicPlayer.styles';
 import { decodeHtmlEntities, getArtistsImageUrl } from '../../utils/Utility';
@@ -59,7 +61,6 @@ export const sizes = {
 export const ExpandedMusicPlayer = () => {
   const collapse = usePlayerStore(s => s.collapse);
   const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
-  const artworkRotation = useRef(new Animated.Value(0)).current;
 
   const insets = useSafeAreaInsets();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -69,11 +70,11 @@ export const ExpandedMusicPlayer = () => {
   const contentHeight = Math.max(
     0,
     windowHeight -
-      insets.top -
-      insets.bottom -
-      moderateScale(58) -
-      queuePeekHeight -
-      spacing.sm * 2,
+    insets.top -
+    insets.bottom -
+    moderateScale(58) -
+    queuePeekHeight -
+    spacing.sm * 2,
   );
   const artworkSize = Math.min(
     windowWidth * 0.72,
@@ -93,28 +94,6 @@ export const ExpandedMusicPlayer = () => {
 
   const songsBSIndexRef = useRef(0);
   const [currentSongForPl, setCurrentSongForPl] = useState<SongResponseType>();
-
-  useEffect(() => {
-    const animation = Animated.loop(
-      Animated.sequence([
-        Animated.timing(artworkRotation, {
-          toValue: 1,
-          duration: 4200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(artworkRotation, {
-          toValue: 0,
-          duration: 4200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    animation.start();
-
-    return () => animation.stop();
-  }, [artworkRotation]);
 
   useEffect(() => {
     Animated.timing(translateY, {
@@ -167,36 +146,65 @@ export const ExpandedMusicPlayer = () => {
       <Animated.View
         style={[styles.container, { transform: [{ translateY }] }]}
       >
+        {activeTrack?.artwork && (
+          <FastImage
+            source={{ uri: activeTrack.artwork }}
+            resizeMode="cover"
+            style={styles.backgroundArtwork}
+            pointerEvents="none"
+          />
+        )}
         <LinearGradient
-          colors={['#302016', '#151116', '#070708']}
-          locations={[0, 0.4, 1]}
+          colors={[
+            'rgba(15,11,13,0.62)',
+            'rgba(12,10,13,0.76)',
+            '#080809',
+          ]}
+          locations={[0, 0.42, 1]}
           style={styles.backgroundGradient}
           pointerEvents="none"
         />
 
-        {/* Header */}
-        <View style={[styles.header, { paddingTop: insets.top }]}>
-          <View style={styles.headerRow}>
-            <Pressable onPress={handleCollapse} style={styles.headerAction}>
-              <ChevronLeftIcon color={ColorList.white} />
-            </Pressable>
-            <View style={styles.headerCopy}>
-              <Text numberOfLines={1} ellipsizeMode='tail' style={styles.headerEyebrow}>PLAYING FROM ALBUM</Text>
-              <Text style={styles.headerAlbum} numberOfLines={1}>
-                {decodeHtmlEntities(activeTrack?.album ?? 'Your library')}
-              </Text>
+          <View style={[styles.header, { paddingTop: insets.top + spacing.xs }]}>
+            <View style={styles.headerRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close player"
+                onPress={handleCollapse}
+                style={({ pressed }) => [
+                  styles.headerAction,
+                  pressed && styles.headerActionPressed,
+                ]}
+              >
+                <ChevronLeftIcon
+                  size={moderateScale(22)}
+                  color={ColorList.white}
+                />
+              </Pressable>
+              <View style={styles.headerCopy}>
+                <Text numberOfLines={1} style={styles.headerEyebrow}>
+                  NOW PLAYING
+                </Text>
+                <Text style={styles.headerAlbum} numberOfLines={1}>
+                  {decodeHtmlEntities(activeTrack?.album ?? 'Your library')}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Like Button"
+                style={({ pressed }) => [
+                  styles.headerAction,
+                  pressed && styles.headerActionPressed,
+                ]}
+              >
+                <HeartIcon
+                  size={moderateScale(22)}
+                  color={ColorList.white}
+                />
+              </Pressable>
             </View>
-            <Pressable
-              style={styles.headerAction}
-              accessibilityRole="button"
-              accessibilityLabel="Like Button"
-            >
-              <HeartIcon size={moderateScale(22)} color={ColorList.white} />
-            </Pressable>
           </View>
-        </View>
 
-        {/* Main content */}
         <View
           style={[
             styles.content,
@@ -207,42 +215,7 @@ export const ExpandedMusicPlayer = () => {
             },
           ]}
         >
-          {/* Top Section: Artwork + Actions */}
           <View style={styles.topSection}>
-            {/* <View style={[styles.artworkStage, { width: artworkSize, height: artworkSize }]}>
-              <FastImage
-                source={{ uri: activeTrack?.artwork ?? '' }}
-                style={styles.artworkReflection}
-              />
-              <Animated.View
-                style={{
-                  width: artworkSize,
-                  height: artworkSize,
-                  transform: [
-                    { perspective: 900 },
-                    {
-                      rotateY: artworkRotation.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['-4deg', '4deg'],
-                      }),
-                    },
-                    {
-                      rotateX: artworkRotation.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['1deg', '-1deg'],
-                      }),
-                    },
-                  ],
-                }}
-              >
-                <FastImage
-                  source={{
-                    uri: activeTrack?.artwork ?? '',
-                  }}
-                  style={styles.artwork}
-                />
-              </Animated.View>
-            </View> */}
             <View
               style={[
                 styles.artworkStage,
@@ -253,24 +226,20 @@ export const ExpandedMusicPlayer = () => {
                 source={{
                   uri: activeTrack?.artwork ?? '',
                 }}
-                resizeMode='cover'
+                resizeMode="cover"
                 style={styles.artwork}
               />
             </View>
 
-            {/* <View style={styles.glassPanel}> */}
             <LikeShareDownloadComponent
               songName={activeTrack?.title ?? ''}
               songId={activeTrack?.id ?? ''}
               album={activeTrack?.album ?? ''}
               handleAddPlaylistClicked={handleAddPlaylistClicked}
             />
-            {/* </View> */}
           </View>
 
-          {/* Bottom Section: Metadata + Controls + Queue */}
           <View style={styles.playerSection}>
-            {/* Song Info */}
             <View style={styles.meta}>
               <TextTicker
                 scroll
@@ -319,10 +288,7 @@ export const ExpandedMusicPlayer = () => {
               )}
             </View>
 
-            {/* Playback Controls */}
             <PlaybackControls />
-
-            {/* Up Next Queue */}
           </View>
         </View>
 

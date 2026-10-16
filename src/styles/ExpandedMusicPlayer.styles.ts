@@ -11,6 +11,10 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     backgroundColor: '#070708',
   },
+  backgroundArtwork: {
+    ...StyleSheet.absoluteFill,
+    opacity: 0.34,
+  },
   backgroundGradient: {
     ...StyleSheet.absoluteFill,
   },
@@ -18,7 +22,7 @@ export const styles = StyleSheet.create({
     zIndex: 1,
   },
   headerRow: {
-    minHeight: moderateScale(58),
+    minHeight: moderateScale(62),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -30,30 +34,39 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   headerEyebrow: {
-    color: '#F3A31A',
-    fontSize: moderateScale(10),
+    color: '#F5C98B',
+    fontSize: moderateScale(9),
     fontWeight: '800',
-    letterSpacing: moderateScale(1.4),
+    letterSpacing: moderateScale(1.7),
   },
   headerAlbum: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: moderateScale(14),
-    marginTop: moderateScale(4),
-    maxWidth: '80%'
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: moderateScale(12),
+    fontWeight: '600',
+    marginTop: moderateScale(3),
+    maxWidth: '90%',
   },
   headerMenuDots: {
     color: ColorList.white,
     fontSize: moderateScale(18),
   },
   headerAction: {
-    width: moderateScale(40),
-    height: moderateScale(40),
-    borderRadius: moderateScale(20),
+    width: moderateScale(42),
+    height: moderateScale(42),
+    borderRadius: moderateScale(14),
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: 'rgba(255,255,255,0.16)',
+  },
+  headerActionPressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.96 }],
+  },
+  headerActionSpacer: {
+    width: moderateScale(42),
+    height: moderateScale(42),
   },
   close: {
     paddingHorizontal: spacing.md,
@@ -62,8 +75,9 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.xs,
-    justifyContent: 'center',
+    paddingTop: spacing.md,
+    justifyContent: 'space-evenly',
+    zIndex: 1,
   },
 
   topSection: {
@@ -75,10 +89,10 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: moderateScale(18) },
-    shadowOpacity: 0.55,
-    shadowRadius: 24,
-    elevation: 12,
+    shadowOffset: { width: 0, height: moderateScale(20) },
+    shadowOpacity: 0.5,
+    shadowRadius: moderateScale(24),
+    elevation: 14,
   },
 
   artworkReflection: {
@@ -98,9 +112,9 @@ export const styles = StyleSheet.create({
   artwork: {
     width: '100%',
     height: '100%',
-    borderRadius: moderateScale(24),
+    borderRadius: moderateScale(28),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.26)',
+    borderColor: 'rgba(255,255,255,0.3)',
   },
 
   glassPanel: {
@@ -131,12 +145,13 @@ export const styles = StyleSheet.create({
   meta: {
     alignItems: 'center',
     gap: moderateScale(spacing.xs),
-    marginBottom: moderateScale(10),
+    marginBottom: moderateScale(12),
   },
 
   playerSection: {
-    gap: spacing.sm,
+    gap: spacing.md,
     flexShrink: 0,
+    paddingHorizontal: spacing.xs,
   },
 
   artistRow: {
@@ -163,30 +178,30 @@ export const styles = StyleSheet.create({
 
   title: {
     color: ColorList.white,
-    fontSize: isSmallDevice ? moderateScale(16) : moderateScale(18),
+    fontSize: isSmallDevice ? moderateScale(19) : moderateScale(22),
     fontWeight: '800',
     paddingHorizontal: moderateScale(spacing.md),
     textAlign: 'center',
   },
 
   subtitle: {
-    color: ColorList.textSecondary,
-    fontSize: isSmallDevice ? moderateScale(13) : moderateScale(14),
-    fontWeight: '300',
+    color: 'rgba(255,255,255,0.68)',
+    fontSize: isSmallDevice ? moderateScale(12) : moderateScale(13),
+    fontWeight: '500',
     paddingHorizontal: moderateScale(16),
   },
 
   sliderSection: {
     paddingHorizontal: moderateScale(spacing.md),
-    marginTop: moderateScale(2),
-    marginBottom: moderateScale(2),
+    marginTop: moderateScale(4),
+    marginBottom: moderateScale(4),
   },
 
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: moderateScale(spacing.md),
+    marginTop: moderateScale(spacing.lg),
     marginBottom: moderateScale(8),
     gap: isSmallDevice ? moderateScale(10) : moderateScale(13),
   },
