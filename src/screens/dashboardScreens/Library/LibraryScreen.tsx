@@ -1,83 +1,73 @@
-import { moderateScale } from "react-native-size-matters";
-/* eslint-disable react-native/no-inline-styles */
 import {
   View,
   Text,
   useWindowDimensions,
   Pressable,
+  ScrollView,
 } from 'react-native';
-import React, { useState } from 'react';
-import {
-  ArrowDownTrayIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ClockIcon,
-  HeartIcon,
-  MusicalNoteIcon,
-  QueueListIcon,
-  UserGroupIcon,
-} from 'react-native-heroicons/outline';
+import React, { useEffect, useState } from 'react';
 import LayoutScreen from '../../../common/LayoutScreen';
 import { SceneMap, TabView } from 'react-native-tab-view';
 import AlbumsPage from './LibraryTabView/AlbumsPage';
 import ArtistsPage from './LibraryTabView/ArtistsPage';
-import DownloadsPage from './LibraryTabView/DownloadsPage';
 import HistoryPage from './LibraryTabView/HistoryPage';
 import LikedSongsPage from './LibraryTabView/LikedSongsPage';
 import { styles } from '../../../styles/LibraryScreen.styles';
 import PlayListPage from './LibraryTabView/PlayListPage';
 import { useHistoryStore } from '../../../zustand/historyStore';
 import { usePlaylistStore } from '../../../zustand/playlistStore';
-import LinearGradient from "react-native-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLibraryStore } from '../../../zustand/libraryStore';
+import { useTabBarStore } from '../../../zustand/tabBarStore';
+import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ColorList } from '../../../constants/colors';
 
 const renderScene = SceneMap({
   liked: LikedSongsPage,
   playlist: PlayListPage,
-  history: HistoryPage,
   albums: AlbumsPage,
   artists: ArtistsPage,
-  downloads: DownloadsPage,
+  history: HistoryPage,
 });
 
 const routes = [
-  { key: 'liked', title: 'Liked Songs' },
+  { key: 'liked', title: 'Liked' },
   { key: 'playlist', title: 'Playlists' },
-  { key: 'history', title: 'Song History' },
-  { key: 'albums', title: 'Liked Albums' },
-  { key: 'artists', title: 'Liked Artists' },
-  { key: 'downloads', title: 'Downloads' },
-];
-
-const menuIcons = [
-  HeartIcon,
-  QueueListIcon,
-  ClockIcon,
-  MusicalNoteIcon,
-  UserGroupIcon,
-  ArrowDownTrayIcon,
+  { key: 'albums', title: 'Albums' },
+  { key: 'artists', title: 'Artists' },
+  { key: 'history', title: 'Recent' },
 ];
 
 const LibraryScreen = () => {
   const insets = useSafeAreaInsets();
   const layout = useWindowDimensions();
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(0);
+  const setTabBarHidden = useTabBarStore(state => state.setHidden);
+
+  useEffect(() => {
+    setTabBarHidden(false);
+  }, [index, setTabBarHidden]);
   const historyCount = useHistoryStore(state => state.songHistory.list.length);
   const playlistCount = usePlaylistStore(state => state.playlists.length);
-  const selectedRoute = routes[index];
-  const itemCounts = [0, playlistCount, historyCount, 0, 0, 0];
-  const firstVisibleIndex = Math.max(
-    0,
-    Math.min(index - 1, routes.length - 3),
+  const likedSongsCount = useLibraryStore(state => state.likedSongs.length);
+  const likedAlbumsCount = useLibraryStore(state => state.likedAlbums.length);
+  const followedArtistsCount = useLibraryStore(
+    state => state.followedArtists.length,
   );
-  const visibleRoutes = routes.slice(firstVisibleIndex, firstVisibleIndex + 3);
+  const itemCounts = [
+    likedSongsCount,
+    playlistCount,
+    likedAlbumsCount,
+    followedArtistsCount,
+    historyCount,
+  ];
 
   return (
     <LayoutScreen>
       <View style={styles.flexOne}>
         <LinearGradient
-          colors={['#24170F', '#120F12', '#0B0B0B']}
-          locations={[0, 0.42, 1]}
+          colors={ColorList.heroGradient}
+          locations={[0, 0.45, 1]}
           style={[
             styles.heroGlow,
             {
@@ -87,71 +77,50 @@ const LibraryScreen = () => {
           ]}
           pointerEvents="none"
         />
-        <View style={styles.screenHeader}>
-          <View style={styles.headerContent}>
-            <Text numberOfLines={1} style={styles.screenTitle}>
-              {selectedRoute.title} {itemCounts[index] > 0 ? `(${itemCounts[index]})` : ''}
-            </Text>
-            <View style={styles.tabControls}>
-              <Pressable
-                onPress={() => setIndex(Math.max(0, index - 1))}
-                disabled={index === 0}
-                accessibilityRole="button"
-                accessibilityLabel="Previous library tabs"
-                accessibilityState={{ disabled: index === 0 }}
-                hitSlop={8}
-                style={styles.tabArrow}
-              >
-                <ChevronLeftIcon
-                  size={moderateScale(18)}
-                  color={index === 0 ? '#55555B' : '#F5C98B'}
-                />
-              </Pressable>
-              <View style={styles.tabIconGroup}>
-                {visibleRoutes.map((route, offset) => {
-                  const routeIndex = firstVisibleIndex + offset;
-                  const MenuIcon = menuIcons[routeIndex];
-                  const isSelected = index === routeIndex;
 
-                  return (
-                    <Pressable
-                      key={route.key}
-                      onPress={() => setIndex(routeIndex)}
-                      accessibilityRole="button"
-                      accessibilityLabel={route.title}
-                      accessibilityState={{ selected: isSelected }}
-                      hitSlop={4}
+        <View style={styles.screenHeader}>
+          <Text style={styles.screenTitle}>Library</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.pillScroll}
+          >
+            {routes.map((route, routeIndex) => {
+              const isSelected = index === routeIndex;
+              const count = itemCounts[routeIndex];
+              return (
+                <Pressable
+                  key={route.key}
+                  onPress={() => {
+                    setTabBarHidden(false);
+                    setIndex(routeIndex);
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
+                  style={[styles.pill, isSelected && styles.pillActive]}
+                >
+                  <Text
+                    style={[
+                      styles.pillText,
+                      isSelected && styles.pillTextActive,
+                    ]}
+                  >
+                    {route.title}
+                  </Text>
+                  {count > 0 && (
+                    <Text
                       style={[
-                        styles.tabIconButton,
-                        isSelected && styles.activeTabIconButton,
+                        styles.pillCount,
+                        isSelected && styles.pillCountActive,
                       ]}
                     >
-                      <MenuIcon
-                        size={moderateScale(18)}
-                        color={isSelected ? '#111111' : '#B6B6BB'}
-                      />
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <Pressable
-                onPress={() => setIndex(Math.min(routes.length - 1, index + 1))}
-                disabled={index === routes.length - 1}
-                accessibilityRole="button"
-                accessibilityLabel="Next library tabs"
-                accessibilityState={{
-                  disabled: index === routes.length - 1,
-                }}
-                hitSlop={8}
-                style={styles.tabArrow}
-              >
-                <ChevronRightIcon
-                  size={moderateScale(18)}
-                  color={index === routes.length - 1 ? '#55555B' : '#F5C98B'}
-                />
-              </Pressable>
-            </View>
-          </View>
+                      {count}
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
 
         <View style={styles.libraryContent}>
@@ -161,7 +130,6 @@ const LibraryScreen = () => {
             onIndexChange={setIndex}
             initialLayout={{ width: layout.width }}
             style={styles.tabView}
-            // swipeEnabled={false}
             lazy
             lazyPreloadDistance={0}
             renderLazyPlaceholder={() => <View />}

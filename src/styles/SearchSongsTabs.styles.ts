@@ -9,7 +9,7 @@ export const songsTabStyles = StyleSheet.create({
   },
   listContent: {
     gap: moderateScale(8),
-    paddingBottom: moderateScale(24),
+    paddingBottom: moderateScale(150),
   },
   card: {
     minHeight: moderateScale(80),
@@ -92,8 +92,8 @@ export const songsTabStyles = StyleSheet.create({
 export const albumsTabStyles = StyleSheet.create({
   flexOne: { flex: 1, marginTop: moderateScale(10) },
   listContainer: {
-    paddingBottom: moderateScale(24),
-    paddingHorizontal: moderateScale(14),
+    paddingBottom: moderateScale(150),
+    paddingHorizontal: moderateScale(16),
   },
   initialLoader: {
     flex: 1,
@@ -120,7 +120,7 @@ export const albumsTabStyles = StyleSheet.create({
     backgroundColor: '#242428',
   },
   coverOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   albumImage: {
     width: '100%',
@@ -219,7 +219,7 @@ export const artistTabStyles = StyleSheet.create({
   },
   flatListContent: {
     gap: moderateScale(10),
-    paddingBottom: moderateScale(24),
+    paddingBottom: moderateScale(150),
   },
   flatList: {
     paddingHorizontal: moderateScale(16),
@@ -331,7 +331,7 @@ export const playlistTabStyles = StyleSheet.create({
     paddingHorizontal: moderateScale(16),
   },
   flatListContent: {
-    paddingBottom: moderateScale(24),
+    paddingBottom: moderateScale(150),
   },
   columnWrapper: {
     gap: moderateScale(12),

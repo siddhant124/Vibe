@@ -1,5 +1,6 @@
 import TrackPlayer, { Event, State } from 'react-native-track-player';
 import {
+  loadRadioSuggestionsForSong,
   skipToNextTrack,
   skipToPreviousTrack,
 } from './src/utils/playerService.utils';
@@ -15,32 +16,89 @@ module.exports = async function () {
     console.error('PlaybackError:', event);
   });
 
-  if (__DEV__) {
-    TrackPlayer.addEventListener(Event.PlaybackState, event => {
-      console.log('PlaybackState:', event.state);
-    });
-    TrackPlayer.addEventListener(Event.PlaybackQueueEnded, event => {
-      console.log('PlaybackQueueEnded:', event);
-    });
-  }
+  TrackPlayer.addEventListener(Event.PlaybackQueueEnded, async event => {
+    const { repeatMode, autoplayRadio, activeTrack, sleepTimerEndAt } =
+      usePlayerStore.getState();
+
+    if (sleepTimerEndAt === -1) {
+      usePlayerStore.getState().setSleepTimerEndAt(null);
+      await TrackPlayer.pause();
+      return;
+    }
+
+    if (repeatMode === 'track') {
+      await TrackPlayer.seekTo(0);
+      await TrackPlayer.play();
+      return;
+    }
+
+    const queue = await TrackPlayer.getQueue();
+    const currentIndex =
+      typeof event?.track === 'number'
+        ? event.track
+        : await TrackPlayer.getActiveTrackIndex();
+
+    if (
+      currentIndex != null &&
+      currentIndex >= 0 &&
+      currentIndex < queue.length - 1
+    ) {
+      const nextIndex = currentIndex + 1;
+      const nextTrack = queue[nextIndex];
+      if (nextTrack) {
+        usePlayerStore.getState().setActiveTrackAndId(nextTrack);
+        await TrackPlayer.skip(nextIndex);
+        await TrackPlayer.setPlayWhenReady(true);
+        await TrackPlayer.play();
+        return;
+      }
+    }
+
+    if (repeatMode === 'queue' && queue.length > 0) {
+      usePlayerStore.getState().setActiveTrackAndId(queue[0]);
+      await TrackPlayer.skip(0);
+      await TrackPlayer.setPlayWhenReady(true);
+      await TrackPlayer.play();
+      return;
+    }
+
+    if (autoplayRadio && activeTrack?.id) {
+      const added = await loadRadioSuggestionsForSong(
+        String(activeTrack.id),
+        8,
+      );
+      if (added.length > 0) {
+        const updatedQueue = await TrackPlayer.getQueue();
+        const nextIdx =
+          currentIndex != null ? currentIndex + 1 : updatedQueue.length - added.length;
+        const nextTrack = updatedQueue[nextIdx];
+        if (nextTrack) {
+          usePlayerStore.getState().setActiveTrackAndId(nextTrack);
+          await TrackPlayer.skip(nextIdx);
+          await TrackPlayer.setPlayWhenReady(true);
+          await TrackPlayer.play();
+        }
+      }
+    }
+  });
 
   TrackPlayer.addEventListener(
     Event.PlaybackActiveTrackChanged,
     async event => {
-      if (__DEV__) {
-        console.log('ActiveTrackChanged:', event);
+      const { sleepTimerEndAt, autoplayRadio, repeatMode } =
+        usePlayerStore.getState();
+      if (sleepTimerEndAt === -1 && event.lastTrack) {
+        usePlayerStore.getState().setSleepTimerEndAt(null);
+        await TrackPlayer.pause();
       }
 
-      // event.track is the new track, event.index is its queue index
       if (event.track) {
-        usePlayerStore.getState().setActiveTrack(event.track);
-        usePlayerStore.getState().setLoadedTrackId(String(event.track.id));
+        usePlayerStore.getState().setActiveTrackAndId(event.track);
         const queue = useQueueStore.getState().songsQueue;
         const currIndx = queue.findIndex(
           item => item.id === String(event.track?.id),
         );
-        console.log('currentINdx: ', currIndx);
-        if (currIndx !== null) {
+        if (currIndx >= 0 && queue[currIndx]) {
           useHistoryStore
             .getState()
             .appendSongHistory(
@@ -48,7 +106,16 @@ module.exports = async function () {
               useHistoryStore.getState().songHistory.total,
               useHistoryStore.getState().songHistory.lastDoc,
             );
-          await addSongHistoryToFirebase(queue[currIndx]);
+          addSongHistoryToFirebase(queue[currIndx]).catch(() => {});
+        }
+
+        if (
+          autoplayRadio &&
+          repeatMode === 'off' &&
+          typeof event.index === 'number' &&
+          event.index >= queue.length - 1
+        ) {
+          loadRadioSuggestionsForSong(String(event.track.id), 8);
         }
       }
     },

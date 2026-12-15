@@ -16,8 +16,11 @@ import useFetchPlaylist from '../../../../hooks/useFetchPlaylist';
 import { ColorList } from '../../../../constants/colors';
 import LinearGradient from 'react-native-linear-gradient';
 import { decodeHtmlEntities } from '../../../../utils/Utility';
+import { ScreenNames } from '../../../../common/ScreenNames';
 
-const renderPlaylistItem: ListRenderItem<Playlist> = ({ item }) => (
+const renderPlaylistItem =
+  (onPress: (playlist: Playlist) => void): ListRenderItem<Playlist> =>
+  ({ item }) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={`${decodeHtmlEntities(item.name)}, ${item.songCount} songs${item.explicitContent ? ', explicit content' : ''}`}
@@ -30,15 +33,13 @@ const renderPlaylistItem: ListRenderItem<Playlist> = ({ item }) => (
       styles.playlistCard,
       pressed && styles.playlistCardPressed,
     ]}
-    onPress={() => {
-      console.log('Playlist pressed:', item.name);
-    }}
+    onPress={() => onPress(item)}
   >
     <View style={styles.playlistImageContainer}>
       <FastImage
         source={{ uri: item.image[2]?.url ?? item.image[0]?.url ?? '' }}
         resizeMode="cover"
-        style={styles.playlistImage}
+        style={styles.playlistImage as any}
       />
       <LinearGradient
         colors={['rgba(0,0,0,0.02)', 'rgba(0,0,0,0.72)']}
@@ -70,12 +71,26 @@ const renderPlaylistItem: ListRenderItem<Playlist> = ({ item }) => (
   </Pressable>
 );
 
-const PlaylistTab = ({ searchQuery }: { searchQuery: string }) => {
+const PlaylistTab = ({
+  navigation,
+  searchQuery,
+}: {
+  navigation: any;
+  searchQuery: string;
+}) => {
   const { isLoading, totalSongs, fetchPlaylist, playlistResponse } = useFetchPlaylist(searchQuery);
 
   useEffect(() => {
     fetchPlaylist();
   }, [searchQuery]);
+
+  const handlePlaylistPress = (playlist: Playlist) => {
+    navigation.navigate(ScreenNames.PlaylistDetailsScreen, {
+      playlistId: playlist.id,
+      playlistName: decodeHtmlEntities(playlist.name),
+      playlistImage: playlist.image?.[2]?.url ?? playlist.image?.[0]?.url ?? '',
+    });
+  };
 
   const loadMore = () => {
     if (isLoading) return;
@@ -111,7 +126,7 @@ const PlaylistTab = ({ searchQuery }: { searchQuery: string }) => {
         contentContainerStyle={styles.flatListContent}
         columnWrapperStyle={styles.columnWrapper}
         numColumns={2}
-        renderItem={renderPlaylistItem}
+        renderItem={renderPlaylistItem(handlePlaylistPress)}
         ListFooterComponent={() =>
           ListFooter({
             loadMoreSongs: loadMore,

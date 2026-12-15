@@ -28,7 +28,7 @@ const LoginScreen = ({ navigation }: { navigation: any }) => {
         </View>
 
         <FastImage
-          style={styles.blobImage}
+          style={styles.blobImage as any}
           source={require('../../assets/gifs/blob_image.gif')}
         />
 

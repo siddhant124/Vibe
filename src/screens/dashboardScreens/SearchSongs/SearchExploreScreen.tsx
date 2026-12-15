@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -8,7 +8,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { moderateScale } from 'react-native-size-matters';
 import {
   ChevronLeftIcon,
@@ -37,19 +37,23 @@ const hideTabBar = () => null;
 const SEARCH_SUGGESTIONS = ['Arijit Singh', 'Hindi songs', 'romantic songs'];
 
 const SearchExploreScreen = () => {
+  const keyboardFocus = useRef<any>(null);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
   const searchedHistory = useSearchStore(state => state.searchedHistory);
   const setSearchedHistory = useSearchStore(state => state.setSearchedHistory);
   const { width: windowWidth } = useWindowDimensions();
-  const [searchFor, setSearchFor] = useState('');
-  const [showResults, setShowResults] = useState(false);
+  const initialSearchQuery = route.params?.searchQuery ?? '';
+  const [searchFor, setSearchFor] = useState(initialSearchQuery);
+  const [showResults, setShowResults] = useState(initialSearchQuery.length > 0,);
   const [index, setIndex] = useState(0);
 
   const clearSearch = useCallback(() => {
     setSearchFor('');
     setShowResults(false);
     setIndex(0);
+    keyboardFocus.current?.focus();
   }, []);
 
   const handleBackPress = useCallback(() => {
@@ -108,7 +112,7 @@ const SearchExploreScreen = () => {
         case 'Artist':
           return <ArtistTab navigation={navigation} searchQuery={searchFor} />;
         case 'Playlist':
-          return <PlaylistTab searchQuery={searchFor} />;
+          return <PlaylistTab navigation={navigation} searchQuery={searchFor} />;
       }
     },
     [searchFor],
@@ -167,12 +171,13 @@ const SearchExploreScreen = () => {
               color={ColorList.gray6}
             />
             <TextInput
+              ref={keyboardFocus}
               value={searchFor}
               onChangeText={setSearchFor}
               onSubmitEditing={({ nativeEvent }) =>
                 handleSearch(nativeEvent.text)
               }
-              autoFocus={true}
+              autoFocus={false}
               placeholder="Songs, artists, albums"
               placeholderTextColor={ColorList.gray6}
               style={styles.exploreSearchInput}
@@ -284,14 +289,6 @@ const SearchExploreScreen = () => {
               <Text style={styles.emptySearchMessage}>
                 Search for songs, artists, or albums—or try one of these:
               </Text>
-              <FlatList
-                horizontal
-                data={SEARCH_SUGGESTIONS}
-                keyExtractor={item => item}
-                renderItem={renderSuggestion}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.suggestionListContent}
-              />
             </View>
           )
         )}

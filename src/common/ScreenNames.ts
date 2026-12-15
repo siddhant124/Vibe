@@ -9,4 +9,6 @@ export const ScreenNames = {
   LibraryScreen: 'LibraryScreen',
   ProfileScreen: 'ProfileScreen',
   AlbumDetailsScreen: 'AlbumDetailsScreen',
+  ArtistDetailsScreen: 'ArtistDetailsScreen',
+  PlaylistDetailsScreen: 'PlaylistDetailsScreen',
 };

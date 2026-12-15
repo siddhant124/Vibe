@@ -3,6 +3,7 @@ import {
   ALBUM_SEARCH,
   ARTIST_SEARCH,
   GET_NEW_RELEASE_SONGS,
+  GET_TRENDING_SONGS,
   GLOBAL_SEARCH,
   PLAYLIST_SEARCH,
   SONG_SEARCH,
@@ -144,17 +145,39 @@ export const searchPlaylist = async (
 export const getNewReleaseSongs = async (
   page: number = 0,
   limit: number = 10,
+  languages?: string,
 ) => {
   try {
+    const params: Record<string, string | number> = {
+      page,
+      limit,
+    };
+    if (languages) {
+      params.languages = languages;
+    }
     const response = await api.get(GET_NEW_RELEASE_SONGS, {
-      params: {
-        page,
-        limit,
-      },
+      params,
     });
     return response.data;
   } catch (error) {
     console.error('Failed to fetch:', error);
+    throw error;
+  }
+};
+
+export const getTrendingSongs = async (
+  languages?: string,
+  limit: number = 10,
+) => {
+  try {
+    const params: Record<string, string | number> = { limit };
+    if (languages) {
+      params.languages = languages;
+    }
+    const response = await api.get(GET_TRENDING_SONGS, { params });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch trending songs:', error);
     throw error;
   }
 };

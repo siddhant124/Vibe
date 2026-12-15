@@ -5,11 +5,11 @@ import { moderateScale } from 'react-native-size-matters';
 export const styles = StyleSheet.create({
   page: {
     flex: 1,
-    paddingHorizontal: moderateScale(12),
+    paddingHorizontal: moderateScale(16),
   },
   contentContainer: {
-    paddingBottom: moderateScale(20),
-    gap: moderateScale(14),
+    paddingBottom: moderateScale(150),
+    gap: moderateScale(12),
   },
   card: {
     flexDirection: 'row',

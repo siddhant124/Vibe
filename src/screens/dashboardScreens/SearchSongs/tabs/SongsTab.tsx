@@ -16,8 +16,11 @@ import { ColorList } from '../../../../constants/colors';
 import { RBSheetRef } from '../../../../type/commonType';
 import SongOptionsBottomSheet from '../../../../common/SongOptionsBottomSheet';
 import { SongResponseType } from '../../../../type/SearchSongByQueryType';
-import { decodeHtmlEntities } from '../../../../utils/Utility';
+import { decodeHtmlEntities, getArtistsName, getSongArtworkUrl } from '../../../../utils/Utility';
 import { songsTabStyles as styles } from '../../../../styles/SearchSongsTabs.styles';
+import { EllipsisVerticalIcon } from 'react-native-heroicons/solid';
+import { moderateScale } from 'react-native-size-matters';
+import { playSongsList } from '../../../../utils/playerService.utils';
 
 const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
   const refRBSheet = useRef<RBSheetRef>(null);
@@ -27,38 +30,33 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
   const { songResponse, isLoading, totalSongs, fetchSongs } =
     useFetchSongs(searchQuery);
 
-  // initial fetch + refetch when query changes
   useEffect(() => {
-    fetchSongs();
+    setPage(1);
+    fetchSongs(1);
   }, [searchQuery]);
 
   const loadMore = () => {
     if (isLoading) return;
     if (songResponse.length >= totalSongs) return;
-    console.log('current page', page);
     setPage(prev => prev + 1);
     fetchSongs(page + 1);
   };
 
   if (!isLoading && !songResponse?.length) {
-    return (
-      <NoSongFoundView
-        title={`No Songs Found ${songResponse.length} and ${isLoading}`}
-      />
-    );
+    return <NoSongFoundView title="No Songs Found" />;
   }
 
   if (isLoading && songResponse.length === 0) {
     return (
       <View style={styles.initialLoader}>
-        <ActivityIndicator color={ColorList.white} size={'large'} />
+        <ActivityIndicator color={ColorList.accent} size="large" />
       </View>
     );
   }
 
   const handleOpenBottomSheet = (item: SongResponseType) => {
-    refRBSheet.current?.open();
     setSelectedSong(item);
+    refRBSheet.current?.open();
   };
 
   const formatDuration = (duration: number) => {
@@ -67,24 +65,23 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
 
-  const renderSongItem: ListRenderItem<SongResponseType> = ({ item }) => {
-    const artistName = decodeHtmlEntities(
-      item.artists.primary.map(singer => singer.name).join(', '),
-    );
+  const renderSongItem: ListRenderItem<SongResponseType> = ({ item, index }) => {
+    const artistName = getArtistsName(item.artists);
 
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Song options for ${decodeHtmlEntities(item.name)} by ${artistName}`}
+        accessibilityLabel={`Play ${decodeHtmlEntities(item.name)} by ${artistName}`}
         android_ripple={{ color: 'rgba(255,255,255,0.07)' }}
         style={({ pressed }) => [
           styles.card,
           pressed && styles.cardPressed,
         ]}
-        onPress={() => handleOpenBottomSheet(item)}
+        onPress={() => playSongsList(songResponse, index, false)}
+        onLongPress={() => handleOpenBottomSheet(item)}
       >
         <FastImage
-          source={{ uri: item.image[2]?.url ?? item.image[0]?.url ?? '' }}
+          source={{ uri: getSongArtworkUrl(item.image) }}
           style={styles.image}
         />
         <View style={styles.content}>
@@ -102,6 +99,17 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
               <Text style={styles.explicitText}>E</Text>
             </View>
           )}
+          <Pressable
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={`Options for ${decodeHtmlEntities(item.name)}`}
+            onPress={() => handleOpenBottomSheet(item)}
+          >
+            <EllipsisVerticalIcon
+              size={moderateScale(18)}
+              color={ColorList.textSecondary}
+            />
+          </Pressable>
         </View>
       </Pressable>
     );
@@ -115,8 +123,15 @@ const SongsTab = ({ searchQuery }: { searchQuery: string }) => {
         style={styles.listContainer}
         keyExtractor={(item, index) => `${item.id.toString()}_${index}`}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: moderateScale(150) },
+        ]}
         renderItem={renderSongItem}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews
         ListFooterComponent={() =>
           ListFooter({
             loadMoreSongs: loadMore,

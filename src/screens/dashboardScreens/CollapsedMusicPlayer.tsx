@@ -1,3 +1,4 @@
+import React from 'react';
 import {
   Pressable,
   Text,
@@ -8,22 +9,43 @@ import {
 import { usePlayerStore } from '../../zustand/playerStore';
 import { ColorList } from '../../constants/colors';
 import FastImage from '@d11/react-native-fast-image';
-import { PauseIcon, PlayIcon } from 'react-native-heroicons/solid';
+import {
+  ForwardIcon,
+  PauseIcon,
+  PlayIcon,
+} from 'react-native-heroicons/solid';
 import TextTicker from 'react-native-text-ticker';
 import useTrackPlayer from '../../hooks/useTrackPlayer';
+import useTrackProgress from '../../hooks/useTrackProgress';
 import { decodeHtmlEntities } from '../../utils/Utility';
 import { moderateScale } from 'react-native-size-matters';
 
+const MiniProgressBar = React.memo(() => {
+  const { currentDuration, maxDuration } = useTrackProgress();
+  const progressRatio =
+    maxDuration > 0 ? Math.min(1, Math.max(0, currentDuration / maxDuration)) : 0;
+
+  return (
+    <View style={styles.progressTrack}>
+      <View
+        style={[
+          styles.progressFill,
+          { width: `${Math.round(progressRatio * 100)}%` as any },
+        ]}
+      />
+    </View>
+  );
+});
+
 export const CollapsedMusicPlayer = () => {
-  const { expand, activeTrack } = usePlayerStore();
-  const { isPlaying, togglePlayPause } = useTrackPlayer();
+  const expand = usePlayerStore(s => s.expand);
+  const activeTrack = usePlayerStore(s => s.activeTrack);
+  const { isPlaying, togglePlayPause, playNextSong } = useTrackPlayer();
   if (!activeTrack) return null;
 
   return (
     <Pressable
-      onPress={() => {
-        expand();
-      }}
+      onPress={expand}
       style={styles.container}
     >
       <View style={styles.songContainer}>
@@ -49,14 +71,33 @@ export const CollapsedMusicPlayer = () => {
             {decodeHtmlEntities(activeTrack?.artist ?? '')}
           </Text>
         </View>
-        <TouchableOpacity activeOpacity={0.65} onPress={togglePlayPause}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={togglePlayPause}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+          style={styles.playBtn}
+        >
           {isPlaying ? (
-            <PauseIcon color={ColorList.white} />
+            <PauseIcon color={ColorList.accentText} size={moderateScale(17)} />
           ) : (
-            <PlayIcon color={ColorList.white} />
+            <PlayIcon color={ColorList.accentText} size={moderateScale(17)} />
           )}
         </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={playNextSong}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Next song"
+          style={styles.nextBtn}
+        >
+          <ForwardIcon color={ColorList.textPrimary} size={moderateScale(17)} />
+        </TouchableOpacity>
       </View>
+
+      <MiniProgressBar />
     </Pressable>
   );
 };
@@ -64,45 +105,72 @@ export const CollapsedMusicPlayer = () => {
 const styles = StyleSheet.create({
   container: {
     height: moderateScale(58),
-    backgroundColor: ColorList.surface,
+    backgroundColor: ColorList.surfaceElevated,
     justifyContent: 'center',
-    paddingHorizontal: moderateScale(8),
-    borderWidth: 0.6,
+    paddingHorizontal: moderateScale(10),
+    borderWidth: 1,
     borderColor: ColorList.borderSubtle,
-    borderRadius: moderateScale(29),
+    borderRadius: moderateScale(18),
+    overflow: 'hidden',
     shadowColor: ColorList.black,
-    shadowOffset: { width: 0, height: moderateScale(5) },
-    shadowOpacity: 0.45,
-    shadowRadius: 7,
-    elevation: 8,
+    shadowOffset: { width: 0, height: moderateScale(6) },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 10,
   },
   songContainer: {
     flexDirection: 'row',
-    gap: moderateScale(8),
+    gap: moderateScale(10),
     alignItems: 'center',
   },
   albumArt: {
-    width: moderateScale(35),
-    height: moderateScale(35),
-    borderWidth: 1,
-    borderColor: ColorList.gray4,
-    borderRadius: moderateScale(99),
+    width: moderateScale(40),
+    height: moderateScale(40),
+    borderRadius: moderateScale(10),
+    backgroundColor: ColorList.surface,
   },
   textContainer: {
     flex: 1,
   },
   songTitle: {
-    color: ColorList.white,
-    fontWeight: 'bold',
-    fontSize: moderateScale(12)
+    color: ColorList.textPrimary,
+    fontWeight: '700',
+    fontSize: moderateScale(12.5),
   },
   artistName: {
-    color: ColorList.gray4,
-    fontWeight: 'thin',
-    width: '95%',
-    fontSize: moderateScale(10),
+    color: ColorList.textSecondary,
+    fontWeight: '400',
+    fontSize: moderateScale(10.5),
+    marginTop: moderateScale(1),
   },
-  text: {
-    color: ColorList.white,
+  playBtn: {
+    width: moderateScale(32),
+    height: moderateScale(32),
+    borderRadius: 999,
+    backgroundColor: ColorList.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nextBtn: {
+    width: moderateScale(32),
+    height: moderateScale(32),
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressTrack: {
+    position: 'absolute',
+    left: moderateScale(10),
+    right: moderateScale(10),
+    bottom: 0,
+    height: moderateScale(2),
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 99,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: ColorList.accent,
   },
 });

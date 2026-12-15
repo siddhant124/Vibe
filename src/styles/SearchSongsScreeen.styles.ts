@@ -180,10 +180,11 @@ export const styles = StyleSheet.create({
   },
   languageGridContent: {
     gap: moderateScale(10),
-    marginHorizontal: 10
+    paddingHorizontal: moderateScale(16),
+    paddingBottom: moderateScale(180),
   },
   languageRow: {
-    paddingHorizontal: moderateScale(0),
+    paddingHorizontal: 0,
     justifyContent: 'space-between',
   },
   searchHeaderContainer: {
@@ -309,7 +310,7 @@ export const styles = StyleSheet.create({
     fontSize: moderateScale(9),
     fontWeight: '700',
     letterSpacing: moderateScale(1.2),
-    paddingHorizontal: moderateScale(16),
+    paddingHorizontal: 0,
     marginBottom: moderateScale(8),
   },
   recentSearchItem: {
@@ -327,7 +328,7 @@ export const styles = StyleSheet.create({
   },
   recentSearchListContent: {
     flexDirection: 'row',
-    paddingHorizontal: moderateScale(16),
+    paddingHorizontal: 0,
   },
   historySearchItem: {
     marginRight: 0,
@@ -359,7 +360,7 @@ export const styles = StyleSheet.create({
     paddingTop: moderateScale(16),
   },
   sectionHeading: {
-    paddingHorizontal: moderateScale(20),
+    paddingHorizontal: 0,
     marginBottom: moderateScale(11),
   },
   artistSectionHeading: {
@@ -367,19 +368,12 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  artistSearchButton: {
+  bottomSearchDock: {
     position: 'absolute',
-    bottom: moderateScale(110),
-    right: moderateScale(8),
-    width: moderateScale(45),
-    height: moderateScale(45),
-    borderRadius: moderateScale(94),
-    borderWidth: 1,
-    borderColor: '#F5C98B',
-    backgroundColor: '#F5C98B',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1
+    left: moderateScale(16),
+    right: moderateScale(16),
+    zIndex: 2,
+    elevation: 4,
   },
   exploreSearchHeader: {
     flexDirection: 'row',
@@ -434,7 +428,7 @@ export const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: moderateScale(36),
+    marginHorizontal: moderateScale(36),
     paddingBottom: moderateScale(48),
   },
   emptySearchIcon: {
@@ -462,6 +456,7 @@ export const styles = StyleSheet.create({
   suggestionListContent: {
     gap: moderateScale(8),
     paddingTop: moderateScale(18),
+    paddingHorizontal: 16
   },
   suggestionChip: {
     flexDirection: 'row',
@@ -472,6 +467,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#1B191B',
     paddingHorizontal: moderateScale(12),
     paddingVertical: moderateScale(10),
+    height: 40,
     borderRadius: moderateScale(14),
   },
   suggestionChipIcon: {
@@ -498,7 +494,7 @@ export const styles = StyleSheet.create({
     marginBottom: moderateScale(10),
   },
   artistFlatList: {
-    paddingHorizontal: moderateScale(20),
+    paddingHorizontal: 0,
     gap: moderateScale(12),
     paddingBottom: moderateScale(2),
   },
@@ -517,7 +513,7 @@ export const styles = StyleSheet.create({
   artistExploreHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: moderateScale(10),
+    paddingHorizontal: moderateScale(16),
     paddingTop: moderateScale(8),
     paddingBottom: moderateScale(14),
   },
@@ -616,6 +612,7 @@ export const styles = StyleSheet.create({
     color: '#5A4529',
   },
   artistExploreList: {
+    paddingHorizontal: moderateScale(16),
     paddingBottom: moderateScale(32),
   },
   artistExploreListHeader: {

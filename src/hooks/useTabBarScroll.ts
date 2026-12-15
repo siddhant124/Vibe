@@ -12,7 +12,21 @@ export const useTabBarScroll = () => {
 
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offset = Math.max(0, event.nativeEvent.contentOffset.y);
+      const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+      const maxScrollable = Math.max(
+        0,
+        (contentSize?.height ?? 0) - (layoutMeasurement?.height ?? 0),
+      );
+
+      if (maxScrollable <= 16) {
+        setHidden(false);
+        accumulatedDelta.current = 0;
+        previousDirection.current = 0;
+        lastOffset.current = 0;
+        return;
+      }
+
+      const offset = Math.max(0, contentOffset.y);
       const delta = offset - lastOffset.current;
 
       if (offset <= 0) {

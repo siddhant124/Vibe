@@ -1,10 +1,9 @@
 import { Track } from 'react-native-track-player';
-import { SongResponseType } from '../type/SearchSongByQueryType';
+import { ImageType, SongResponseType } from '../type/SearchSongByQueryType';
 import { Share } from 'react-native';
+import { AudioQuality, usePlayerStore } from '../zustand/playerStore';
 
-const date = new Date();
-
-export const formattedDate = date.toLocaleString('en-GB', {
+export const formattedDate = new Date().toLocaleString('en-GB', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -14,32 +13,34 @@ export const formattedDate = date.toLocaleString('en-GB', {
 });
 
 export const decodeHtmlEntities = (text: string) =>
-  text
+  (text ?? '')
     .replaceAll('&amp;', '&')
     .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'");
+    .replaceAll('&#39;', "'")
+    .replaceAll('&apos;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>');
 
 export const generate6DigitFromUID = (uid: string): string => {
-  // Simple hash: get numeric value from UID slice
   let num = 0;
   for (let i = 0; i < uid.length; i++) {
     num += uid.charCodeAt(i);
   }
-  return 'User-' + (10000000 + (num % 90000000)).toString(); // ensures 6-digit format
+  return 'User-' + (10000000 + (num % 90000000)).toString();
 };
 
 export const getGreeting = () => {
-  const hour = date.getHours();
+  const hour = new Date().getHours();
   if (hour < 12) return 'Good Morning, ';
   if (hour < 18) return 'Good Afternoon, ';
   return 'Good Evening, ';
 };
 
-// for time we will get formatted time with sec, min and hr units
 export const formatDurationWithUnits = (totalSeconds: number) => {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+  const safe = Math.max(0, Math.floor(totalSeconds || 0));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
 
   if (hours > 0) {
     return `${hours}h ${minutes}m ${seconds}s`;
@@ -52,14 +53,48 @@ export const formatDurationWithUnits = (totalSeconds: number) => {
   return `${seconds}s`;
 };
 
-// getting artist names from api response in comma sepetared
+export const formatCompactNumber = (count: number | null | undefined) => {
+  if (count == null || Number.isNaN(count)) return '';
+  if (count >= 1_000_000_000) {
+    return `${(count / 1_000_000_000).toFixed(1).replace(/\.0$/, '')}B`;
+  }
+  if (count >= 1_000_000) {
+    return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  }
+  if (count >= 1_000) {
+    return `${(count / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  }
+  return `${count}`;
+};
+
 export const getArtistsName = (artists: SongResponseType['artists']) =>
-  artists?.primary?.map(a => a.name).join(', ') || 'Unknown Artist';
+  artists?.primary?.map(a => decodeHtmlEntities(a.name)).join(', ') ||
+  'Unknown Artist';
+
+export const getSongArtworkUrl = (image?: ImageType[]) =>
+  image?.[2]?.url ?? image?.[1]?.url ?? image?.[0]?.url ?? '';
+
+export const getDownloadUrlForQuality = (
+  downloadUrls: ImageType[] | undefined,
+  preferredQuality: AudioQuality = '320kbps',
+): string => {
+  if (!downloadUrls || downloadUrls.length === 0) return '';
+  const exact = downloadUrls.find(d => d.quality === preferredQuality);
+  if (exact?.url) return exact.url;
+
+  const fallbackOrder: AudioQuality[] = ['320kbps', '160kbps', '96kbps'];
+  for (const quality of fallbackOrder) {
+    const match = downloadUrls.find(d => d.quality === quality);
+    if (match?.url) return match.url;
+  }
+
+  return downloadUrls[downloadUrls.length - 1]?.url ?? downloadUrls[0]?.url ?? '';
+};
 
 export const getArtistsImageUrl = (
   artists: SongResponseType['artists'],
 ):
-  | { type: 'images'; urls: string[]; name: string[] }
+  | { type: 'images'; urls: string[]; name: string[]; ids: string[] }
   | { type: 'text'; text: string } => {
   const primary = artists?.primary;
 
@@ -67,19 +102,20 @@ export const getArtistsImageUrl = (
     return { type: 'text', text: 'Unknown Artist' };
   }
 
-  const allHaveUrl = primary.every(a => !!a.image?.[2]?.url);
+  const allHaveUrl = primary.every(a => !!a.image?.[2]?.url || !!a.image?.[0]?.url);
 
   if (allHaveUrl) {
     return {
       type: 'images',
-      urls: primary.map(a => a.image![2]!.url),
-      name: primary.map(a => a.name),
+      urls: primary.map(a => a.image?.[2]?.url ?? a.image?.[0]?.url ?? ''),
+      name: primary.map(a => decodeHtmlEntities(a.name)),
+      ids: primary.map(a => a.id),
     };
   }
 
   return {
     type: 'text',
-    text: primary.map(a => a.name).join(', '),
+    text: primary.map(a => decodeHtmlEntities(a.name)).join(', '),
   };
 };
 
@@ -92,17 +128,23 @@ export const formatSeconds = (secs: number) => {
 
 export const mapZustandSongRespToTrackPlayer = (
   songList: SongResponseType[],
+  qualityOverride?: AudioQuality,
 ) => {
+  const quality = qualityOverride ?? usePlayerStore.getState().audioQuality;
   const formattedSongDetails: Track[] = songList.map(item => ({
     id: item.id,
-    url: item.downloadUrl[4].url,
-    title: item.name,
+    url: getDownloadUrlForQuality(item.downloadUrl, quality),
+    title: decodeHtmlEntities(item.name),
     artistFromAPI: item.artists,
     artist: getArtistsName(item.artists),
-    artwork: item.image[2].url,
+    artwork: getSongArtworkUrl(item.image),
     duration: item.duration,
-    albumId: item.album.id,
-    album: item.album.name,
+    albumId: item.album?.id ?? '',
+    album: decodeHtmlEntities(item.album?.name ?? ''),
+    language: item.language ?? '',
+    year: item.year ?? '',
+    playCount: item.playCount ?? null,
+    explicitContent: item.explicitContent ?? false,
   }));
 
   return formattedSongDetails;

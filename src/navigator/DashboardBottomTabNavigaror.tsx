@@ -22,6 +22,7 @@ import SongNotFoundModal from '../common/modal/SongNotFoundModal';
 import { useDeepLinkStore } from '../zustand/deepLinkStore';
 import { useUserStore } from '../zustand/userData';
 import TrackPlayer, { Track } from 'react-native-track-player';
+import { useToast } from 'react-native-toast-notifications';
 import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
 import { getSongById } from '../services/songsService';
 import { SongResponseType } from '../type/SearchSongByQueryType';
@@ -73,17 +74,38 @@ const renderTabBarIcon = (
 
 const DashboardBottomTabNavigaror = () => {
   const navigation = useNavigation<any>();
+  const toast = useToast();
 
-  const { isExpanded } = usePlayerStore();
+  const { isExpanded, sleepTimerEndAt, setSleepTimerEndAt } = usePlayerStore();
   const pendingDeepLink = useDeepLinkStore(state => state.pendingDeepLink);
   const user = useUserStore(state => state.user);
+
+  useEffect(() => {
+    if (!sleepTimerEndAt || sleepTimerEndAt <= 0) return;
+
+    const remainingMs = sleepTimerEndAt - Date.now();
+    if (remainingMs <= 0) {
+      TrackPlayer.pause().catch(() => {});
+      setSleepTimerEndAt(null);
+      toast.show('Sleep timer ended — playback paused', { type: 'normal' });
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      TrackPlayer.pause().catch(() => {});
+      setSleepTimerEndAt(null);
+      toast.show('Sleep timer ended — playback paused', { type: 'normal' });
+    }, remainingMs);
+
+    return () => clearTimeout(timer);
+  }, [sleepTimerEndAt, setSleepTimerEndAt, toast]);
 
   const [showSongNotFoundBanner, setShowSongNotFoundBanner] = useState(false);
   const [showDeepLinkLoader, setShowDeepLinkLoader] = useState(false);
 
   const clearSongQueue = useQueueStore(state => state.clearSongQueue);
   const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
-  const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
+  const setActiveTrackAndId = usePlayerStore(state => state.setActiveTrackAndId);
   const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
   const appendSongHistory = useHistoryStore(state => state.appendSongHistory);
   const setPendingDeepLink = useDeepLinkStore(
@@ -116,9 +138,10 @@ const DashboardBottomTabNavigaror = () => {
       clearSongQueue();
       setShouldAutoPlay(true);
       insertSongsInQueue(deepLinkSong[0]);
+      setActiveTrackAndId(newCurrentTrack);
       await TrackPlayer.reset();
-      setActiveTrack(newCurrentTrack);
       await TrackPlayer.add(newCurrentTrack);
+      await TrackPlayer.setPlayWhenReady(true);
       await TrackPlayer.play();
       appendSongHistory([deepLinkSong[0]], 0, null);
       await addSongHistoryToFirebase(deepLinkSong[0]);
@@ -141,6 +164,7 @@ const DashboardBottomTabNavigaror = () => {
     }
 
     handleDeepLink(pendingDeepLink);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingDeepLink, user?.userID]);
 
   const handleExploreMoreOnVibe = () => {
@@ -172,8 +196,8 @@ const DashboardBottomTabNavigaror = () => {
           },
           tabBarIcon: ({ focused, color }) =>
             renderTabBarIcon(route.name, focused, color),
-          tabBarActiveTintColor: ColorList.white,
-          tabBarInactiveTintColor: ColorList.gray5,
+          tabBarActiveTintColor: ColorList.accent,
+          tabBarInactiveTintColor: ColorList.textMuted,
           tabBarButton: TabBarButton,
           tabBarLabel: (() => {
             switch (route.name) {
@@ -191,12 +215,12 @@ const DashboardBottomTabNavigaror = () => {
       >
         <Tab.Screen name={ScreenNames.HomeScreen} component={HomeScreen} />
         <Tab.Screen
-          name={ScreenNames.LibraryScreen}
-          component={LibraryScreen}
-        />
-        <Tab.Screen
           name={ScreenNames.SearchSongScreen}
           component={SearchSongScreen}
+        />
+        <Tab.Screen
+          name={ScreenNames.LibraryScreen}
+          component={LibraryScreen}
         />
       </Tab.Navigator>
 

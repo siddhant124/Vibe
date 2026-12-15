@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
   blobImage: {
     width: moderateScale(120),
     height: moderateScale(120),
-    justifyContent: 'center',
     alignSelf: 'center',
   },
   signinContainer: {

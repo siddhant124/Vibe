@@ -10,6 +10,8 @@ import ProfileScreen from '../screens/dashboardScreens/Profile/ProfileScreen';
 import SearchExploreScreen from '../screens/dashboardScreens/SearchSongs/SearchExploreScreen';
 import ArtistsExploreScreen from '../screens/dashboardScreens/SearchSongs/ArtistsExploreScreen';
 import AlbumDetailsScreen from '../screens/dashboardScreens/SearchSongs/AlbumDetailsScreen';
+import ArtistDetailsScreen from '../screens/dashboardScreens/SearchSongs/ArtistDetailsScreen';
+import PlaylistDetailsScreen from '../screens/dashboardScreens/SearchSongs/PlaylistDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -50,6 +52,14 @@ const MainStackNavigator = ({ user }: { user: any }) => {
       <Stack.Screen
         name={ScreenNames.ArtistsExploreScreen}
         component={ArtistsExploreScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.ArtistDetailsScreen}
+        component={ArtistDetailsScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.PlaylistDetailsScreen}
+        component={PlaylistDetailsScreen}
       />
     </Stack.Navigator>
   );

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 // export const BASE_URL = 'https://saavn.sumit.co';
 export const BASE_URL = 'https://jiosaavn-api-orcin-chi.vercel.app';
 // export const BASE_URL = 'http://localhost:3000';
+// export const BASE_URL = 'http://192.168.1.38:3000';
 const IS_EMULATOR = true;
 
 // export const BASE_URL = __DEV__
@@ -50,3 +51,8 @@ export const GET_PLAYLIST_BY_ID_LINK = '/api/playlists';
  * @GetNewReleaseSongs
  */
 export const GET_NEW_RELEASE_SONGS = '/api/new-releases';
+
+/**
+ * @GetTrendingSongs
+ */
+export const GET_TRENDING_SONGS = '/api/trending';

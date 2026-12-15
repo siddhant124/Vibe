@@ -271,16 +271,28 @@ type SongCategory = {
 };
 
 const SONG_CATEGORY_GROUPS: SongCategory[][] = [
-  // BOLLYWOOD_CATEGORIES,
-  // MOOD_CATEGORIES,
-  // PARTY_CATEGORIES,
-  // INDIAN_LANGUAGE_CATEGORIES,
-  // INTERNATIONAL_CATEGORIES,
-  // PUNJABI_INDIE_CATEGORIES,
-  // DEVOTIONAL_CATEGORIES,
-  // INDIAN_ARTIST_CATEGORIES,
-  // INTERNATIONAL_ARTIST_CATEGORIES,
-  // SPECIAL_CATEGORIES,
+  BOLLYWOOD_CATEGORIES,
+  MOOD_CATEGORIES,
+  PARTY_CATEGORIES,
+];
+
+export const HOME_LANGUAGE_FILTERS = [
+  { key: 'all', label: 'All', apiValue: undefined },
+  { key: 'hindi', label: 'Hindi', apiValue: 'hindi' },
+  { key: 'punjabi', label: 'Punjabi', apiValue: 'punjabi' },
+  { key: 'english', label: 'English', apiValue: 'english' },
+  { key: 'tamil', label: 'Tamil', apiValue: 'tamil' },
+  { key: 'telugu', label: 'Telugu', apiValue: 'telugu' },
+];
+
+export const MOOD_BROWSE_CHIPS = [
+  { label: 'Chill Vibes', query: 'Chill Hindi Indie Songs' },
+  { label: 'Workout', query: 'Gym Workout Motivation Songs' },
+  { label: 'Romantic', query: 'Bollywood Romantic Hits' },
+  { label: 'Party Mode', query: 'Best Bollywood Party Songs' },
+  { label: 'Focus', query: 'Study Focus Instrumental Music' },
+  { label: '90s Retro', query: 'Bollywood 90s Evergreen Hits' },
+  { label: 'Sufi & Soul', query: 'Sufi Soulful Songs' },
 ];
 
 export const selectRandomSongCategories = (): SongCategory[] =>

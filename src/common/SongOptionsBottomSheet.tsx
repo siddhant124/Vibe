@@ -1,4 +1,4 @@
-import { moderateScale } from "react-native-size-matters";
+import { moderateScale } from 'react-native-size-matters';
 import {
   View,
   TouchableOpacity,
@@ -15,6 +15,7 @@ import React, {
   useEffect,
   useCallback,
   useMemo,
+  useContext,
 } from 'react';
 import { XMarkIcon } from 'react-native-heroicons/outline';
 import RBSheet from 'react-native-raw-bottom-sheet';
@@ -23,22 +24,16 @@ import FastImage from '@d11/react-native-fast-image';
 import SongOptionsView from './SongOptionsView';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import {
+  decodeHtmlEntities,
   generateUniqueId,
   getArtistsName,
-  mapZustandSongRespToTrackPlayer,
 } from '../utils/Utility';
 import { ColorList } from '../constants/colors';
-import { usePlayerStore } from '../zustand/playerStore';
-import TrackPlayer, { Track } from 'react-native-track-player';
-import { addSongHistoryToFirebase } from '../services/addSongHistoryToFirebaseService';
 import PlaylistSelectionView from './SongOptionsBottomSheet/PlaylistSelectionView';
 import CreatePlaylistScreen from './SongOptionsBottomSheet/CreatePlaylistScreen';
 import { styles } from '../styles/SongOptionsBottomSheet.styles';
 import { buildSongOptions } from './SongOptionsBottomSheet/songOptions';
-import { useHistoryStore } from '../zustand/historyStore';
 import { PlayListState, usePlaylistStore } from '../zustand/playlistStore';
-import { useQueueStore } from '../zustand/queueStore';
-import { useSearchStore } from '../zustand/searchStore';
 import { ToastType, useToast } from 'react-native-toast-notifications';
 import Toast from 'react-native-toast-notifications';
 import {
@@ -46,6 +41,15 @@ import {
   fbCreatePlaylist,
   fbFetchPlaylistSongs,
 } from '../services/firebasePlaylistService';
+import { useLibraryStore } from '../zustand/libraryStore';
+import { fbToggleLikedSong } from '../services/firebaseLibraryService';
+import {
+  addSongToQueueEnd,
+  playNextInQueue,
+  playSingleSong,
+} from '../utils/playerService.utils';
+import { NavigationContext } from '@react-navigation/native';
+import { ScreenNames } from './ScreenNames';
 
 const SongOptionsBottomSheet = ({
   refRBSheet,
@@ -58,13 +62,13 @@ const SongOptionsBottomSheet = ({
   handlePlaySongClick?: () => void;
   showPlaylistDirectly?: boolean;
 }) => {
+  const navigation = useContext(NavigationContext);
   const [playlistName, setPlaylistName] = useState('');
   const [isAddingToPlaylist, setIsAddingToPlaylist] = useState(false);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState('');
   const [viewMode, setViewMode] = useState<'options' | 'playlist'>(
     showPlaylistDirectly ? 'playlist' : 'options',
   );
-  const [isLiked, setIsLiked] = useState(false);
   const [showCreatePlaylistScreen, setShowCreatePlaylistScreen] =
     useState(false);
   const slideAnim = useRef(new Animated.Value(1000));
@@ -73,16 +77,18 @@ const SongOptionsBottomSheet = ({
   const hydratePlaylistSongs = usePlaylistStore(
     state => state.hydratePlaylistSongs,
   );
-  const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
-  const clearSongQueue = useQueueStore(state => state.clearSongQueue);
-  const setActiveTrack = usePlayerStore(state => state.setActiveTrack);
-  const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
-  const appendSongHistory = useHistoryStore(state => state.appendSongHistory);
   const playlists = usePlaylistStore(state => state.playlists);
   const appendSongToPlaylist = usePlaylistStore(
     state => state.appendSongToPlaylist,
   );
   const addPlaylist = usePlaylistStore(state => state.addPlaylist);
+
+  const likedSongs = useLibraryStore(state => state.likedSongs);
+  const toggleLikeSong = useLibraryStore(state => state.toggleLikeSong);
+  const isLiked = useMemo(
+    () => (item ? likedSongs.some(s => s.id === item.id) : false),
+    [item, likedSongs],
+  );
 
   const toast = useToast();
   const toastRef = useRef<ToastType>(null);
@@ -113,41 +119,31 @@ const SongOptionsBottomSheet = ({
 
   const closeSheet = useCallback(() => {
     refRBSheet.current?.close();
-  }, []);
+  }, [refRBSheet]);
 
   const handlePlaySong = useCallback(async () => {
     closeSheet();
 
     if (!item) {
-      console.log('song not found');
       toast.show('Song not found!!', {
         type: 'danger',
       });
       return;
     }
-    const newCurrentTrack: Track = mapZustandSongRespToTrackPlayer([item])[0];
-    console.log("song playing ID: ", item)
-    console.log("song playing ID current trcxk: ", newCurrentTrack)
-    clearSongQueue();
-    setShouldAutoPlay(true);
-    insertSongsInQueue(item);
-    await TrackPlayer.reset();
-    setActiveTrack(newCurrentTrack);
-    await TrackPlayer.add(newCurrentTrack);
-    await TrackPlayer.play();
 
-    appendSongHistory([item], 0, null);
-    await addSongHistoryToFirebase(item);
+    await playSingleSong(item);
     handlePlaySongClick?.();
-  }, [
-    item,
-    clearSongQueue,
-    setShouldAutoPlay,
-    insertSongsInQueue,
-    setActiveTrack,
-    appendSongHistory,
-    handlePlaySongClick,
-  ]);
+  }, [item, closeSheet, toast, handlePlaySongClick]);
+
+  const handleStartRadio = useCallback(async () => {
+    closeSheet();
+    if (!item) return;
+    await playSingleSong(item, true);
+    toast.show(`Started "${decodeHtmlEntities(item.name)}" radio`, {
+      type: 'success',
+    });
+    handlePlaySongClick?.();
+  }, [item, closeSheet, toast, handlePlaySongClick]);
 
   const handleAddToPlaylistClick = useCallback(() => {
     setViewMode('playlist');
@@ -161,7 +157,7 @@ const SongOptionsBottomSheet = ({
 
     slideAnim.current.setValue(1000);
     setViewMode('options');
-  }, [showPlaylistDirectly]);
+  }, [showPlaylistDirectly, closeSheet]);
 
   const handleBackFromCreateScreen = useCallback(() => {
     setPlaylistName('');
@@ -248,7 +244,7 @@ const SongOptionsBottomSheet = ({
       playlistName: playlistName.trim(),
       songList: [item],
       isHydrated: true,
-      thumbnailImage: item.image[2].url,
+      thumbnailImage: item.image?.[2]?.url ?? item.image?.[0]?.url ?? '',
     };
 
     addPlaylist(newPlaylistData);
@@ -257,20 +253,51 @@ const SongOptionsBottomSheet = ({
     });
 
     await fbCreatePlaylist(newPlaylistData);
-  }, [item, playlistName, addPlaylist, toast, alreadyExists]);
+  }, [item, playlistName, addPlaylist, toast, alreadyExists, closeSheet]);
 
-  const handleLikeSong = useCallback(() => {
-    setIsLiked(prev => !prev);
-  }, []);
+  const handleLikeSong = useCallback(async () => {
+    if (!item) return;
+    const nowLiked = toggleLikeSong(item);
+    toast.show(nowLiked ? 'Added to Liked Songs' : 'Removed from Liked Songs', {
+      type: nowLiked ? 'success' : 'normal',
+    });
+    await fbToggleLikedSong(item, nowLiked);
+  }, [item, toggleLikeSong, toast]);
+
+  const handlePlayNext = useCallback(async () => {
+    closeSheet();
+    if (!item) return;
+    await playNextInQueue(item);
+    toast.show('Playing next in queue', { type: 'success' });
+  }, [closeSheet, item, toast]);
 
   const handleAddToQueue = useCallback(async () => {
     closeSheet();
 
     if (!item) return;
 
-    insertSongsInQueue(item);
-    await TrackPlayer.add(mapZustandSongRespToTrackPlayer([item]));
-  }, [closeSheet, insertSongsInQueue, item]);
+    await addSongToQueueEnd(item);
+    toast.show('Added to queue', { type: 'success' });
+  }, [closeSheet, item, toast]);
+
+  const handleGoToAlbum = useCallback(() => {
+    if (!item?.album?.id || !navigation) return;
+    closeSheet();
+    (navigation as any).navigate(ScreenNames.AlbumDetailsScreen, {
+      albumId: item.album.id,
+    });
+  }, [item, navigation, closeSheet]);
+
+  const handleGoToArtist = useCallback(() => {
+    const primaryArtist = item?.artists?.primary?.[0];
+    if (!primaryArtist?.id || !navigation) return;
+    closeSheet();
+    (navigation as any).navigate(ScreenNames.ArtistDetailsScreen, {
+      artistId: primaryArtist.id,
+      artistName: decodeHtmlEntities(primaryArtist.name),
+      artistImage: primaryArtist.image?.[2]?.url ?? primaryArtist.image?.[0]?.url ?? '',
+    });
+  }, [item, navigation, closeSheet]);
 
   const songOptions = useMemo(
     () =>
@@ -280,7 +307,11 @@ const SongOptionsBottomSheet = ({
         onPlay: handlePlaySong,
         onLike: handleLikeSong,
         onAddToPlaylist: handleAddToPlaylistClick,
+        onPlayNext: handlePlayNext,
         onAddToQueue: handleAddToQueue,
+        onStartRadio: handleStartRadio,
+        onGoToAlbum: navigation ? handleGoToAlbum : undefined,
+        onGoToArtist: navigation ? handleGoToArtist : undefined,
       }),
     [
       item,
@@ -288,18 +319,23 @@ const SongOptionsBottomSheet = ({
       handlePlaySong,
       handleLikeSong,
       handleAddToPlaylistClick,
+      handlePlayNext,
       handleAddToQueue,
+      handleStartRadio,
+      navigation,
+      handleGoToAlbum,
+      handleGoToArtist,
     ],
   );
   const songTitle = useMemo(
-    () => item?.name?.replaceAll?.('&quot;', '"') ?? 'Unknown Song',
+    () => decodeHtmlEntities(item?.name ?? 'Unknown Song'),
     [item],
   );
   return (
     <RBSheet
       ref={refRBSheet}
       useNativeDriver={false}
-      height={moderateScale(420)}
+      height={moderateScale(450)}
       openDuration={250}
       closeDuration={200}
       closeOnPressMask={true}
@@ -381,12 +417,10 @@ const SongOptionsBottomSheet = ({
                 {songTitle}
               </Text>
               <Text numberOfLines={1} style={styles.sheetSubtitle}>
-                {item
-                  ? getArtistsName(item.artists).replaceAll('&quot;', '"')
-                  : ''}
+                {item ? getArtistsName(item.artists) : ''}
               </Text>
               <Text numberOfLines={1} style={styles.sheetAlbum}>
-                {item?.album?.name?.replaceAll('&quot;', '"') ?? ''}
+                {decodeHtmlEntities(item?.album?.name ?? '')}
               </Text>
             </View>
           </View>

@@ -10,6 +10,7 @@ export type UserDataType = {
   email: string;
   userID: string;
   username: string;
+  bio?: string;
   isNewUser: boolean;
   createdAt: any;
 };
@@ -17,6 +18,7 @@ export type UserDataType = {
 type UserStoreType = {
   user: UserDataType | null;
   setUser: (data: UserDataType) => void;
+  updateUserProfile: (patch: Partial<UserDataType>) => void;
   clearUser: () => void;
 };
 
@@ -25,6 +27,10 @@ export const useUserStore = create<UserStoreType>()(
     set => ({
       user: null,
       setUser: data => set({ user: data }),
+      updateUserProfile: patch =>
+        set(state => ({
+          user: state.user ? { ...state.user, ...patch } : null,
+        })),
       clearUser: () => set({ user: null }),
     }),
     {

@@ -20,11 +20,11 @@ import HistoryDeleteToolbar from './HistoryDeleteToolbar';
 import { styles } from './HistoryPage.styles';
 import { useHistoryStore } from '../../../../zustand/historyStore';
 import { useTabBarScroll } from '../../../../hooks/useTabBarScroll';
+import { ColorList } from '../../../../constants/colors';
 
 const HistoryPage = () => {
   const onScroll = useTabBarScroll();
   const refRBSheet = useRef<RBSheetRef>(null);
-  const bsref = useRef<RBSheetRef>(null);
 
   const [selectedSong, setSelectedSong] = useState<SongResponseType>();
   const { songHistory, setSongHistory, appendSongHistory } = useHistoryStore();
@@ -89,10 +89,6 @@ const HistoryPage = () => {
     setDeleteSongsIndexList([]);
   };
 
-  const handleAddPlaylistClicked = () => {
-    console.log('clicked add playlist from History page');
-  };
-
   const fabItems: FabItemsType[] = [
     {
       icon: <ArrowPathRoundedSquareIcon color="#22C55E" size={moderateScale(22)} />,
@@ -143,7 +139,7 @@ const HistoryPage = () => {
         setDeleteSongIndexList={setDeleteSongsIndexList}
       />
 
-      <FabMenu fabBtnBgColor="#b48e4c" items={fabItems} />
+      <FabMenu fabBtnBgColor={ColorList.accent} items={fabItems} />
 
       <SongOptionsBottomSheet
         refRBSheet={refRBSheet}

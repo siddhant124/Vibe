@@ -10,12 +10,13 @@ import {
 } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
-import TrackPlayer from 'react-native-track-player';
 import {
   ArrowPathRoundedSquareIcon,
   ChevronLeftIcon,
+  HeartIcon,
   PlayIcon,
 } from 'react-native-heroicons/solid';
+import { HeartIcon as HeartOutlineIcon } from 'react-native-heroicons/outline';
 import LayoutScreen from '../../../common/LayoutScreen';
 import SongOptionsBottomSheet from '../../../common/SongOptionsBottomSheet';
 import { ColorList } from '../../../constants/colors';
@@ -28,11 +29,11 @@ import {
   formatSeconds,
   formatDurationWithUnits,
   getArtistsName,
-  mapZustandSongRespToTrackPlayer,
-  shuffleArray,
 } from '../../../utils/Utility';
-import { useQueueStore } from '../../../zustand/queueStore';
-import { useSearchStore } from '../../../zustand/searchStore';
+import { playSongsList } from '../../../utils/playerService.utils';
+import { useLibraryStore } from '../../../zustand/libraryStore';
+import { fbToggleLikedAlbum } from '../../../services/firebaseLibraryService';
+import { useToast } from 'react-native-toast-notifications';
 import { styles } from '../../../styles/AlbumDetailsScreen.styles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -60,6 +61,7 @@ const formatPlayCount = (playCount: number) => {
 const AlbumDetailsScreen = ({ navigation, route }: { navigation: any; route: any }) => {
 
   const insets = useSafeAreaInsets();
+  const toast = useToast();
   const { height: windowHeight } = useWindowDimensions();
   const bannerHeight = windowHeight * 0.4;
   const { albumId } = route.params as AlbumDetailsScreenParams['params'];
@@ -71,9 +73,9 @@ const AlbumDetailsScreen = ({ navigation, route }: { navigation: any; route: any
   const [selectedSong, setSelectedSong] = useState<SongResponseType>();
   const songOptionsRef = useRef<RBSheetRef>(null);
 
-  const clearSongQueue = useQueueStore(state => state.clearSongQueue);
-  const insertSongsInQueue = useQueueStore(state => state.insertSongsInQueue);
-  const setShouldAutoPlay = useSearchStore(state => state.setShouldAutoPlay);
+  const likedAlbums = useLibraryStore(state => state.likedAlbums);
+  const toggleLikeAlbum = useLibraryStore(state => state.toggleLikeAlbum);
+  const isAlbumSaved = likedAlbums.some(a => a.id === albumId);
 
   const fetchAlbumDetails = async (isCurrentRequest: boolean) => {
     setIsLoading(true);
@@ -108,25 +110,36 @@ const AlbumDetailsScreen = ({ navigation, route }: { navigation: any; route: any
   const playAlbum = async (shouldShuffle = false) => {
     if (!album?.songs.length) return;
 
-    const songsToPlay = shouldShuffle
-      ? shuffleArray(album.songs)
-      : album.songs;
-
     try {
       setPlaybackError(null);
-      const tracks = mapZustandSongRespToTrackPlayer(songsToPlay);
-      if (!tracks.length) return;
-
-      clearSongQueue();
-      songsToPlay.forEach(insertSongsInQueue);
-      await TrackPlayer.reset();
-      await TrackPlayer.setQueue(tracks);
-      setShouldAutoPlay(true);
-      await TrackPlayer.play();
+      await playSongsList(album.songs, 0, shouldShuffle);
     } catch (error) {
       console.error('Failed to play album:', error);
       setPlaybackError('Could not start playback. Please try again.');
     }
+  };
+
+  const handleToggleSaveAlbum = async () => {
+    if (!album) return;
+    const artists =
+      album.artists?.primary?.map(artist => decodeHtmlEntities(artist.name)).join(', ') ||
+      album.artists?.all?.map(artist => decodeHtmlEntities(artist.name)).join(', ') ||
+      'Various artists';
+    const albumSummary = {
+      id: album.id,
+      name: decodeHtmlEntities(album.name),
+      artists,
+      image: album.image,
+      year: album.year,
+      songCount: album.songCount,
+      language: album.language,
+    };
+    const saved = toggleLikeAlbum(albumSummary);
+    toast.show(
+      saved ? 'Album saved to Library' : 'Album removed from Library',
+      { type: saved ? 'success' : 'normal' },
+    );
+    await fbToggleLikedAlbum(albumSummary, saved);
   };
 
   const openSongOptions = (song: SongResponseType) => {
@@ -231,7 +244,21 @@ const AlbumDetailsScreen = ({ navigation, route }: { navigation: any; route: any
             <ChevronLeftIcon size={22} color={ColorList.white} />
           </Pressable>
           <Text style={styles.topBarTitle}>ALBUM</Text>
-          <View style={styles.topBarSpacer} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isAlbumSaved ? 'Remove saved album' : 'Save album'}
+            onPress={handleToggleSaveAlbum}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && styles.controlPressed,
+            ]}
+          >
+            {isAlbumSaved ? (
+              <HeartIcon size={20} color="#FF5C77" />
+            ) : (
+              <HeartOutlineIcon size={20} color={ColorList.white} />
+            )}
+          </Pressable>
         </View>
         <View style={styles.bannerContent}>
           <View style={styles.heroContent}>

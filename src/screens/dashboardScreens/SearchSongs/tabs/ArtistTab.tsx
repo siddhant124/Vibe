@@ -16,6 +16,7 @@ import useFetchArtist from '../../../../hooks/useFetchArtist';
 import { ArtistDataType } from '../../../../type/SearchSongByQueryType';
 import { ListFooter } from '../../../../common/ArtistLanguageBS';
 import { decodeHtmlEntities } from '../../../../utils/Utility';
+import { ScreenNames } from '../../../../common/ScreenNames';
 
 const renderArtistItem = (
   item: ArtistDataType,
@@ -81,9 +82,11 @@ const ArtistTab = ({navigation, searchQuery }: { navigation: any; searchQuery: s
   }, [searchQuery]);
 
   const handleAlbumPress = (artist: ArtistDataType) => () => {
-    console.log('Artist pressed:', artist.id, 'Name:', artist.name);
-    // navigation.navigate('ArtistDetail', { artist });
-
+    navigation.navigate(ScreenNames.ArtistDetailsScreen, {
+      artistId: artist.id,
+      artistName: decodeHtmlEntities(artist.name),
+      artistImage: artist.image?.[2]?.url ?? artist.image?.[0]?.url ?? '',
+    });
   };
 
   const loadMore = () => {

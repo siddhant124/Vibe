@@ -88,7 +88,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: moderateScale(14),
-    paddingHorizontal: moderateScale(18),
+    paddingHorizontal: moderateScale(16),
     paddingTop: moderateScale(8),
   },
   coverShadow: {
@@ -169,7 +169,7 @@ export const styles = StyleSheet.create({
   actionRow: {
     flexDirection: 'row',
     gap: moderateScale(10),
-    paddingHorizontal: moderateScale(18),
+    paddingHorizontal: moderateScale(16),
     marginTop: moderateScale(12),
   },
   playButton: {
@@ -228,7 +228,7 @@ export const styles = StyleSheet.create({
   trackSectionHeader: {
     marginTop: moderateScale(15),
     marginBottom: moderateScale(8),
-    paddingHorizontal: moderateScale(20),
+    paddingHorizontal: moderateScale(16),
     paddingBottom: moderateScale(14),
     gap: moderateScale(12),
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -291,14 +291,12 @@ export const styles = StyleSheet.create({
   },
   songRow: {
     minHeight: moderateScale(68),
-    marginHorizontal: moderateScale(12),
-    paddingHorizontal: moderateScale(8),
+    paddingHorizontal: moderateScale(16),
     flexDirection: 'row',
     alignItems: 'center',
     gap: moderateScale(11),
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: 'rgba(255,255,255,0.07)',
-    borderRadius: moderateScale(12),
   },
   songRowPressed: {
     backgroundColor: 'rgba(255,255,255,0.07)',

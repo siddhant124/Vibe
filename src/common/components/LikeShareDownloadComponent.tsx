@@ -1,9 +1,10 @@
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, Text, ActivityIndicator } from 'react-native';
 import React from 'react';
 import {
-  HeartIcon,
   ArrowTopRightOnSquareIcon,
-  ArrowDownTrayIcon,
+  ClockIcon,
+  InformationCircleIcon,
+  SparklesIcon,
 } from 'react-native-heroicons/outline';
 import { ColorList } from '../../constants/colors';
 import { handleshareSongClick } from '../../utils/Utility';
@@ -16,36 +17,80 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: moderateScale(10),
-    marginTop: moderateScale(10),
+    marginTop: moderateScale(12),
+    flexWrap: 'wrap',
   },
   actionButton: {
-    width: moderateScale(44),
     alignItems: 'center',
-    paddingVertical: moderateScale(2),
-    borderRadius: moderateScale(14),
+    justifyContent: 'center',
   },
   iconContainer: {
-    width: moderateScale(34),
-    height: moderateScale(34),
+    minWidth: moderateScale(36),
+    height: moderateScale(36),
+    paddingHorizontal: moderateScale(8),
     borderRadius: moderateScale(99),
     backgroundColor: 'rgba(255,255,255,0.09)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.17)',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: moderateScale(4),
+  },
+  iconContainerActive: {
+    backgroundColor: 'rgba(245, 201, 139, 0.16)',
+    borderColor: 'rgba(245, 201, 139, 0.5)',
+  },
+  pillText: {
+    color: ColorList.white,
+    fontSize: moderateScale(10),
+    fontWeight: '700',
+  },
+  pillTextActive: {
+    color: '#F5C98B',
   },
 });
 
-const ActionButton = ({ icon, label, onPress }: any) => (
+const ActionButton = ({
+  icon,
+  label,
+  onPress,
+  active = false,
+  badgeText,
+  disabled = false,
+}: {
+  icon?: React.ReactNode;
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+  badgeText?: string;
+  disabled?: boolean;
+}) => (
   <TouchableOpacity
     activeOpacity={0.8}
+    disabled={disabled}
     onPress={onPress}
     style={styles.actionButton}
     accessibilityRole="button"
     accessibilityLabel={label}
   >
-    <View style={styles.iconContainer}>
+    <View
+      style={[
+        styles.iconContainer,
+        active && styles.iconContainerActive,
+      ]}
+    >
       {icon}
+      {!!badgeText && (
+        <Text
+          style={[
+            styles.pillText,
+            active && styles.pillTextActive,
+          ]}
+        >
+          {badgeText}
+        </Text>
+      )}
     </View>
   </TouchableOpacity>
 );
@@ -55,32 +100,98 @@ const LikeShareDownloadComponent = ({
   songId,
   album,
   handleAddPlaylistClicked,
+  onOpenSleepTimer,
+  sleepTimerLabel,
+  onOpenSpeedModal,
+  playbackRate = 1,
+  onStartRadio,
+  isLoadingRadio = false,
+  onOpenSongInfo,
 }: {
   songName: string;
   songId: string;
   album: string;
   handleAddPlaylistClicked: () => void;
+  onOpenSleepTimer?: () => void;
+  sleepTimerLabel?: string | null;
+  onOpenSpeedModal?: () => void;
+  playbackRate?: number;
+  onStartRadio?: () => void;
+  isLoadingRadio?: boolean;
+  onOpenSongInfo?: () => void;
 }) => {
   return (
     <View style={styles.actions}>
-
       <ActionButton
-        icon={<AddToPlayListIcon size={moderateScale(22)} />}
+        icon={<AddToPlayListIcon size={moderateScale(18)} />}
         label="Add to playlist"
         onPress={handleAddPlaylistClicked}
       />
 
+      {onStartRadio && (
+        <ActionButton
+          icon={
+            isLoadingRadio ? (
+              <ActivityIndicator size="small" color="#F5C98B" />
+            ) : (
+              <SparklesIcon size={moderateScale(17)} color="#F5C98B" />
+            )
+          }
+          label="Queue similar songs"
+          badgeText="Radio"
+          active
+          disabled={isLoadingRadio}
+          onPress={onStartRadio}
+        />
+      )}
+
+      {onOpenSleepTimer && (
+        <ActionButton
+          icon={
+            <ClockIcon
+              size={moderateScale(17)}
+              color={sleepTimerLabel ? '#F5C98B' : ColorList.white}
+            />
+          }
+          label="Sleep timer"
+          badgeText={sleepTimerLabel ?? undefined}
+          active={!!sleepTimerLabel}
+          onPress={onOpenSleepTimer}
+        />
+      )}
+
+      {onOpenSpeedModal && (
+        <ActionButton
+          label="Playback speed"
+          badgeText={`${playbackRate}x`}
+          active={playbackRate !== 1}
+          onPress={onOpenSpeedModal}
+        />
+      )}
+
       <ActionButton
-        icon={<ArrowTopRightOnSquareIcon size={moderateScale(22)} color={ColorList.white} />}
+        icon={
+          <ArrowTopRightOnSquareIcon
+            size={moderateScale(17)}
+            color={ColorList.white}
+          />
+        }
         label="Share"
         onPress={() => handleshareSongClick(songName, album, songId)}
       />
 
-      <ActionButton
-        icon={<ArrowDownTrayIcon size={moderateScale(22)} color={ColorList.white} />}
-        label="Download"
-        onPress={() => {}}
-      />
+      {onOpenSongInfo && (
+        <ActionButton
+          icon={
+            <InformationCircleIcon
+              size={moderateScale(18)}
+              color={ColorList.white}
+            />
+          }
+          label="Song info"
+          onPress={onOpenSongInfo}
+        />
+      )}
     </View>
   );
 };
