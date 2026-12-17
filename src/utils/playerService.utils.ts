@@ -7,6 +7,14 @@ import { useSearchStore } from '../zustand/searchStore';
 import { SongResponseType } from '../type/SearchSongByQueryType';
 import { mapZustandSongRespToTrackPlayer, shuffleArray } from './Utility';
 import { getSongSuggestions } from '../services/songsService';
+import {
+  extractVideoIdFromTrackId,
+  isStreamUrlExpired,
+  isYoutubeTrackId,
+  mapYoutubeItemToSongResponse,
+  resolveYouTubeMedia,
+} from '../services/youtubeService';
+import { useYoutubeImportStore } from '../zustand/youtubeImportStore';
 
 let isSkipInFlight = false;
 
@@ -28,7 +36,7 @@ export const loadRadioSuggestionsForSong = async (
   limit: number = 8,
   expectedActiveId?: string,
 ): Promise<SongResponseType[]> => {
-  if (!songId) return [];
+  if (!songId || isYoutubeTrackId(songId)) return [];
   try {
     const resp = await getSongSuggestions(songId, limit);
     const suggested: SongResponseType[] = resp?.data ?? [];
@@ -69,10 +77,26 @@ export const playSingleSong = async (
   song: SongResponseType,
   withRadioSuggestions = false,
 ) => {
-  const newCurrentTrack: Track = mapZustandSongRespToTrackPlayer([song])[0];
+  let targetSong = song;
+  if (isYoutubeTrackId(song.id)) {
+    const existingUrl = song.downloadUrl?.[0]?.url;
+    if (!existingUrl || isStreamUrlExpired(existingUrl)) {
+      const videoId = extractVideoIdFromTrackId(song.id);
+      const customResolverUrl =
+        useYoutubeImportStore.getState().customResolverUrl;
+      const refreshed = await resolveYouTubeMedia(videoId, {
+        customResolverUrl,
+        preferredFormat: 'mp3',
+      });
+      useYoutubeImportStore.getState().addOrUpdateImport(refreshed);
+      targetSong = mapYoutubeItemToSongResponse(refreshed);
+    }
+  }
+
+  const newCurrentTrack: Track = mapZustandSongRespToTrackPlayer([targetSong])[0];
   if (!newCurrentTrack?.url) return;
 
-  useQueueStore.getState().setSongsQueue([song]);
+  useQueueStore.getState().setSongsQueue([targetSong]);
   useSearchStore.getState().setShouldAutoPlay(true);
   usePlayerStore.getState().setIsShuffled(false);
   usePlayerStore.getState().setActiveTrackAndId(newCurrentTrack);
@@ -86,10 +110,13 @@ export const playSingleSong = async (
   }
   await TrackPlayer.play();
 
-  recordSongToHistory(song);
+  recordSongToHistory(targetSong);
 
-  if (withRadioSuggestions || usePlayerStore.getState().autoplayRadio) {
-    loadRadioSuggestionsForSong(song.id, 8, song.id);
+  if (
+    !isYoutubeTrackId(targetSong.id) &&
+    (withRadioSuggestions || usePlayerStore.getState().autoplayRadio)
+  ) {
+    loadRadioSuggestionsForSong(targetSong.id, 8, targetSong.id);
   }
 };
 

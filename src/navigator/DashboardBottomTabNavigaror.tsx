@@ -4,8 +4,13 @@ import { moderateScale } from "react-native-size-matters";
 import React, { useEffect, useState } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { HomeIcon, MagnifyingGlassIcon } from 'react-native-heroicons/outline';
 import {
+  CloudArrowDownIcon,
+  HomeIcon,
+  MagnifyingGlassIcon,
+} from 'react-native-heroicons/outline';
+import {
+  CloudArrowDownIcon as CloudArrowDownIconSolid,
   MagnifyingGlassIcon as MagnifyingGlassIconSolid,
   HomeIcon as HomeIconSolid,
 } from 'react-native-heroicons/solid';
@@ -18,6 +23,7 @@ import LibraryScreen from '../screens/dashboardScreens/Library/LibraryScreen';
 import MusicLibraryIcon from '../assets/vectorImages/MusicLibraryIcon';
 import { ExpandedMusicPlayer } from '../screens/dashboardScreens/ExpandedMusicPlayer';
 import HomeScreen from '../screens/dashboardScreens/Home/HomeScreen';
+import YoutubeImportScreen from '../screens/dashboardScreens/YoutubeImport/YoutubeImportScreen';
 import SongNotFoundModal from '../common/modal/SongNotFoundModal';
 import { useDeepLinkStore } from '../zustand/deepLinkStore';
 import { useUserStore } from '../zustand/userData';
@@ -52,6 +58,10 @@ const ICONS = {
   [ScreenNames.SearchSongScreen]: {
     solid: MagnifyingGlassIconSolid,
     outline: MagnifyingGlassIcon,
+  },
+  [ScreenNames.YoutubeImportScreen]: {
+    solid: CloudArrowDownIconSolid,
+    outline: CloudArrowDownIcon,
   },
   [ScreenNames.LibraryScreen]: {
     solid: MusicLibraryIcon,
@@ -205,6 +215,8 @@ const DashboardBottomTabNavigaror = () => {
                 return 'Home';
               case ScreenNames.SearchSongScreen:
                 return 'Search';
+              case ScreenNames.YoutubeImportScreen:
+                return 'YouTube';
               case ScreenNames.LibraryScreen:
                 return 'Library';
               default:
@@ -217,6 +229,10 @@ const DashboardBottomTabNavigaror = () => {
         <Tab.Screen
           name={ScreenNames.SearchSongScreen}
           component={SearchSongScreen}
+        />
+        <Tab.Screen
+          name={ScreenNames.YoutubeImportScreen}
+          component={YoutubeImportScreen}
         />
         <Tab.Screen
           name={ScreenNames.LibraryScreen}

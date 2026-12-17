@@ -3,6 +3,7 @@ import React from 'react';
 import {
   ArrowTopRightOnSquareIcon,
   ClockIcon,
+  FilmIcon,
   InformationCircleIcon,
   SparklesIcon,
 } from 'react-native-heroicons/outline';
@@ -107,6 +108,7 @@ const LikeShareDownloadComponent = ({
   onStartRadio,
   isLoadingRadio = false,
   onOpenSongInfo,
+  onWatchVideo,
 }: {
   songName: string;
   songId: string;
@@ -119,6 +121,7 @@ const LikeShareDownloadComponent = ({
   onStartRadio?: () => void;
   isLoadingRadio?: boolean;
   onOpenSongInfo?: () => void;
+  onWatchVideo?: () => void;
 }) => {
   return (
     <View style={styles.actions}>
@@ -127,6 +130,16 @@ const LikeShareDownloadComponent = ({
         label="Add to playlist"
         onPress={handleAddPlaylistClicked}
       />
+
+      {onWatchVideo && (
+        <ActionButton
+          icon={<FilmIcon size={moderateScale(17)} color="#F5C98B" />}
+          label="Watch MP4 video"
+          badgeText="MP4"
+          active
+          onPress={onWatchVideo}
+        />
+      )}
 
       {onStartRadio && (
         <ActionButton

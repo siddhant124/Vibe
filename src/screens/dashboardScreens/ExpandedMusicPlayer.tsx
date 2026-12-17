@@ -52,6 +52,12 @@ import {
 import { useToast } from 'react-native-toast-notifications';
 import { NavigationContext } from '@react-navigation/native';
 import { ScreenNames } from '../../common/ScreenNames';
+import {
+  extractVideoIdFromTrackId,
+  isYoutubeTrackId,
+  mapYoutubeItemToSongResponse,
+} from '../../services/youtubeService';
+import { useYoutubeImportStore } from '../../zustand/youtubeImportStore';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -204,6 +210,7 @@ export const ExpandedMusicPlayer = () => {
   const { songsQueue } = useQueueStore();
   const likedSongs = useLibraryStore(s => s.likedSongs);
   const toggleLikeSong = useLibraryStore(s => s.toggleLikeSong);
+  const youtubeImports = useYoutubeImportStore(s => s.imports);
 
   const queuePeekHeight = windowHeight * 0.11;
   const contentHeight = Math.max(
@@ -316,13 +323,24 @@ export const ExpandedMusicPlayer = () => {
     ? getArtistsImageUrl(activeTrack.artistFromAPI)
     : null;
 
+  const activeYoutubeItem = useMemo(() => {
+    const id = String(activeTrack?.id ?? '');
+    if (!isYoutubeTrackId(id)) return undefined;
+    const videoId = extractVideoIdFromTrackId(id);
+    return youtubeImports.find(item => item.id === videoId);
+  }, [activeTrack?.id, youtubeImports]);
+
   const resolveCurrentSongObject = async (): Promise<SongResponseType | undefined> => {
     if (activeSongFromQueue) return activeSongFromQueue;
     if (!activeTrack?.id) return undefined;
+    const trackId = String(activeTrack.id);
+    if (isYoutubeTrackId(trackId)) {
+      return activeYoutubeItem
+        ? mapYoutubeItemToSongResponse(activeYoutubeItem)
+        : undefined;
+    }
     try {
-      const songDetails: SongResponseType[] = await getSongById(
-        String(activeTrack.id),
-      );
+      const songDetails: SongResponseType[] = await getSongById(trackId);
       return songDetails?.[0];
     } catch {
       return undefined;
@@ -399,6 +417,14 @@ export const ExpandedMusicPlayer = () => {
       artistImage: image || '',
     });
     return true;
+  };
+
+  const handleWatchYoutubeVideo = () => {
+    if (!activeYoutubeItem || !navigation) return;
+    collapse();
+    (navigation as any).navigate(ScreenNames.YoutubeVideoPlayerScreen, {
+      item: activeYoutubeItem,
+    });
   };
 
   return (
@@ -514,9 +540,16 @@ export const ExpandedMusicPlayer = () => {
               sleepTimerLabel={sleepTimerLabel}
               onOpenSpeedModal={() => setShowSpeedModal(true)}
               playbackRate={playbackRate}
-              onStartRadio={handleStartRadio}
+              onStartRadio={
+                isYoutubeTrackId(String(activeTrack?.id ?? ''))
+                  ? undefined
+                  : handleStartRadio
+              }
               isLoadingRadio={isLoadingRadio}
               onOpenSongInfo={() => setShowInfoModal(true)}
+              onWatchVideo={
+                activeYoutubeItem?.mp4Url ? handleWatchYoutubeVideo : undefined
+              }
             />
           </View>
 

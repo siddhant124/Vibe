@@ -11,4 +11,6 @@ export const ScreenNames = {
   AlbumDetailsScreen: 'AlbumDetailsScreen',
   ArtistDetailsScreen: 'ArtistDetailsScreen',
   PlaylistDetailsScreen: 'PlaylistDetailsScreen',
+  YoutubeImportScreen: 'YoutubeImportScreen',
+  YoutubeVideoPlayerScreen: 'YoutubeVideoPlayerScreen',
 };

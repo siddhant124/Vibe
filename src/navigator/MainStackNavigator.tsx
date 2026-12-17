@@ -12,6 +12,7 @@ import ArtistsExploreScreen from '../screens/dashboardScreens/SearchSongs/Artist
 import AlbumDetailsScreen from '../screens/dashboardScreens/SearchSongs/AlbumDetailsScreen';
 import ArtistDetailsScreen from '../screens/dashboardScreens/SearchSongs/ArtistDetailsScreen';
 import PlaylistDetailsScreen from '../screens/dashboardScreens/SearchSongs/PlaylistDetailsScreen';
+import YoutubeVideoPlayerScreen from '../screens/dashboardScreens/YoutubeImport/YoutubeVideoPlayerScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -60,6 +61,10 @@ const MainStackNavigator = ({ user }: { user: any }) => {
       <Stack.Screen
         name={ScreenNames.PlaylistDetailsScreen}
         component={PlaylistDetailsScreen}
+      />
+      <Stack.Screen
+        name={ScreenNames.YoutubeVideoPlayerScreen}
+        component={YoutubeVideoPlayerScreen}
       />
     </Stack.Navigator>
   );
